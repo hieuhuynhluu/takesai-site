@@ -40,13 +40,13 @@
     <nav class="nav-links" aria-label="Main">
       <a href="#demo">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a class="if-trial not-app" href="earn/">Earn</a><a href="support/">Support</a>
     </nav>
-    <a class="btn btn-red btn-sm" href="beta/" data-track="download">Get the beta</a>
+    <a class="btn btn-red btn-sm not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI</a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><i></i><i></i></button>
   </div>
 </header>
 <div class="sheet" id="sheet">
   <a href="#demo">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a class="if-trial not-app" href="earn/">Earn</a><a href="support/">Support</a>
-  <a class="btn btn-red" href="beta/" data-track="download">Get the beta</a>
+  <a class="btn btn-red not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI</a>
 </div>
 
 <main>
@@ -73,7 +73,7 @@
   <h1><span class="line"><span class="dim">Skip the</span></span><span class="line"><span>editing</span></span></h1>
   <p class="sub">Tap Send on your raw takes and TakesAI cuts out the retakes, ums and dead air for you.</p>
   <div class="ctas">
-    <a class="btn btn-red btn-lg" href="beta/" data-track="download">Get the beta <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
     <a class="btn btn-ghost btn-lg" href="#demo">Watch it cut <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
   </div>
   <p class="meta"><i></i>iPhone and Android, in beta</p>
@@ -246,17 +246,6 @@
         <p class="fine">One free trial per person. <a href="terms/">Terms</a></p>
       </div>
     </form>
-    <script>
-      // QUIZ_ON turns true when the quiz at start/ is open to everyone (docs/STATUS.md, "Web onboarding (018)", going live, step 5;
-      // the founder's go). Then "Start your free trial" opens the quiz first, with the plan and period chosen, and the quiz hands
-      // both to the checkout. While it is false, or with JavaScript off, the form opens the checkout as before.
-      (function () {
-        var QUIZ_ON = true, form = document.getElementById('picker');
-        if (!QUIZ_ON) return;
-        form.action = 'start/';
-        form.insertAdjacentHTML('beforeend', '<input type="hidden" name="src" value="home">');
-      })();
-    </script>
   </div>
 </section>
 
@@ -284,17 +273,33 @@
 
 <section class="final" aria-labelledby="final-h">
   <h2 id="final-h" data-r>Go make <span>your next video</span></h2>
-  <a class="btn btn-red btn-lg" href="beta/" data-track="download" data-r style="--d:.1s">Get the beta <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+  <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start" data-r style="--d:.1s">Get TakesAI <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
 </section>
 </main>
 <footer class="site-footer">
   <div class="foot">
     <div><a class="brand" href="./"><picture><source srcset="assets/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo.svg" alt="TakesAI" width="94" height="20"></picture></a><p>Cuts your talking videos so you don’t have to.</p></div>
-    <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="beta/">Get the beta</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li class="not-app"><a href="start/?src=home" data-track="quiz_start">Get TakesAI</a></li></ul></div>
     <div class="if-trial not-app"><h4>Earn</h4><ul><li><a href="earn/">Affiliates</a></li><li><a href="earn/terms/">Affiliate terms</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="support/">Support</a></li><li><a href="privacy/">Privacy</a></li><li><a href="terms/">Terms</a></li><li><a href="privacy-choices/">Your privacy choices</a></li></ul></div>
   </div>
   <div class="foot-b"><span>TakesAI by Hieu Luu</span><span>Built because editing was the most draining part of making content.</span></div>
 </footer>
+<script>
+  // Our ads and creators' links land here (?src=meta or tiktok, ?ref=…; M-120), so every way into the quiz carries them on
+  // and start/track.js still counts the network; with neither, the quiz counts the home page (src=home).
+  // QUIZ_ON turns true when the quiz at start/ is open to everyone (docs/STATUS.md, "Web onboarding (018)", going live, step 5;
+  // the founder's go). Then "Start your free trial" opens the quiz first, with the plan and period chosen, and the quiz hands
+  // both to the checkout. While it is false, or with JavaScript off, the form opens the checkout as before.
+  (function () {
+    var QUIZ_ON = true, form = document.getElementById('picker'), here = new URLSearchParams(location.search), q = new URLSearchParams();
+    ['src', 'ref'].forEach(function (k) { var v = here.get(k); if (v) q.set(k, v); });
+    if (!q.toString()) q.set('src', 'home');
+    document.querySelectorAll('a[href="start/?src=home"]').forEach(function (a) { a.href = 'start/?' + q; });
+    if (!QUIZ_ON) return;
+    form.action = 'start/';
+    q.forEach(function (v, k) { var i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; form.appendChild(i); });
+  })();
+</script>
 </body>
 </html>

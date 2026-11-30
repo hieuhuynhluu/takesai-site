@@ -17,7 +17,7 @@
 
   var KEY = 'takesai.optout';
   // data-track name -> Meta custom event (research R5)
-  var EVENTS = { download: 'Download', affiliate_signup: 'AffiliateSignup', checkout_start: 'CheckoutStart' };
+  var EVENTS = { download: 'Download', affiliate_signup: 'AffiliateSignup', checkout_start: 'CheckoutStart', quiz_start: 'QuizStart' };
   var stopped = false; // opted out on this page, even if the browser refused to save it
   var loaded = false;
 
