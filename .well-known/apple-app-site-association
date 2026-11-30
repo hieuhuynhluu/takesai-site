@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["N7PUR38BW9.com.hieuhuynhluu.takesai"],
+        "components": [
+          { "/": "/redeem", "comment": "Web purchase redeem link (A7), without a trailing slash" },
+          { "/": "/redeem/*", "comment": "Web purchase redeem links (A7)" }
+        ]
+      }
+    ]
+  }
+}

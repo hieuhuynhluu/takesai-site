@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.hieuhuynhluu.takesai",
+      "sha256_cert_fingerprints": ["AC:38:FF:34:07:5C:22:F4:F1:1E:49:B1:4F:11:C0:F1:0D:7F:44:57:B1:10:2A:56:41:A6:79:40:4A:CE:F2:5E"]
+    }
+  }
+]

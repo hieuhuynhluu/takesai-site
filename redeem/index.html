@@ -27,17 +27,20 @@
 
 <h1>Add your plan to TakesAI</h1>
 <p class="lede">You bought a plan on takesai.app. Three steps put it in the app.</p>
+<!-- Already have the app: its own link opens the redeem on the signed-in account. The iPhone builds have no universal
+     link, so the email's link lands here (founder, 2026-11-24). -->
+<p id="open-box" hidden><a class="btn btn-cut" id="open-app">Open in TakesAI</a></p>
 
 <ol>
   <li><strong>Install TakesAI,</strong> then choose I already have an account.<br><a class="btn btn-cut redeem-get" href="../beta/">Get the beta app</a></li>
   <li><strong>Sign in with the email you bought with,</strong> not "Hide My Email".</li>
-  <li><strong>Your plan is there.</strong> If not, email <a href="mailto:support@takesai.app">support@takesai.app</a> your code below, from that address.</li>
+  <li><strong>Your plan is there.</strong> If not, enter your code below in TakesAI, or email it to <a href="mailto:support@takesai.app">support@takesai.app</a> from that address.</li>
 </ol>
 
 <section id="code-box" hidden>
   <h2>Your code</h2>
   <ul class="lines"><li class="total"><span>Code</span><span id="code"></span></li></ul>
-  <p>It works once, for one account.</p>
+  <p>Or enter this code in TakesAI: <strong>Have a web purchase?</strong>, on the plans screen or in Settings. It works once, for one account.</p>
 </section>
 <noscript><p>Your code is also in the email from your purchase.</p></noscript>
 
@@ -54,10 +57,18 @@
 </footer>
 <script>
   // Shows the 6-character code from ?c=; anything else is ignored.
-  var c = new URLSearchParams(location.search).get('c') || '';
+  var q = new URLSearchParams(location.search);
+  var c = q.get('c') || '';
+  var t = q.get('t') || '';
   if (/^[A-Z0-9]{6}$/i.test(c)) {
     document.getElementById('code').textContent = c.toUpperCase();
     document.getElementById('code-box').hidden = false;
+  } else c = '';
+  // On a phone, the app's own link with the same token and code (takesai://redeem opens app/redeem.tsx).
+  if (!/^[A-Za-z0-9_-]{1,200}$/.test(t)) t = '';
+  if ((t || c) && /iPhone|iPad|Android/.test(navigator.userAgent)) {
+    document.getElementById('open-app').href = 'takesai://redeem?' + (t ? 't=' + t + (c ? '&' : '') : '') + (c ? 'c=' + c.toUpperCase() : '');
+    document.getElementById('open-box').hidden = false;
   }
 </script>
 </body>
