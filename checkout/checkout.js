@@ -343,6 +343,9 @@ function donePage() {
     exp.capture("checkout_done_viewed");
     for (const [el, to] of [[$("open"), "app"], [$("download"), "beta"]]) el.addEventListener("click", () => exp.capture("checkout_done_tapped", { to }));
   }
+  // A finished checkout (Stripe's session_id): forget this browser's test id, so a second purchase here under another
+  // email counts as a new visitor and PostHog never joins the two accounts (M-132). This page keeps it in memory.
+  if (id) { try { localStorage.removeItem("takesai.exp"); } catch {} }
   if (!STATUS_ENDPOINT || !id) return; // generic steps only
   $("redeem").hidden = false;
   const url = `${STATUS_ENDPOINT}?session_id=${encodeURIComponent(id)}`;
