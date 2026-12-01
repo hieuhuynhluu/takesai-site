@@ -149,7 +149,7 @@ button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 .site-footer { border-top: 1px solid var(--line); color: var(--text-3); }
 .foot { max-width: var(--max); margin: 0 auto; padding: 56px 24px 40px; display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 40px; }
 .foot p { margin: 14px 0 0; font-size: 14px; color: var(--text-3); max-width: 28ch; }
-.foot h4 { margin: 0 0 14px; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); }
+.foot .fh { margin: 0 0 14px; font: 500 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-3); }
 .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .foot li { margin: 0; }
 .foot a { font-size: 14px; color: var(--text-2); text-decoration: none; transition: color 0.2s; }
