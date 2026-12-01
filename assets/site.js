@@ -69,7 +69,8 @@
   function setOptOut(out) {
     stopped = !!out;
     var saved = true;
-    try { if (out) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) { saved = false; }
+    // An opt-out also drops the page experiments' test id (assets/exp.js), at once.
+    try { if (out) { localStorage.setItem(KEY, '1'); localStorage.removeItem('takesai.exp'); } else localStorage.removeItem(KEY); } catch (e) { saved = false; }
     if (out) {
       // Loaded vendor scripts can't be unloaded until reload (privacy-choices reloads); revoking stops their
       // own sends meanwhile. shortcut: opting back in on this same page then stays off until reload.

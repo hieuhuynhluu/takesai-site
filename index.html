@@ -23,6 +23,7 @@
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="assets/home.css">
+<script src="assets/exp.js"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
   var d = document.documentElement, go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('ready'); }); }); };
@@ -227,7 +228,9 @@
       if (SALE_ON && now >= START && now < END) document.getElementById('sale').hidden = false;
     })();
   </script>
-  <h1><span class="line"><span class="dim">Skip the</span></span><span class="line"><span>editing</span></span></h1>
+  <!-- Experiment home-headline (assets/exp.js, docs/marketing/web-experiments.md): one h1 shows, the control without the script. -->
+  <h1 data-exp="home-headline" data-variant="control"><span class="line"><span class="dim">Skip the</span></span><span class="line"><span>editing</span></span></h1>
+  <h1 data-exp="home-headline" data-variant="test"><span class="line"><span class="dim">Your takes,</span></span><span class="line"><span>cut for you</span></span></h1>
   <p class="sub">Tap Send on your raw takes and TakesAI cuts out the retakes, ums and dead air for you.</p>
   <div class="ctas">
     <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>

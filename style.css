@@ -173,6 +173,13 @@ button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 .if-board { display: none !important; }
 /* .if-no-board { display: none !important; } */
 
+/* Page experiments (assets/exp.js, docs/marketing/web-experiments.md). Without the script, only each experiment's
+   control shows. The privacy text for experiments carries .if-exp, its counterpart .if-no-exp: swap these two lines,
+   and publish them, before the first experiment is turned on. */
+html:not(.exp) [data-exp]:not([data-variant="control"]) { display: none !important; }
+.if-exp { display: none !important; }
+/* .if-no-exp { display: none !important; } */
+
 /* ---------- Plan pickers (home pricing and checkout) ---------- */
 /* The period: a segmented control in a well. */
 .seg, .period { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 16px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); margin: 0 0 14px; }

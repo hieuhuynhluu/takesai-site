@@ -212,6 +212,13 @@ function checkoutPage() {
     if (applied) body.code = applied.code;
     if (ref) body.referral = ref;
     if (noTrial) body.trial = false; // after 409 trial_used: the plan without a trial (the App shell must accept this field)
+    // A visitor in a page experiment (assets/exp.js): the server links the purchase to its test id (proposed contract
+    // v8, docs/marketing/web-experiments.md). Older servers ignore the field.
+    const exp = window.takesaiExp;
+    if (exp && exp.id) {
+      body.ph_id = exp.id;
+      exp.capture("checkout_started", { plan: body.plan, period: body.period });
+    }
     msg.replaceChildren();
     setBusy(true);
 
@@ -330,6 +337,12 @@ function freeDone() {
 // Success page: poll checkout-status every 2 seconds for up to 30, then show the redeem link and code.
 function donePage() {
   const id = params.get("session_id");
+  // A visitor in a page experiment: how far the handoff to the app gets on the web (nothing without exp.js's id).
+  const exp = window.takesaiExp;
+  if (exp && exp.id && id) {
+    exp.capture("checkout_done_viewed");
+    for (const [el, to] of [[$("open"), "app"], [$("download"), "beta"]]) el.addEventListener("click", () => exp.capture("checkout_done_tapped", { to }));
+  }
   if (!STATUS_ENDPOINT || !id) return; // generic steps only
   $("redeem").hidden = false;
   const url = `${STATUS_ENDPOINT}?session_id=${encodeURIComponent(id)}`;
