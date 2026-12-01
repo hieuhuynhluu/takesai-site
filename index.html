@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<title>TakesAI: cuts your talking videos for you</title>
+<title>TakesAI: cuts ums, pauses and retakes from talking videos</title>
 <meta name="description" content="Upload your raw takes (or film them right in the app) and tap Send. TakesAI cuts the retakes, ums and dead air, and shows you everything it took out.">
 <link rel="canonical" href="https://takesai.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TakesAI">
-<meta property="og:title" content="TakesAI: cuts your talking videos for you">
+<meta property="og:title" content="TakesAI: cuts ums, pauses and retakes from talking videos">
 <meta property="og:description" content="TakesAI cuts the retakes, ums and dead air from your talking videos and shows you everything it took out.">
 <meta property="og:url" content="https://takesai.app/">
 <meta property="og:image" content="https://takesai.app/assets/og.png">
@@ -32,6 +32,163 @@
 </script>
 <script src="assets/site.js" defer></script>
 <script src="assets/home.js" defer></script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://takesai.app/#org",
+   "name": "TakesAI",
+   "url": "https://takesai.app/",
+   "logo": "https://takesai.app/assets/apple-touch-icon.png",
+   "email": "support@takesai.app",
+   "founder": {
+    "@type": "Person",
+    "name": "Hieu Luu"
+   }
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://takesai.app/#website",
+   "url": "https://takesai.app/",
+   "name": "TakesAI",
+   "publisher": {
+    "@id": "https://takesai.app/#org"
+   }
+  },
+  {
+   "@type": "MobileApplication",
+   "@id": "https://takesai.app/#app",
+   "name": "TakesAI",
+   "url": "https://takesai.app/",
+   "description": "TakesAI cuts the retakes, ums and dead air from your talking videos, keeps your best take, adds word-by-word captions and shows you everything it took out. Upload your raw takes (or film them right in the app) and tap Send.",
+   "operatingSystem": "iOS, Android",
+   "applicationCategory": "MultimediaApplication",
+   "publisher": {
+    "@id": "https://takesai.app/#org"
+   },
+   "offers": [
+    {
+     "@type": "Offer",
+     "name": "Starter, monthly",
+     "description": "100 edits a month",
+     "price": "19.99",
+     "priceCurrency": "USD"
+    },
+    {
+     "@type": "Offer",
+     "name": "Pro, monthly",
+     "description": "300 edits a month, batch up to 20 videos at once",
+     "price": "49.99",
+     "priceCurrency": "USD"
+    },
+    {
+     "@type": "Offer",
+     "name": "Ultimate, monthly",
+     "description": "Unlimited edits, batch up to 20 videos at once",
+     "price": "89.99",
+     "priceCurrency": "USD"
+    }
+   ]
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://takesai.app/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What does TakesAI cut?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It cuts the retakes, ums and dead air, keeps your best take and adds captions."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can I undo a cut?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, tap any line on the receipt and that take comes back, so it’s worth a quick look before you post."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What leaves my phone?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Only its sound and a list of frame times, never the video. Details in the Privacy Policy."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I have to film in the app?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No, upload your raw takes (or film them right in the app) and tap Send."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How much is TakesAI?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "From $19.99 a month for 100 edits. Pro is $49.99 for 300 edits and Ultimate is $89.99 for unlimited edits, and yearly plans cost about 33% less."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is there a free trial?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, it’s 3 days free, or longer with a creator’s code, then from $19.99 a month unless you cancel. One free trial per person."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does it work in Spanish?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes, it cuts and captions videos in English or Spanish."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is an edit?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "One edit is used when a cut first opens in your editor. Failed cuts don’t use one, and unused edits don’t roll over."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How long can a video be?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Up to 20 minutes."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Is there an Android app?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It's in a Google Play test now. The beta page has the steps."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I cancel?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Support has the steps for App Store and web plans."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 </head>
 <body class="home">
 <header class="nav" id="nav">
@@ -263,6 +420,10 @@
       <details><summary>What does TakesAI cut?</summary><p>It cuts the retakes, ums and dead air, keeps your best take and adds captions.</p></details>
       <details><summary>Can I undo a cut?</summary><p>Yes, tap any line on the receipt and that take comes back, so it’s worth a quick look before you post.</p></details>
       <details><summary>What leaves my phone?</summary><p>Only its sound and a list of frame times, never the video. Details in the <a href="privacy/">Privacy Policy</a>.</p></details>
+      <details><summary>Do I have to film in the app?</summary><p>No, upload your raw takes (or film them right in the app) and tap Send.</p></details>
+      <details><summary>How much is TakesAI?</summary><p>From $19.99 a month for 100 edits. Pro is $49.99 for 300 edits and Ultimate is $89.99 for unlimited edits, and yearly plans cost about 33% less.</p></details>
+      <details class="if-trial"><summary>Is there a free trial?</summary><p>Yes, it’s 3 days free, or longer with a creator’s code, then from $19.99 a month unless you cancel. One free trial per person.</p></details>
+      <details><summary>Does it work in Spanish?</summary><p>Yes, it cuts and captions videos in English or Spanish.</p></details>
       <details><summary>What is an edit?</summary><p>One edit is used when a cut first opens in your editor. Failed cuts don’t use one, and unused edits don’t roll over.</p></details>
       <details><summary>How long can a video be?</summary><p>Up to 20 minutes.</p></details>
       <details><summary>Is there an Android app?</summary><p>It's in a Google Play test now. The <a href="beta/#android">beta page</a> has the steps.</p></details>
@@ -279,7 +440,7 @@
 <footer class="site-footer">
   <div class="foot">
     <div><a class="brand" href="./"><picture><source srcset="assets/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo.svg" alt="TakesAI" width="94" height="20"></picture></a><p>Cuts your talking videos so you don’t have to.</p></div>
-    <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li class="not-app"><a href="start/?src=home" data-track="quiz_start">Get TakesAI</a></li></ul></div>
+    <div><h4>Product</h4><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="blog/">Blog</a></li><li class="not-app"><a href="start/?src=home" data-track="quiz_start">Get TakesAI</a></li></ul></div>
     <div class="if-trial not-app"><h4>Earn</h4><ul><li><a href="earn/">Affiliates</a></li><li><a href="earn/terms/">Affiliate terms</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="support/">Support</a></li><li><a href="privacy/">Privacy</a></li><li><a href="terms/">Terms</a></li><li><a href="privacy-choices/">Your privacy choices</a></li></ul></div>
   </div>

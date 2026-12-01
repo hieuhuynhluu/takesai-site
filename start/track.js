@@ -10,7 +10,7 @@ let step = null;
 /** Where the visitor came from, as one of a fixed list of words (contracts/start-page.md section 1): the link's ?src=,
  *  else "creator" for a link that carries a creator's ?ref=, else "direct". Only a word from the list is ever sent,
  *  so nothing typed into a URL can reach an event. */
-const SOURCES = ['ad', 'meta', 'tiktok', 'creator', 'dm', 'home', 'beta', 'bio'];
+const SOURCES = ['ad', 'meta', 'tiktok', 'creator', 'dm', 'home', 'beta', 'bio', 'blog'];
 export function sourceOf(search) {
   const q = new URLSearchParams(search), src = (q.get('src') ?? '').toLowerCase();
   return SOURCES.includes(src) ? src : q.get('ref') ? 'creator' : 'direct';

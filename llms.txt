@@ -1,0 +1,34 @@
+# TakesAI
+
+> TakesAI is a phone app that cuts a creator's raw talking-head takes into a clean video. It removes retakes (keeping the best take of each line), ums and fillers, stutters, false starts and dead air, adds word-by-word captions, and lists every cut on a receipt where any cut comes back with a tap.
+
+TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film many talking videos on their phone and want to post more without editing by hand.
+
+## How it works
+
+- Upload your raw takes (or film them right in the app) and tap Send. You can leave the app; a notification says when the cut is ready.
+- The cut comes back with word-by-word captions and a receipt that lists each cut (dead air, ums, stutters, false starts, earlier takes) and how long it was. Tap any line on the receipt and that part comes back.
+- A built-in editor trims, splits and moves clips and adds text, overlays, sound and a voiceover. Save to Photos, or share to TikTok or Instagram.
+- Pro and Ultimate cut up to 20 videos at once.
+
+## Facts
+
+- Platforms: iPhone, and Android in a Google Play test (beta). Version 1.0.0 is in App Store review; until it is released, iPhone users join the beta through TestFlight (https://takesai.app/beta/).
+- Video: English or Spanish speech, up to 20 minutes.
+- Plans: Starter $19.99 a month (100 edits), Pro $49.99 a month (300 edits, batch, overlap audio), Ultimate $89.99 a month (unlimited edits). Yearly plans cost about 33% less: $159.99, $399.99 and $719.99 a year.
+- Free trial: 3 days, or longer with a creator's code, then the plan's price unless you cancel. One free trial per person.
+- Edits: one edit is used when a cut first opens in the editor. A cut that fails never uses an edit. Unused edits don't roll over.
+- Privacy: the full-quality video stays on the phone. To make a cut, the app sends only the video's sound and a list of frame times, which are deleted from TakesAI's servers 7 days after the cut is ready. TakesAI does not sell data or use your sound, transcripts or cuts to train AI models.
+- Made by Hieu Luu (sole proprietor). Contact: support@takesai.app.
+
+## Pages
+
+- [Home](https://takesai.app/): what TakesAI does, a real take and its cut, pricing and questions
+- [Blog](https://takesai.app/blog/): how to cut talking videos, and comparisons with other apps
+- [How to remove ums, pauses and retakes on your phone](https://takesai.app/blog/remove-ums-pauses-retakes-on-your-phone/)
+- [TakesAI vs CutAI](https://takesai.app/blog/takesai-vs-cutai/)
+- [A CapCut alternative for cutting talking videos](https://takesai.app/blog/capcut-alternative-for-talking-videos/)
+- [Support](https://takesai.app/support/): failed cuts, edits, purchases, cancelling, deleting your account
+- [Privacy Policy](https://takesai.app/privacy/)
+- [Terms of Use](https://takesai.app/terms/)
+- [Earn with TakesAI](https://takesai.app/earn/): the affiliate program

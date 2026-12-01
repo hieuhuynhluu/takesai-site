@@ -1,0 +1,5 @@
+# takesai.app: every crawler is welcome, AI crawlers included (M-125).
+User-agent: *
+Allow: /
+
+Sitemap: https://takesai.app/sitemap.xml

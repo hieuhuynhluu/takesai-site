@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Indexable pages only (M-125); site/tools/test_seo.py checks it against the pages. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://takesai.app/</loc></url>
+  <url><loc>https://takesai.app/blog/</loc></url>
+  <url><loc>https://takesai.app/blog/remove-ums-pauses-retakes-on-your-phone/</loc></url>
+  <url><loc>https://takesai.app/blog/takesai-vs-cutai/</loc></url>
+  <url><loc>https://takesai.app/blog/capcut-alternative-for-talking-videos/</loc></url>
+  <url><loc>https://takesai.app/support/</loc></url>
+  <url><loc>https://takesai.app/cancel/</loc></url>
+  <url><loc>https://takesai.app/earn/</loc></url>
+  <url><loc>https://takesai.app/earn/terms/</loc></url>
+  <url><loc>https://takesai.app/privacy/</loc></url>
+  <url><loc>https://takesai.app/terms/</loc></url>
+</urlset>
