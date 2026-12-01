@@ -2,10 +2,19 @@
 <!-- Indexable pages only (M-125); site/tools/test_seo.py checks it against the pages. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://takesai.app/</loc></url>
+  <url><loc>https://takesai.app/android/</loc></url>
   <url><loc>https://takesai.app/blog/</loc></url>
   <url><loc>https://takesai.app/blog/remove-ums-pauses-retakes-on-your-phone/</loc></url>
+  <url><loc>https://takesai.app/blog/can-claude-edit-videos/</loc></url>
+  <url><loc>https://takesai.app/blog/cut-talking-videos-with-capcut-transcript/</loc></url>
+  <url><loc>https://takesai.app/blog/remove-pauses-in-capcut-on-your-phone/</loc></url>
+  <url><loc>https://takesai.app/blog/how-to-make-tiktok-shop-videos/</loc></url>
+  <url><loc>https://takesai.app/blog/best-editing-apps-for-ugc-creators/</loc></url>
   <url><loc>https://takesai.app/blog/takesai-vs-cutai/</loc></url>
+  <url><loc>https://takesai.app/blog/captions-vs-capcut-vs-takesai/</loc></url>
   <url><loc>https://takesai.app/blog/capcut-alternative-for-talking-videos/</loc></url>
+  <url><loc>https://takesai.app/blog/descript-alternative-on-your-phone/</loc></url>
+  <url><loc>https://takesai.app/blog/submagic-alternative-for-talking-videos/</loc></url>
   <url><loc>https://takesai.app/support/</loc></url>
   <url><loc>https://takesai.app/cancel/</loc></url>
   <url><loc>https://takesai.app/earn/</loc></url>

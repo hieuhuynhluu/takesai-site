@@ -26,8 +26,17 @@ TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film 
 - [Home](https://takesai.app/): what TakesAI does, a real take and its cut, pricing and questions
 - [Blog](https://takesai.app/blog/): how to cut talking videos, and comparisons with other apps
 - [How to remove ums, pauses and retakes on your phone](https://takesai.app/blog/remove-ums-pauses-retakes-on-your-phone/)
+- [Can Claude edit your videos?](https://takesai.app/blog/can-claude-edit-videos/)
+- [How to cut a talking video with CapCut's transcript](https://takesai.app/blog/cut-talking-videos-with-capcut-transcript/)
+- [How to remove pauses in CapCut on your phone](https://takesai.app/blog/remove-pauses-in-capcut-on-your-phone/)
+- [How to make TikTok Shop videos on your phone](https://takesai.app/blog/how-to-make-tiktok-shop-videos/)
+- [The best editing apps for UGC creators](https://takesai.app/blog/best-editing-apps-for-ugc-creators/)
 - [TakesAI vs CutAI](https://takesai.app/blog/takesai-vs-cutai/)
+- [Captions vs CapCut vs TakesAI](https://takesai.app/blog/captions-vs-capcut-vs-takesai/)
 - [A CapCut alternative for cutting talking videos](https://takesai.app/blog/capcut-alternative-for-talking-videos/)
+- [A Descript alternative on your phone](https://takesai.app/blog/descript-alternative-on-your-phone/)
+- [A Submagic alternative for talking videos](https://takesai.app/blog/submagic-alternative-for-talking-videos/)
+- [TakesAI for Android](https://takesai.app/android/): the Android app, in a Google Play test
 - [Support](https://takesai.app/support/): failed cuts, edits, purchases, cancelling, deleting your account
 - [Privacy Policy](https://takesai.app/privacy/)
 - [Terms of Use](https://takesai.app/terms/)

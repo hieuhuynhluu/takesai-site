@@ -42,10 +42,13 @@
     var undo = '<svg class="undo" viewBox="0 0 16 16"><path d="M6 10.5 2.5 7 6 3.5"/><path d="M2.5 7h7a4 4 0 0 1 4 4v1.5"/></svg>';
     var redo = '<svg class="redo" viewBox="0 0 16 16"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><path d="M14 3 5.5 10.5M10 10l4 3M5.5 5.5 8 8"/></svg>';
     var play = '<svg class="play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg>';
-    var D, RAW_S, SEGS, CUTS, KEPT1, WAVE, STEP, FRAMES, FA, LINES = [], total, timers = [], raf = 0, phase = 'idle', mode = 'after', visible = false, started = false, paused = false, shown = -1, capKey = '', settleT = 0, resizeT = 0, press = null;
+    var D, RAW_S, SEGS, CUTS, KEPT1, WAVE, STEP, FRAMES, FA, LINES = [], total, timers = [], raf = 0, phase = 'idle', mode = 'before', visible = false, started = false, paused = false, shown = -1, capKey = '', settleT = 0, resizeT = 0, press = null;
     var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
 
     fetch('assets/demo/demo.json').then(function (r) { return r.json(); }).then(build).catch(function () {});
+    // The raw take (preload none, its poster shows) loads once the page has painted its content (load and the first frames
+    // can come before that), so its 9 MB don't hold back the first paint on a phone; the opening's play() starts it sooner.
+    new PerformanceObserver(function (l) { if (l.getEntriesByName('first-contentful-paint').length) vRaw.preload = 'auto'; }).observe({ type: 'paint', buffered: true });
     // cut.mp4 (preload none) loads once the raw take is buffered, so the two don't split the bandwidth the 3x opening needs.
     var loadCut = function () { if (vCut.preload !== 'auto') vCut.preload = 'auto'; };
     var rawIn = function () { var b = vRaw.buffered; if (b.length && b.end(b.length - 1) >= vRaw.duration - 0.5) loadCut(); };
@@ -210,8 +213,9 @@
     function go(fromStart, at) {
       cancelAnimationFrame(raf);
       var v = active();
-      // No poster on cut.mp4 (a late poster paint would count as the page's largest paint): the raw frame stays until it has one.
-      if (v.readyState < 2) v.addEventListener('loadeddata', function () { if (active() === v) show(v); }, { once: true }); else show(v);
+      // No poster on cut.mp4 (a late poster paint would count as the page's largest paint): the raw frame stays until it has
+      // one. With preload none only play() would fetch it, and paused (Reduce Motion, the pause button) there is none.
+      if (v.readyState < 2) { v.preload = 'auto'; v.addEventListener('loadeddata', function () { if (active() === v) show(v); }, { once: true }); } else show(v);
       if (fromStart) at = v === vCut ? 0 : mode === 'before' ? 0 : firstPlaying(0).s + 0.01;
       if (at != null) v.currentTime = at;
       ph.classList.add('on');

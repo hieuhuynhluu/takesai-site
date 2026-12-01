@@ -123,6 +123,7 @@ button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 .page th, .page td { text-align: left; vertical-align: top; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); color: var(--text-2); }
 .page thead th { color: var(--text); font-weight: 650; }
 .page tbody th { color: var(--text); font-weight: 550; }
+@media (max-width: 480px) { .page table { font-size: 13.5px; } .page th, .page td { padding-right: 8px; hyphens: auto; } }
 
 /* Steps: the order is the information. */
 .steps { list-style: none; padding: 0; margin: 0; counter-reset: step; }

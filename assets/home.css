@@ -42,17 +42,19 @@
   .hero .ctas { margin-top: 24px; }
   .hero > .meta { display: none; }
 }
-/* Load choreography: the lines rise out of their masks, then the rest follows. Without script or with Reduce Motion, all is simply there. */
+/* Load choreography: the lines rise out of their masks, then the rest follows. Without script or with Reduce Motion, all is simply there.
+   The sub and the console are there from the first paint and only settle (2026-12-01): on a phone they are the largest
+   paints (the console's poster most of all), and fading them in held back Largest Contentful Paint. */
 @media (prefers-reduced-motion: no-preference) {
   .js .hero h1 .line > span { transform: translateY(105%); }
-  .js .hero .sub, .js .hero .ctas, .js .hero > .meta { opacity: 0; transform: translateY(14px); }
-  .js .console-wrap { opacity: 0; transform: translateY(40px) scale(0.985); }
+  .js .hero .ctas, .js .hero > .meta { opacity: 0; transform: translateY(14px); }
+  .js .console-wrap { transform: translateY(40px) scale(0.985); }
   .js .bar i { width: 0; }
 }
 .js.ready .hero h1 .line > span { transform: none; transition: transform 1.1s var(--ease); }
 .js.ready .hero h1 .line:nth-child(2) > span { transition-delay: 0.08s; }
-.js.ready .hero .sub, .js.ready .hero .ctas, .js.ready .hero > .meta { opacity: 1; transform: none; transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
-.js.ready .hero .sub { transition-delay: 0.25s; } .js.ready .hero .ctas { transition-delay: 0.35s; } .js.ready .hero > .meta { transition-delay: 0.45s; }
+.js.ready .hero .ctas, .js.ready .hero > .meta { opacity: 1; transform: none; transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+.js.ready .hero .ctas { transition-delay: 0.35s; } .js.ready .hero > .meta { transition-delay: 0.45s; }
 
 /* Black Friday (spec 012): a red-edged panel, hidden unless the sale is on. */
 .sale { max-width: 760px; margin: 0 auto 40px; padding: 22px 24px 8px; text-align: left; border-radius: 22px; background: color-mix(in srgb, var(--red-btn) 7%, var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red-btn) 45%, transparent); }
@@ -66,7 +68,7 @@
 
 /* ---------- The cut console (signature): a real take plays before and after its cut ---------- */
 .console-wrap { padding: 0 24px; position: relative; }
-.js.ready .console-wrap { opacity: 1; transform: none; transition: opacity 1.2s var(--ease) 0.5s, transform 1.4s var(--ease) 0.5s; }
+.js.ready .console-wrap { transform: none; transition: transform 1.4s var(--ease) 0.5s; }
 .console { position: relative; max-width: 1180px; margin: 0 auto; border-radius: 26px; background: linear-gradient(180deg, var(--panel-2), var(--bg-1) 70%);
   box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-lg); }
 .console::before { content: ""; position: absolute; top: 0; left: 12%; right: 12%; height: 1px; background: linear-gradient(90deg, transparent, var(--line-3), transparent); }

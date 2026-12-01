@@ -246,10 +246,10 @@
       <button class="icon-btn" id="pause" type="button" aria-label="Pause"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg></button>
       <button class="icon-btn" id="replay" type="button" aria-label="Cut it again"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2.5 2.5v3h3"/></svg></button>
     </div>
-    <div class="c-body" id="cbody">
+    <div class="c-body before" id="cbody">
       <div class="player-col">
         <figure class="player">
-          <video id="vraw" src="assets/demo/raw.mp4" poster="assets/demo/poster.jpg" muted playsinline preload="auto" aria-label="Before: the raw take"></video>
+          <video id="vraw" class="on" src="assets/demo/raw.mp4" poster="assets/demo/poster.jpg" muted playsinline preload="none" aria-label="Before: the raw take"></video>
           <video id="vcut" src="assets/demo/cut.mp4" muted playsinline loop preload="none" aria-label="After: the cut, with captions"></video>
           <span class="tc" id="tc">0:00</span>
           <p class="cap" id="cap" aria-hidden="true"></p>
@@ -257,8 +257,8 @@
         </figure>
         <fieldset class="seg mode" id="mode">
           <legend class="sr">Show the take before or after the cut</legend>
-          <label><input type="radio" name="mode" value="before">Before <b id="m-before">0:00</b></label>
-          <label><input type="radio" name="mode" value="after" checked>After <b id="m-after">0:00</b></label>
+          <label><input type="radio" name="mode" value="before" checked>Before <b id="m-before">0:00</b></label>
+          <label><input type="radio" name="mode" value="after">After <b id="m-after">0:00</b></label>
         </fieldset>
       </div>
       <div class="work">
@@ -413,6 +413,20 @@
   </div>
 </section>
 
+<!-- Guides (M-128): the blog's main articles, so search engines and readers find them from the home page. -->
+<section class="sec" id="guides" aria-labelledby="guides-h">
+  <div class="faq-wrap">
+    <div data-r><h2 id="guides-h" class="big">Guides</h2><p>How creators cut their takes, and how TakesAI compares. <a href="blog/">See them all</a></p></div>
+    <ul class="lines" data-r style="--d:.06s">
+      <li><a href="blog/remove-ums-pauses-retakes-on-your-phone/">Remove ums, pauses and retakes on your phone</a></li>
+      <li><a href="blog/can-claude-edit-videos/">Can Claude edit your videos?</a></li>
+      <li><a href="blog/cut-talking-videos-with-capcut-transcript/">Cut a talking video with CapCut’s transcript</a></li>
+      <li><a href="blog/best-editing-apps-for-ugc-creators/">The best editing apps for UGC creators</a></li>
+      <li><a href="blog/takesai-vs-cutai/">TakesAI vs CutAI</a></li>
+      <li><a href="android/">TakesAI for Android</a></li>
+    </ul>
+  </div>
+</section>
 <section class="sec" id="faq" aria-labelledby="faq-h">
   <div class="faq-wrap">
     <div data-r><h2 id="faq-h" class="big">Questions?</h2><p>Still stuck? <a href="mailto:support@takesai.app">support@takesai.app</a></p></div>
