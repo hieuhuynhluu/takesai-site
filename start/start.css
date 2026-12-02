@@ -38,12 +38,16 @@
 .s-note { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-3); }
 .s-note a { color: var(--text-2); }
 /* The action stays in reach: stuck to the bottom of a phone, under the content on a tall window. */
-.s-foot { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 10px; margin: 0 -20px; padding: 28px 20px calc(18px + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--bg) 26px); }
+.s-foot { position: sticky; bottom: 0; z-index: 5; display: grid; gap: 10px; margin: 0 -20px; padding: 28px 20px calc(18px + env(safe-area-inset-bottom)); }
+/* Its ground is frosted paper as wide as the screen, fading in from the top, so what scrolls under it (the receipt is
+   lighter than the page) never meets an edge; a band as wide as the column showed its sides and top (2026-12-01). */
+.s-foot::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; pointer-events: none;
+  background: rgb(236 233 226 / 0.86); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  -webkit-mask: linear-gradient(to bottom, transparent, #000 36px); mask: linear-gradient(to bottom, transparent, #000 36px); }
 .s-foot .btn { width: 100%; white-space: normal; }
 @media (min-width: 700px) and (min-height: 760px) {
   .s-step { min-height: 0; padding-top: 72px; padding-bottom: 96px; }
-  .s-foot { position: static; padding-top: 20px; }
+  .s-foot { position: relative; padding-top: 20px; } /* in flow, as static, but still the frosted ground's box */
   .s-main { min-height: calc(100dvh - var(--s-bar-h)); } /* the site footer starts below the first screen */
   /* The player is the one tall screen: its button stays in view beside the video, timeline and receipt. */
   .s-view[data-view="player"] .s-foot { position: sticky; }
