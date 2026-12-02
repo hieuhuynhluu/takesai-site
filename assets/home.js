@@ -201,7 +201,7 @@
         if (!plays(sg) && !vRaw.seeking) { var nx = firstPlaying(sg.e) || firstPlaying(0); vRaw.currentTime = nx.s + 0.01; t = nx.s; }
       }
       if (phase === 'intro') {
-        CUTS.forEach(function (c) { if (t >= c.s + 0.05) c.el.classList.add('flag'); });
+        CUTS.forEach(function (c) { if (t >= c.s + 0.05) { c.el.classList.add('flag'); c.li.classList.add('in'); } }); // each line prints as the playhead reaches its part (M-137)
         if (vRaw.ended || t >= D - 0.06) { draw(D - 0.01); introDone(); return; }
       }
       draw(t);
@@ -246,7 +246,8 @@
       total.classList.add('in'); hint.classList.add('in');
       phase = 'play'; setStatus('ready', 'Cut ready');
     }
-    // The opening: Before at 3x with each part turning red as it plays, a still frame while the cut closes up, then After.
+    // The opening: Before at 3x with each part turning red and its receipt line printing as it plays, a still frame while the
+    // cut closes up, then After.
     function run() {
       timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
       CUTS.forEach(function (sg) { sg.back = false; sg.el.classList.remove('gone', 'flag', 'back', 'now'); sg.li.classList.remove('in', 'restored', 'now'); });

@@ -18,8 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="TakesAI: skip the editing">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6F6F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ECE9E2">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="assets/home.css">
@@ -194,7 +193,7 @@
 <body class="home">
 <header class="nav" id="nav">
   <div class="nav-in">
-    <a class="brand" href="./" aria-label="TakesAI home"><picture><source srcset="assets/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo.svg" alt="TakesAI" width="94" height="20"></picture></a>
+    <a class="brand" href="./" aria-label="TakesAI home"><img src="assets/logo.svg" alt="TakesAI" width="94" height="20"></a>
     <nav class="nav-links" aria-label="Main">
       <a href="#demo">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a class="if-trial not-app" href="earn/">Earn</a><a href="support/">Support</a>
     </nav>
@@ -233,10 +232,9 @@
   <h1 data-exp="home-headline" data-variant="test"><span class="line"><span class="dim">Your takes,</span></span><span class="line"><span>cut for you</span></span></h1>
   <p class="sub">Tap Send on your raw takes and TakesAI cuts out the retakes, ums and dead air for you.</p>
   <div class="ctas">
-    <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-    <a class="btn btn-ghost btn-lg" href="#demo">Watch it cut <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></a>
+    <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start"><span class="if-trial">Start free trial</span><span class="if-no-trial">Get TakesAI</span></a>
   </div>
-  <p class="meta"><i></i>iPhone and Android, in beta</p>
+  <p class="meta"><i></i><span><span class="if-trial not-app">3 days free, then from $19.99 a month · </span>iPhone and Android, in beta</span></p>
 </section>
 
 <!-- The signature: a real take and its real cut (assets/demo/, built by tools/make-demo.py from the take, the engine's cut list and the word times). -->
@@ -284,6 +282,7 @@
   </div>
 </section>
 
+<div class="cutline" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
 <section class="facts" aria-label="Why it's safe to leave alone">
   <ul>
     <li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Failed cuts don’t cost you an edit</li>
@@ -398,7 +397,7 @@
             <li class="total"><span id="due-when">After the trial</span><span id="due-p">$49.99/mo</span></li>
           </ul></div>
           <p class="due-note">Plus any tax. Cancel before then and pay nothing.</p>
-          <button class="btn btn-red btn-lg" type="submit">Start your free trial <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+          <button class="btn btn-red btn-lg" type="submit">Start your free trial</button>
           <a class="code" href="checkout/">Got a creator's code? It goes in at checkout.</a>
         </div>
         <p class="if-no-trial">Subscribe in the app. Cancel anytime in your Apple ID settings.</p>
@@ -452,12 +451,12 @@
 
 <section class="final" aria-labelledby="final-h">
   <h2 id="final-h" data-r>Go make <span>your next video</span></h2>
-  <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start" data-r style="--d:.1s">Get TakesAI <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+  <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start" data-r style="--d:.1s">Get TakesAI</a>
 </section>
 </main>
 <footer class="site-footer">
   <div class="foot">
-    <div><a class="brand" href="./"><picture><source srcset="assets/logo-dark.svg" media="(prefers-color-scheme: dark)"><img src="assets/logo.svg" alt="TakesAI" width="94" height="20"></picture></a><p>Cuts your talking videos so you don’t have to.</p></div>
+    <div><a class="brand" href="./"><img src="assets/logo.svg" alt="TakesAI" width="94" height="20"></a><p>Cuts your talking videos so you don’t have to.</p></div>
     <div><p class="fh">Product</p><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li><a href="blog/">Blog</a></li><li class="not-app"><a href="start/?src=home" data-track="quiz_start">Get TakesAI</a></li></ul></div>
     <div class="if-trial not-app"><p class="fh">Earn</p><ul><li><a href="earn/">Affiliates</a></li><li><a href="earn/terms/">Affiliate terms</a></li></ul></div>
     <div><p class="fh">Help</p><ul><li><a href="support/">Support</a></li><li><a href="privacy/">Privacy</a></li><li><a href="terms/">Terms</a></li><li><a href="privacy-choices/">Your privacy choices</a></li></ul></div>

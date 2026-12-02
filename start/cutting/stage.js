@@ -24,7 +24,6 @@ const FRAMES = 12; // one per tile of the timeline (progress/frames.ts)
 // The app's palette for the picture (app/src/ui/tokens.ts hexColors), which the site's own tokens equal or sit beside.
 const PALETTE = {
   light: { bg: '#F6F6F7', label: '#0E0E10', second: '#55555B', third: '#6B6B71', fill: 'rgba(14,14,16,0.06)', sep: 'rgba(14,14,16,0.08)', tint: '#0E0E10', cut: '#C8243A' },
-  dark: { bg: '#0A0A0B', label: '#F4F4F0', second: '#A8A8AD', third: '#8F8F95', fill: 'rgba(255,255,255,0.08)', sep: 'rgba(255,255,255,0.07)', tint: '#F4F4F0', cut: '#FF5A6A' },
 };
 // The receipt's measures (tokens.ts: receiptType, stripPadding, space), which the picture makes room by.
 const ROW = 18 + 2 * 4, STRIP_PAD = 22, TOTAL_H = 34, TOOTH = 8, TEAR = 5;
@@ -37,7 +36,7 @@ const TIPS = [
 ];
 /** The animation's clock. Every picture is drawn from "how long since", so the browser tests run it faster. */
 export const clock = { now: () => Date.now() };
-const dark = matchMedia('(prefers-color-scheme: dark)'), still = matchMedia('(prefers-reduced-motion: reduce)');
+const still = matchMedia('(prefers-reduced-motion: reduce)'); // the site is light only (M-135)
 
 const stage = $('c-stage'), canvas = $('c-canvas'), foot = $('c-foot'), detail = $('c-detail'), slip = $('c-slip'), feed = $('c-feed'), paper = $('c-paper');
 const said = $('c-said'), saying = said.firstElementChild, tips = $('c-tips'), view = stage.closest('.s-view');
@@ -264,7 +263,7 @@ function draw(now) {
   const scene = {
     w: size.w, h: size.h, lift: 0, y0: 0, room, receiptH: receiptH(), scale: 1, raw_ms, bars, heard_at: sound?.at ?? 0, reveal_at: revealAt,
     speech: heard.speech, takes: heard.takes, wash: heard.wash, times, now, step: Math.max(1, step), fraction: barAt(now), reduced: still.matches,
-    frames, varied: own >= 2, reveal: reveal?.scene ?? null, colors: PALETTE[dark.matches ? 'dark' : 'light'],
+    frames, varied: own >= 2, reveal: reveal?.scene ?? null, colors: PALETTE.light,
   };
   g2d.setTransform(dpr, 0, 0, dpr, 0, 0);
   g2d.clearRect(0, 0, size.w, size.h);

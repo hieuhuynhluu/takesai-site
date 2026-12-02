@@ -1,23 +1,24 @@
-/* takesai.app (M-86): the premium look, in a light and a dark palette that follow the device.
-   Geist for words, Geist Mono for timecodes and figures, both served from this site. Red marks the main action
-   and anything cut; paper is used only for receipts. The home page adds its own sections in assets/home.css. */
+/* takesai.app: Paper and ink (M-133, docs/marketing/site-premium.md), light only (M-135: no dark mode).
+   Warm paper stock with ink type. Geist for words, Geist Mono for timecodes and figures,
+   both served from this site. Red marks the main action and anything cut. The home page adds its own sections in assets/home.css. */
 @font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
-  --bg: #F6F6F7; --bg-1: #FBFBFC; --panel: #FFFFFF; --panel-2: #FFFFFF; --panel-3: #EFEFF1; --raised: #FFFFFF;
-  --fill: rgb(14 14 16 / 0.035); --fill-2: rgb(14 14 16 / 0.065); --well: rgb(14 14 16 / 0.05);
-  --line: rgb(14 14 16 / 0.08); --line-2: rgb(14 14 16 / 0.13); --line-3: rgb(14 14 16 / 0.24);
-  --text: #0E0E10; --text-2: #55555B; --text-3: #6B6B71; --dim: #8B8B91;
-  --red: #C8243A; --red-btn: #D62A41; --red-btn-2: #BD1F36; --red-glow: rgb(214 42 65 / 0.16); --red-shadow: rgb(214 42 65 / 0.28);
-  --paper: #F4F4F0; --ink: #151515; --cut: #B81D32;
-  --bar: rgb(14 14 16 / 0.72);
-  --nav-bg: rgb(246 246 247 / 0.8); --sheet-bg: rgb(246 246 247 / 0.97);
-  --key: rgb(255 255 255 / 0.95); --card-hi: rgb(14 14 16 / 0.03);
-  --shadow: 0 1px 2px rgb(14 14 16 / 0.06), 0 12px 32px -14px rgb(14 14 16 / 0.18);
-  --shadow-lg: 0 1px 2px rgb(14 14 16 / 0.05), 0 40px 100px -40px rgb(14 14 16 / 0.28);
-  --phone-shadow: drop-shadow(0 26px 34px rgb(14 14 16 / 0.22));
-  --grain: 0.03;
+  --bg: #ECE9E2; --bg-1: #F1EFE9; --panel: #F8F6F1; --panel-2: #FBFAF6; --panel-3: #E4E1D9; --raised: #FFFFFF;
+  --fill: rgb(21 19 15 / 0.04); --fill-2: rgb(21 19 15 / 0.075); --well: rgb(21 19 15 / 0.055);
+  --line: rgb(21 19 15 / 0.10); --line-2: rgb(21 19 15 / 0.16); --line-3: rgb(21 19 15 / 0.28);
+  --text: #151410; --text-2: #4A4740; --text-3: #5F5B53; --dim: #8D897F;
+  --red: #C8243A; --red-btn: #C8243A; --red-btn-2: #B21C31; --red-shadow: rgb(150 20 40 / 0.55);
+  --paper: #F4F4F0; --ink: #151515; --cut: #B81D32; --slot: #151515;
+  --bar: rgb(21 19 15 / 0.78);
+  --nav-bg: rgb(236 233 226 / 0.84); --sheet-bg: rgb(236 233 226 / 0.97);
+  --key: rgb(255 253 246 / 0.95); --card-hi: rgb(255 255 255 / 0.55);
+  /* Warm shadows, lit from above: paper casts brown, not grey. */
+  --shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 1px rgb(58 42 20 / 0.07), 0 4px 10px -4px rgb(58 42 20 / 0.1), 0 24px 44px -26px rgb(58 42 20 / 0.32);
+  --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 2px 4px rgb(58 42 20 / 0.06), 0 50px 100px -50px rgb(58 42 20 / 0.45);
+  --phone-shadow: drop-shadow(0 24px 26px rgb(58 42 20 / 0.3));
+  --grain: 0.075;
   --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -25,26 +26,9 @@
   color-scheme: light;
   interpolate-size: allow-keywords;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0A0A0B; --bg-1: #0D0D0F; --panel: #121215; --panel-2: #17171B; --panel-3: #1E1E23; --raised: #24242A;
-    --fill: rgb(255 255 255 / 0.04); --fill-2: rgb(255 255 255 / 0.08); --well: rgb(0 0 0 / 0.35);
-    --line: rgb(255 255 255 / 0.07); --line-2: rgb(255 255 255 / 0.12); --line-3: rgb(255 255 255 / 0.22);
-    --text: #F4F4F0; --text-2: #A8A8AD; --text-3: #8F8F95; --dim: #6B6B71;
-    --red: #FF5A6A; --red-btn: #D92D44; --red-btn-2: #C4263D; --red-glow: rgb(255 90 106 / 0.2); --red-shadow: rgb(0 0 0 / 0.55);
-    --bar: rgb(244 244 240 / 0.78);
-    --nav-bg: rgb(10 10 11 / 0.72); --sheet-bg: rgb(10 10 11 / 0.96);
-    --key: rgb(255 255 255 / 0.1); --card-hi: rgb(255 255 255 / 0.07);
-    --shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 20px 50px -24px rgb(0 0 0 / 0.8);
-    --shadow-lg: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 50px 140px -40px rgb(0 0 0 / 0.9);
-    --phone-shadow: drop-shadow(0 30px 40px rgb(0 0 0 / 0.6));
-    --grain: 0.045;
-    color-scheme: dark;
-  }
-}
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; scrollbar-color: var(--line-3) var(--bg); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 ::selection { background: var(--text); color: var(--bg); }
@@ -52,7 +36,7 @@ img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line-3); }
 a:hover { text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 6px; }
-h1, h2, h3 { font-weight: 600; text-wrap: balance; color: var(--text); }
+h1, h2, h3 { font-weight: 650; text-wrap: balance; color: var(--text); }
 p { text-wrap: pretty; }
 p, ul, ol { margin: 0 0 16px; }
 ul, ol { padding-left: 1.3em; }
@@ -63,8 +47,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .nw { display: inline-block; } /* a heading of two sentences breaks between them */
 
-/* Film grain, very faint: the edit bay. */
-body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: var(--grain);
+/* Paper grain: fibre on the paper stock, multiplied in. */
+body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: var(--grain); mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* ---------- Buttons: red is the main action. ---------- */
@@ -72,12 +56,15 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-ev
   font: 550 15px/1.2 var(--sans); letter-spacing: -0.005em; text-decoration: none; text-align: center; cursor: pointer; white-space: nowrap;
   color: var(--bg); background: var(--text); transition: transform 0.4s var(--ease), background-color 0.25s, box-shadow 0.4s var(--ease), color 0.25s; }
 .btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) scale(0.985); transition-duration: 0.08s; }
 .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ease); }
 .btn:hover svg { transform: translateX(3px); }
-.btn-cut, .btn-red { color: #FFFFFF; background: var(--red-btn); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08) inset, 0 10px 24px -12px var(--red-shadow); }
-.btn-cut:hover, .btn-red:hover { background: var(--red-btn-2); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12) inset, 0 14px 30px -12px var(--red-shadow); }
-.btn-quiet, .btn-ghost { color: var(--text); background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); }
-.btn-quiet:hover, .btn-ghost:hover { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--line-3); }
+/* The red button is stamp ink: a pressed lower edge and a lit upper one. */
+.btn-cut, .btn-red { color: #FFFFFF; background: var(--red-btn); box-shadow: inset 0 -2px 0 rgb(60 0 10 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 1px rgb(60 20 20 / 0.25), 0 12px 22px -12px var(--red-shadow); }
+.btn-cut:hover, .btn-red:hover { background: var(--red-btn-2); box-shadow: inset 0 -2px 0 rgb(60 0 10 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 1px rgb(60 20 20 / 0.25), 0 16px 28px -12px var(--red-shadow); }
+.btn-cut:active, .btn-red:active { box-shadow: inset 0 1px 3px rgb(60 0 10 / 0.4), 0 1px 1px rgb(60 20 20 / 0.2); }
+.btn-quiet, .btn-ghost { color: var(--text); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 1px rgb(58 42 20 / 0.08); }
+.btn-quiet:hover, .btn-ghost:hover { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-3), 0 1px 1px rgb(58 42 20 / 0.08); }
 .btn-ghost:hover svg { transform: translateY(2px); }
 .btn-sm { min-height: 36px; padding: 0 16px; font-size: 14px; }
 .btn-lg { min-height: 54px; padding: 0 28px; font-size: 16px; }
@@ -97,7 +84,7 @@ button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 /* ---------- Inner pages: a reading column. ---------- */
 .page { position: relative; max-width: calc(var(--read) + 48px); margin: 0 auto; padding: 128px 24px 112px; overflow-wrap: break-word; isolation: isolate; }
 .page::before { content: ""; position: absolute; inset: 0 0 auto; height: 520px; z-index: -1; pointer-events: none; background: radial-gradient(40% 70% at 50% 0%, var(--key), transparent 70%); }
-.page h1 { font-size: clamp(2.5rem, 7vw, 3.75rem); line-height: 1.02; letter-spacing: -0.04em; margin: 0 0 16px; }
+.page h1 { font-size: clamp(2.5rem, 7vw, 3.75rem); font-weight: 720; line-height: 1.02; letter-spacing: -0.04em; margin: 0 0 16px; }
 .page h2 { font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.025em; margin: 0 0 14px; }
 .page h3 { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; margin: 28px 0 8px; }
 .page section { margin-top: 64px; scroll-margin-top: 96px; }
@@ -182,8 +169,8 @@ html:not(.exp) [data-exp]:not([data-variant="control"]) { display: none !importa
 
 /* ---------- Plan pickers (home pricing and checkout) ---------- */
 /* The period: a segmented control in a well. */
-.seg, .period { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 16px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); margin: 0 0 14px; }
-.seg label, .period label { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 46px; padding: 4px 8px; border-radius: 12px; cursor: pointer; font-weight: 550; font-size: 15px; line-height: 1.2; color: var(--text-2); transition: color 0.3s, background-color 0.3s; }
+.seg, .period { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 12px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); margin: 0 0 14px; }
+.seg label, .period label { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 46px; padding: 4px 8px; border-radius: 9px; cursor: pointer; font-weight: 550; font-size: 15px; line-height: 1.2; color: var(--text-2); transition: color 0.3s, background-color 0.3s; }
 .seg label:has(:checked), .period label:has(:checked) { color: var(--text); }
 .seg label:has(:checked) { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2), 0 6px 16px -8px rgb(0 0 0 / 0.35); }
 .seg small { font-size: 12px; font-weight: 450; color: var(--text-3); }
@@ -191,7 +178,7 @@ html:not(.exp) [data-exp]:not([data-variant="control"]) { display: none !importa
 .seg:has(:focus-visible), .period:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
 /* Plan rows; the chosen one is ringed in red. */
 fieldset.plans { display: grid; gap: 10px; margin-bottom: 20px; }
-.plan { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; padding: 16px 18px; border-radius: 18px; cursor: pointer;
+.plan { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; padding: 16px 18px; border-radius: 14px; cursor: pointer;
   background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow 0.35s var(--ease), background-color 0.35s; }
 .plan:hover { background: var(--fill-2); }
 .plan input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-3); transition: box-shadow 0.35s var(--ease); }
