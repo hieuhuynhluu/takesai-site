@@ -18,7 +18,7 @@ TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film 
 - Plans: Starter $19.99 a month (100 edits), Pro $49.99 a month (300 edits, batch, overlap audio), Ultimate $89.99 a month (unlimited edits). Yearly plans cost about 33% less: $159.99, $399.99 and $719.99 a year.
 - Free trial: 3 days, or longer with a creator's code, then the plan's price unless you cancel. One free trial per person.
 - Edits: one edit is used when a cut first opens in the editor. A cut that fails never uses an edit. Unused edits don't roll over.
-- Privacy: the full-quality video stays on the phone. To make a cut, the app sends only the video's sound and a list of frame times, which are deleted from TakesAI's servers 7 days after the cut is ready. TakesAI does not sell data or use your sound, transcripts or cuts to train AI models.
+- Privacy: to make a cut, the app sends the video's sound and a list of frame times, which are deleted from TakesAI's servers 7 days after the cut is ready. TakesAI does not sell data or use your sound, transcripts or cuts to train AI models.
 - Made by Hieu Luu (sole proprietor). Contact: support@takesai.app.
 
 ## Pages

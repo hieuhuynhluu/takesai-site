@@ -210,11 +210,11 @@
 
 /* ---------- Proof row ---------- */
 .facts { max-width: var(--max); margin: 24px auto 0; padding: 0 24px; }
-.facts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .facts li { display: flex; align-items: center; gap: 12px; margin: 0; padding: 22px 20px; font-size: 15px; color: var(--text-2); }
 .facts li + li { border-left: 1px solid var(--line); }
 .facts svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 900px) { .facts ul { grid-template-columns: 1fr 1fr; } .facts li:nth-child(3) { border-left: 0; } .facts li:nth-child(n+3) { border-top: 1px solid var(--line); } }
+@media (max-width: 900px) { .facts ul { grid-template-columns: 1fr; } .facts li + li { border-left: 0; border-top: 1px solid var(--line); } }
 @media (max-width: 480px) { .facts li { padding: 18px 12px; font-size: 14px; gap: 10px; } }
 
 /* ---------- Sections ---------- */
@@ -272,10 +272,9 @@
 .t-auto { grid-column: span 4; }
 .t-caps { grid-column: span 2; grid-row: span 2; }
 .t-batch, .t-edit { grid-column: span 2; }
-.t-priv { grid-column: span 4; }
-.t-share { grid-column: span 2; }
-@media (max-width: 980px) { .bento { grid-template-columns: 1fr 1fr; } .t-auto { grid-column: span 2; } .t-caps { grid-column: span 1; grid-row: span 2; } .t-batch, .t-edit, .t-priv, .t-share { grid-column: span 1; } }
-@media (max-width: 640px) { .bento { grid-template-columns: 1fr; } .tile, .t-auto, .t-priv, .t-caps, .t-batch, .t-edit, .t-share { grid-column: auto; grid-row: auto; } }
+.t-share { grid-column: span 6; }
+@media (max-width: 980px) { .bento { grid-template-columns: 1fr 1fr; } .t-auto { grid-column: span 2; } .t-caps { grid-column: span 1; grid-row: span 2; } .t-batch, .t-edit { grid-column: span 1; } .t-share { grid-column: span 2; } }
+@media (max-width: 640px) { .bento { grid-template-columns: 1fr; } .tile, .t-auto, .t-caps, .t-batch, .t-edit, .t-share { grid-column: auto; grid-row: auto; } }
 /* Auto cut: the cut parts close up, on a loop. */
 .mini { display: flex; gap: 3px; height: 74px; align-items: stretch; }
 .mini b, .mini s { display: block; border-radius: 6px; }
