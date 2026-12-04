@@ -6,7 +6,7 @@ TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film 
 
 ## How it works
 
-- Upload your raw takes (or film them right in the app) and tap Send. You can leave the app; a notification says when the cut is ready.
+- Upload your raw takes and get a clean cut back. You can leave the app; a notification says when the cut is ready.
 - The cut comes back with word-by-word captions and a receipt that lists each cut (dead air, ums, stutters, false starts, earlier takes) and how long it was. Tap any line on the receipt and that part comes back.
 - A built-in editor trims, splits and moves clips and adds text, overlays, sound and a voiceover. Save to Photos, or share to TikTok or Instagram.
 - Pro and Ultimate cut up to 20 videos at once.
