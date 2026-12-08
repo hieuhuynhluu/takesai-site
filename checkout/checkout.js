@@ -214,6 +214,9 @@ function checkoutPage() {
     if (noTrial) body.trial = false; // after 409 trial_used: the plan without a trial (the App shell must accept this field)
     // A visitor in a page experiment (assets/exp.js): the server links the purchase to its test id (proposed contract
     // v8, docs/marketing/web-experiments.md). Older servers ignore the field.
+    // Web analytics (M-148): the funnel's middle step, with the plan only (no code, no referral).
+    window.posthog?.capture("checkout_started", { tier: body.plan, period: body.period, has_code: !!applied });
+    try { sessionStorage.setItem("takesai.tier", `${body.plan} ${body.period}`); } catch {} // for checkout_completed
     const exp = window.takesaiExp;
     if (exp && exp.id) {
       body.ph_id = exp.id;
@@ -350,10 +353,17 @@ function donePage() {
   $("redeem").hidden = false;
   const url = `${STATUS_ENDPOINT}?session_id=${encodeURIComponent(id)}`;
   const until = Date.now() + 30000;
+  let counted = false;
 
   (async function poll() {
     try {
       const data = await (await fetch(url)).json();
+      if (data && ["trialing", "active"].includes(data.status) && !counted) {
+        counted = true; // web analytics (M-148): the funnel's last step, once a payment or trial is confirmed
+        let tier = "", period = "";
+        try { [tier = "", period = ""] = (sessionStorage.getItem("takesai.tier") || "").split(" "); sessionStorage.removeItem("takesai.tier"); } catch {}
+        window.posthog?.capture("checkout_completed", { tier: data.free ? "ultimate" : tier, period, status: data.status, free: !!data.free });
+      }
       if (data && data.status === "trial_used") return trialUsed();
       if (data && data.status === "already_free") return alreadyFree();
       if (data && data.free) freeDone();

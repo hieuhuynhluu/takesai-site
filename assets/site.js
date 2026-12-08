@@ -5,6 +5,7 @@
   var META_PIXEL_ID = '4650942875177564'; // Meta dataset "takesai.app" in the Takesai business portfolio
   var TIKTOK_PIXEL_ID = 'DBSNPP3C77UCDH70LT8G'; // TikTok pixel "takesai.app" (TakesAI Business Center; AAM and enhanced postback off)
   var TOLT_PUBLIC_KEY = 'pk_CUrZedEBgvsoNZcikqPqnYPs';
+  var POSTHOG_KEY = 'phc_sDnkd4gb3YDnyhYmX5fZiomP6J9dKYkG4gmCBaBH3NJG'; // public, project 732226, as assets/exp.js
 
   // Pages the app opens (?from=app) hide the ways to buy outside the app for the rest of the visit: links to /earn/
   // and /checkout/ carry class "not-app" (guideline 3.1.1(a); build decision "The app links a web plan to the cancel page").
@@ -89,6 +90,59 @@
   // Tolt credits affiliate referrals (?ref=) for commission: attribution, not advertising, so deliberately NOT
   // gated on the ad opt-out or GPC (legal review). Sets tolt_referral/tolt_data cookies. Per docs.tolt.com 2026-11-13.
   if (TOLT_PUBLIC_KEY) addScript('https://files.tlt-cdn.com/v2/tlt.js', { 'data-tolt': TOLT_PUBLIC_KEY });
+
+  // Web analytics (M-148): PostHog project 732226 in cookieless mode, so nothing is stored in the browser and visitors
+  // are counted by a daily hash on PostHog's servers (the project's "cookieless tracking" setting must stay on, or
+  // PostHog drops these events). Traffic counts, not ad measurement: sent whether or not the visitor opted out, like
+  // start/track.js. Page views and leaves only, plus the checkout's named events; no clicks, replay or profiles.
+  if (POSTHOG_KEY) {
+    // PostHog's documented snippet: queues calls until its script loads.
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_in_capturing opt_out_capturing get_distinct_id get_session_id set_config debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init(POSTHOG_KEY, {
+      api_host: 'https://us.i.posthog.com',
+      cookieless_mode: 'always', // no cookie, no local or session storage
+      person_profiles: 'never',
+      capture_pageview: true,
+      capture_pageleave: true,
+      autocapture: false,
+      capture_heatmaps: false,
+      capture_dead_clicks: false,
+      capture_exceptions: false,
+      capture_performance: false,
+      disable_session_recording: true,
+      disable_surveys: true,
+      advanced_disable_flags: true,
+      mask_all_text: true,
+      mask_all_element_attributes: true,
+      session_recording: { maskAllInputs: true },
+      before_send: cleanEvent,
+    });
+  }
+
+  // URLs keep only the parameters that attribute a visit; everything else (Stripe's session_id, a code, an email,
+  // a redeem token, a #fragment) is dropped. A referrer keeps no query at all.
+  var KEEP_PARAMS = /^(utm_[a-z]+|src|ref|from|plan|period)$/;
+  function cleanUrl(value, keepParams) {
+    try {
+      var u = new URL(value), q = new URLSearchParams();
+      if (keepParams) u.searchParams.forEach(function (v, k) { if (KEEP_PARAMS.test(k)) q.append(k, v); });
+      u.search = q.toString();
+      u.hash = '';
+      return u.href;
+    } catch (e) { return value === '$direct' ? value : null; } // not a URL: PostHog's "$direct", or dropped
+  }
+  function cleanEvent(event) {
+    [event.properties, event.$set, event.$set_once].forEach(function (props) {
+      if (!props) return;
+      for (var k in props) {
+        if (typeof props[k] !== 'string') continue;
+        if (/referrer$/i.test(k)) props[k] = cleanUrl(props[k], false);
+        else if (/url$/i.test(k)) props[k] = cleanUrl(props[k], true);
+      }
+    });
+    return event;
+  }
+  api.cleanUrl = cleanUrl; // for site/tools/test-tracking.mjs
 
   // Capture phase, no preventDefault: never blocks or delays the click.
   document.addEventListener('click', function (e) {

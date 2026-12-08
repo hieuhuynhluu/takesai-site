@@ -150,9 +150,8 @@ button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 /* Support opened from the app (?from=app): nothing there may link to outside payment (guideline 3.1.1(a)). */
 .from-app .not-app, html:not(.from-app) .only-app { display: none; }
 
-/* Launch switch (FR-002). Release 1.0 ships without the trial, the web checkout and the affiliate
-   program; they arrive together in the next release. When that release is live, swap these two lines. */
-/* .if-trial { display: none !important; } */
+/* Trial copy always shows (founder, 2026-12-04: the launch switch is dropped). .if-no-trial is the old
+   counterpart copy, kept hidden. */
 .if-no-trial { display: none !important; }
 
 /* Feature board switch (spec 015). Board copy carries .if-board, its counterpart .if-no-board.
