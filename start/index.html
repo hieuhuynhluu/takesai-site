@@ -22,16 +22,16 @@
 <link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=96ad520d">
 <link rel="stylesheet" href="../checkout/checkout.css?v=d555b4ac">
-<link rel="stylesheet" href="start.css?v=f0966454">
+<link rel="stylesheet" href="start.css?v=b4fa3e58">
 <script src="../assets/exp.js?v=593f455e"></script>
 <script>
-  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=37cd1211 puts that step up.
+  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=130393d9 puts that step up.
   if (location.hash && location.hash !== '#campaigns') document.documentElement.classList.add('s-wait');
 </script>
 <script src="../assets/site.js?v=0ef5eb2e" defer></script>
-<script src="../checkout/checkout.js?v=6b2c42fd" defer></script>
-<script type="module" src="flow.js?v=37cd1211"></script>
-<link rel="modulepreload" href="maths.js?v=e9199e85"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
+<script src="../checkout/checkout.js?v=71759b00" defer></script>
+<script type="module" src="flow.js?v=130393d9"></script>
+<link rel="modulepreload" href="maths.js?v=26f479ed"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
 </head>
 <body class="start">
 
@@ -137,7 +137,7 @@
 <!-- Screen 11 (066, the founder's pick 2026-12-16; App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): back to front, a red
      light on the floor, the campaigns they are on (inner ring), the inbox, then the ones they have room for spiral out to the
      front (outer ring; a "+N" tile past ten). The badge counts down as the legend counts up; past 20 both say "20+" (OB-48).
-     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=37cd1211 inbox() builds and runs it. -->
+     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=130393d9 inbox() builds and runs it. -->
 <section class="s-step s-centre o-inbox" data-step="inbox" aria-labelledby="inbox-h" hidden>
   <div class="s-body">
     <div class="o-sky" id="inbox-sky" aria-hidden="true">
@@ -174,33 +174,18 @@
   </div>
   <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Continue</button></div>
 </section>
-<section class="s-step o-pw" data-step="plans" aria-labelledby="plans-h" hidden>
+<section class="s-step o-pw o-plans checkout" data-step="plans" aria-labelledby="plans-h" hidden>
   <div class="s-body">
-    <h1 id="plans-h" tabindex="-1">How your free trial works</h1>
-    <ol class="o-tl">
-      <li class="done"><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Answer a few questions</b><small>Done. TakesAI knows your formats.</small></span></li>
-      <li class="now"><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/></svg></span><span><b>Today</b><small>Free, the full plan</small></span></li>
-      <li class="if-remind"><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span><b id="tl-remind">In 2 days</b><small>We remind you by email</small></span></li>
-      <li><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/></svg></span><span><b id="tl-end">In 3 days</b><small>Your plan starts. Cancel anytime before.</small></span></li>
-    </ol>
-  </div>
-  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" id="show-plans">Show plans</button></div>
-</section>
-</main>
-
-<div class="o-dim" id="plans-dim" hidden></div>
-<div class="o-sheet checkout" id="plans-sheet" role="dialog" aria-modal="true" aria-labelledby="co-h" hidden>
-  <div class="o-grab" aria-hidden="true"></div>
-  <button type="button" class="o-x" id="plans-x" aria-label="Close"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <h2 id="co-h">Choose your plan</h2>
-  <form id="checkout" class="picker" aria-labelledby="co-h">
+    <h1 id="plans-h" tabindex="-1">Editing done for every campaign</h1>
+    <p class="s-lead" id="plans-sub">Pro covers your month: 100 advanced edits.</p>
+  <form id="checkout" class="picker" aria-labelledby="plans-h">
   <!-- Black Friday (spec 012): shown by checkout.js only while SALE is on and inside the sale's times. -->
   <p class="sale-note" id="sale-note" hidden><strong>Black Friday: 50% off your first year</strong> on yearly plans. <span id="countdown" role="timer"></span></p>
 
   <fieldset class="seg">
     <legend class="vh">Billing period</legend>
     <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
-    <label><input type="radio" name="period" value="yearly">Yearly <small>20% less</small></label>
+    <label><input type="radio" name="period" value="yearly">Yearly <small>−20%</small></label>
   </fieldset>
 
   <!-- Prices match the App Store (docs/store-setup.md; checkout-api.md server rule 1). The period switch is CSS only, so prices read right without JavaScript. -->
@@ -208,20 +193,26 @@
     <legend class="vh">Plan</legend>
     <label class="plan"><input type="radio" name="plan" value="starter">
       <b class="name">Starter</b>
-      <span class="price"><span class="m"><b>$29.99</b> <small>a month</small></span><span class="y"><b>$287.99</b> <small>a year</small></span></span>
-      <span class="what">30 advanced edits and 150 basic cuts a month</span>
+      <span class="price"><span class="m"><b>$29.99</b> <small>a month</small></span><span class="y"><b>$287.99</b> <small>a year, $23.99 a month</small></span></span>
+      <span class="what">30 advanced edits a month</span>
+      <ul class="feat"><li>150 basic cuts a month</li><li class="no">No batching</li></ul>
     </label>
     <label class="plan"><input type="radio" name="plan" value="pro" checked>
       <b class="name">Pro</b>
-      <span class="price"><span class="m"><b>$89.99</b> <small>a month</small></span><span class="y"><b>$863.99</b> <small>a year</small></span></span>
-      <span class="what">100 advanced edits a month, unlimited basic cuts and batching</span>
+      <span class="price"><span class="m"><b>$89.99</b> <small>a month</small></span><span class="y"><b>$863.99</b> <small>a year, $71.99 a month</small></span></span>
+      <span class="what">100 advanced edits a month</span>
+      <ul class="feat"><li>Unlimited basic cuts</li><li>Batching</li></ul>
     </label>
     <label class="plan"><input type="radio" name="plan" value="ultimate">
       <b class="name">Ultimate</b>
-      <span class="price"><span class="m"><b>$199.99</b> <small>a month</small></span><span class="y"><b>$1,919.99</b> <small>a year</small></span></span>
-      <span class="what">240 advanced edits a month, unlimited basic cuts and batching</span>
+      <span class="price"><span class="m"><b>$199.99</b> <small>a month</small></span><span class="y"><b>$1,919.99</b> <small>a year, $159.99 a month</small></span></span>
+      <span class="what">240 advanced edits a month</span>
+      <ul class="feat"><li>Unlimited basic cuts</li><li>Batching</li></ul>
     </label>
   </fieldset>
+  <button type="button" class="adv-link" data-adv-open>What’s an advanced edit?</button>
+  <!-- The app's sheet (superwall takesai-plans PlanSheet.tsx AdvancedSheet, messages/en.ts adv, theme.css), its words and clips: the buyer stays on their plan (founder, 16 Dec). checkout.js opens it and sets the last row to the chosen plan. -->
+  <dialog class="adv-sheet" id="adv-sheet" aria-labelledby="adv-h"><button type="button" class="adv-x" data-adv-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="adv-scroll"><h2 id="adv-h" tabindex="-1" autofocus>What’s an advanced edit?</h2><p class="asub">A basic cut plus additional edits based on your format.</p><div class="clips"><figure><div class="vid"><video src="../assets/canvas/adv-basic.mp4?v=517534b0" poster="../assets/canvas/adv-basic.jpg?v=6ba40e06" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Basic cut</b><span>Clean and captioned</span></figcaption></figure><figure class="a"><div class="vid"><video src="../assets/formats/illustrated-yapping.mp4?v=0774e6fa" poster="../assets/formats/illustrated-yapping.webp?v=07bfdc08" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Advanced edit</b><span>In your campaign’s formats</span></figcaption></figure></div><table class="cmp"><colgroup><col><col class="c"><col class="c2"></colgroup><thead><tr><td></td><th scope="col">Basic cut</th><th scope="col" class="a">Advanced edit</th></tr></thead><tbody><tr><th scope="row">Pauses, ums and retakes out</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Word-by-word captions</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Your campaign’s formats</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">App screens and demos</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Image overlays</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr></tbody><tfoot><tr><th scope="row">Each month</th><td id="adv-basic-n">Unlimited</td><td class="a" id="adv-adv-n">100</td></tr></tfoot></table></div><div class="adv-foot"><button type="button" class="got" data-adv-close>Got it</button></div></dialog>
 
   <!-- Shown by checkout.js: the trial date and the button need JavaScript. -->
   <div class="order" id="order" hidden>
@@ -262,6 +253,7 @@
   <li class="free-only">One free Ultimate per person. No card needed.</li>
   <li class="free-only">Cancel anytime at <a href="../cancel/">takesai.app/cancel</a>.</li>
   <li class="free-only">Free plans from partner codes follow our <a href="../terms/#web-purchases">Terms of Use</a>.</li>
+  <li class="trial-only">Free, the full plan, for the whole trial.</li>
   <li class="trial-only">One free trial per person.</li>
   <li class="trial-only">A card is required to start. You aren't charged until the trial ends.</li>
   <li class="sale-only">Black Friday prices are for your first year on a yearly plan, paid today, with no free trial. Then the regular yearly price.</li>
@@ -269,7 +261,10 @@
   <li>Prices can change: we email you 30 days before.</li>
   <li>Plans bought here follow our <a href="../terms/#web-purchases">Terms of Use</a>.</li>
 </ul>
-</div>
+  </div>
+</section>
+</main>
+
 <main class="page only-app">
   <h1>Plans are managed in the app</h1>
   <p class="lede">This page isn’t available from inside TakesAI. For help with your plan or your edits, open Support.</p>

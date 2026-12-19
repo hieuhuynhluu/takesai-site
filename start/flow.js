@@ -63,7 +63,6 @@ function go(step) {
 }
 function show(step, initial = false) {
   if (moving) { clearTimeout(moving); moving = 0; } // Back pressed right after a tap: the tap's move is dropped
-  closePlans(false);
   if (step === current) return;
   const i = STEPS.indexOf(step), from = STEPS.indexOf(current), el = sectionOf(step), was = current && sectionOf(current);
   current = step;
@@ -276,10 +275,19 @@ const RENDER = {
     $('remind-line').textContent = `Your free trial ends on ${end.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}. After that it’s ${price} ${yearly ? 'a year' : 'a month'} unless you cancel before then.`;
   },
 
+  // Paywall 3 is the plans page (PM-27): the checkout form with the plan these answers point to picked (unless a link
+  // or the home page chose one), marked Best for you, and the line under the headline naming it (PM-30).
   plans() {
-    const days = trialDays(), inDays = (d) => (d === 1 ? 'Tomorrow' : `In ${d} days`);
-    $('tl-remind').textContent = inDays(days - 1);
-    $('tl-end').textContent = inDays(days);
+    const form = $('checkout'), best = plan();
+    if (!HERE.get('plan')) form.elements.plan.value = best;
+    form.querySelectorAll('.plan .best').forEach((b) => b.remove());
+    form.querySelector(`[name="plan"][value="${best}"]`).closest('label').querySelector('.name').insertAdjacentHTML('beforeend', ' <span class="best">Best for you</span>'); // inside the name: the card is a grid
+    // Set as the page opens; rolls only when it changes after that (the period or an answer), as the app's line does.
+    const sub = $('plans-sub'), line = m.plansLine(m.savings(perDay(), counted()).videosPerMonth, best);
+    if (!sub.dataset.shown || !window.rollText) { sub.textContent = line; sub.dataset.shown = '1'; } else window.rollText(sub, line);
+    measureFeats();
+    form.dispatchEvent(new Event('change')); // checkout.js re-renders the total and the button for the plan
+    track('start_checkout_opened', { plan: form.elements.plan.value });
   },
 };
 
@@ -369,31 +377,19 @@ function countUp(el, to, delay, ms) {
   })(performance.now());
 }
 
-// ---- Paywall 3's sheet: the checkout form, with the plan the answers point to picked ----
-let lastFocus = null;
-function openPlans() {
-  const form = $('checkout');
-  if (!HERE.get('plan')) form.elements.plan.value = plan();
-  form.dispatchEvent(new Event('change')); // checkout.js re-renders the total and the button for the plan
-  lastFocus = document.activeElement;
-  $('plans-dim').hidden = $('plans-sheet').hidden = false;
-  document.documentElement.classList.add('o-locked');
-  $('flow').inert = $('bar').inert = true; // focus stays in the sheet
-  $('co-h').focus?.();
-  $('plans-sheet').querySelector('input:checked')?.focus({ preventScroll: true });
-  track('start_checkout_opened', { plan: form.elements.plan.value });
-}
-function closePlans(restore = true) {
-  if ($('plans-sheet').hidden) return;
-  $('plans-dim').hidden = $('plans-sheet').hidden = true;
-  document.documentElement.classList.remove('o-locked');
-  $('flow').inert = $('bar').inert = false;
-  if (restore) lastFocus?.focus?.();
-}
-$('show-plans').addEventListener('click', openPlans);
-$('plans-x').addEventListener('click', () => closePlans());
-$('plans-dim').addEventListener('click', () => closePlans());
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlans(); });
+// ---- Paywall 3, the plans page (PM-27): "What's an advanced edit?" opens the app's sheet over the plans; the clips play
+// while it is open and its last row follows the picked plan. A native dialog: Escape and the backdrop close it.
+const adv = $('adv-sheet'), clips = adv.querySelectorAll('video');
+$('checkout').querySelector('[data-adv-open]').addEventListener('click', () => {
+  const tier = $('checkout').elements.plan.value;
+  $('adv-basic-n').textContent = tier === 'starter' ? '150' : 'Unlimited';
+  $('adv-adv-n').textContent = String(m.TIERS[tier].monthly_edits);
+  adv.showModal();
+  clips.forEach((v) => { v.currentTime = 0; if (!reduce) v.play().catch(() => {}); });
+});
+adv.querySelectorAll('[data-adv-close]').forEach((b) => b.addEventListener('click', () => adv.close()));
+adv.addEventListener('click', (e) => { if (e.target === adv) adv.close(); }); // the backdrop
+adv.addEventListener('close', () => clips.forEach((v) => v.pause()));
 
 /** A second tap of a double tap lands on the next screen's button, which sits in the same place. */
 const tooSoon = () => performance.now() - shownAt < 350;
@@ -407,6 +403,41 @@ document.addEventListener('click', (e) => {
   if (list) track('start_answered', { question: list, answer: state[list].join(','), count: state[list].length });
   go(STEPS[STEPS.indexOf(current) + 1]);
 });
+
+// Monthly and yearly: each plan's price rolls from the other period's (site.js rollText, the app's numericText), on an
+// overlay over the shown price so the stacked prices keep the column's width. "$" and ".99" stay; only what changed rolls.
+$('checkout').addEventListener('change', (e) => { if (e.target.name === 'period') rollPrices($('checkout'), e.target.value === 'yearly'); });
+function rollPrices(form, yearly) {
+  if (!window.rollText || matchMedia("(prefers-reduced-motion: reduce)").matches || form.matches(".sale-on, .free-on")) return;
+  form.querySelectorAll(".plan .price").forEach((p) => {
+    const now = p.querySelector(yearly ? ".y" : ".m"), price = now.querySelector("b");
+    p.querySelector(".roll")?.remove();
+    const roll = Object.assign(document.createElement("span"), { className: "roll", textContent: p.querySelector(yearly ? ".m b" : ".y b").textContent });
+    roll.setAttribute("aria-hidden", "true");
+    p.append(roll); price.style.opacity = "0";
+    const at = price.getBoundingClientRect(), box = p.getBoundingClientRect(); // over the price exactly: it is inline in a taller line
+    // Its line is the price's own glyph box, so the digits sit exactly where the price's do (at line-height 1 they
+    // rode 3.5 px high, then dropped back when the price returned).
+    roll.style.top = `${at.top - box.top}px`; roll.style.right = `${box.right - at.right}px`; roll.style.lineHeight = `${at.height}px`;
+    window.rollText(roll, price.textContent, yearly);
+    now.querySelector("small")?.animate([{ opacity: 0, filter: "blur(2px)" }, { opacity: 1, filter: "none" }], { duration: 320, easing: "cubic-bezier(.22,1,.36,1)" });
+    clearTimeout(p._roll); p._roll = setTimeout(() => { roll.remove(); price.style.opacity = ""; }, 360);
+  });
+}
+
+// Each plan's lines open to their real height, so the card opening grows as the one closing shrinks and nothing under
+// them moves (founder, 16 Dec). The cards ease only once measured with the page's fonts in.
+let measureFeats = () => {};
+(function () {
+  var feats = document.querySelectorAll('.plan .feat');
+  if (!feats.length) return;
+  measureFeats = measure; // again as the plans step opens: hidden, every list measures 0
+  function measure() { feats.forEach(function (f) { f.style.setProperty('--feat-h', f.scrollHeight - parseFloat(getComputedStyle(f).paddingTop) + 11 + 'px'); }); } // + its 10px padding and 1px rule
+  measure(); addEventListener('resize', measure);
+  // The cards ease only from here: measured with the page's fonts in, and that height drawn once without easing.
+  var set = function () { measure(); requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('feat-set'); }); }); };
+  if (document.fonts) document.fonts.ready.then(set); else set();
+})();
 
 // Pages the app opens never start the flow: site.js has marked them from-app and the notice shows instead.
 if (!document.documentElement.classList.contains('from-app')) {

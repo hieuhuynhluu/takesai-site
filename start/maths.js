@@ -80,6 +80,20 @@ export function recommendedTier(videosPerMonth) {
   return ['starter', 'pro'].find((t) => TIERS[t].monthly_edits > videosPerMonth) ?? 'ultimate';
 }
 
+/** The videos a month the plans page says (PM-30): exact up to 50, the nearest 10 above. As the paywall's plans.ts. */
+export const aboutVideos = (n) => (n > 50 ? Math.round(n / 10) * 10 : Math.round(n));
+
+const TIER_NAMES = { starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate' };
+/** The line under the plans page's headline (PM-30), as the paywall's subLine() and messages/en.ts: the videos a month
+ *  and the plan the page opens on; from Ultimate's 240 up, Ultimate gives the most; with no answer, the plan alone. */
+export function plansLine(videosPerMonth, tier) {
+  const edits = TIERS[tier].monthly_edits;
+  if (videosPerMonth == null || videosPerMonth <= 0) return `${TIER_NAMES[tier]} covers your month: ${edits} advanced edits.`;
+  const about = aboutVideos(videosPerMonth);
+  if (about >= TIERS.ultimate.monthly_edits) return `At about ${about} videos a month, Ultimate gives you the most: 240 advanced edits, and top-ups for the rest.`;
+  return `At about ${about} videos a month, ${TIER_NAMES[tier]} gives you room: ${edits} advanced edits.`;
+}
+
 export function savings(videosPerDay, editMinutes) {
   const videosPerMonth = Math.round(videosPerDay * DAYS_PER_MONTH);
   const tier = recommendedTier(videosPerMonth);

@@ -36,7 +36,7 @@
 .s-count { grid-area: 1 / 3; justify-self: end; font: 500 12px/1 var(--mono); letter-spacing: 0.04em; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- A screen ---------- */
-/* A reload on a later step: nothing shows until flow.js?v=37cd1211 puts that step up (index.html marks it before first paint). */
+/* A reload on a later step: nothing shows until flow.js?v=130393d9 puts that step up (index.html marks it before first paint). */
 .s-wait .s-main, .s-wait .s-bar { visibility: hidden; }
 .s-main { position: relative; } /* the step leaving fades out over the one coming in */
 .s-step { display: flex; flex-direction: column; max-width: 480px; min-height: calc(100dvh - var(--s-bar-h)); margin: 0 auto; padding: 20px 20px 0; }
@@ -115,7 +115,7 @@
 
 /* ---------- The clock: the year as a receipt (critique 2026-11-23, founder: "Year as a receipt strip") ---------- */
 /* 365 day marks: the days editing takes in cut red; the days TakesAI gives back are struck through, row by row, and
-   only the days TakesAI still takes stay solid (maths.js?v=e9199e85 yearMarks). Paper, as every receipt. */
+   only the days TakesAI still takes stay solid (maths.js?v=26f479ed yearMarks). Paper, as every receipt. */
 .s-centre .s-body { text-align: center; }
 .s-year-wrap { width: min(340px, 100%); margin: 24px auto 22px; text-align: left; }
 .s-step .s-year-wrap { margin-top: 24px; }
@@ -123,7 +123,7 @@
 .s-year .head { padding-bottom: 8px; border-bottom: 1.5px dashed var(--ink); font-weight: 700; }
 .s-year .foot { margin-top: 2px; padding-top: 8px; border-top: 1.5px dashed var(--ink); }
 .s-year .foot span:last-child { color: var(--cut); font-weight: 700; } /* the solid red marks */
-/* The year feeds down out of the head's rule like paper (flow.js?v=37cd1211 clock(), the Web Animations API), so it is clipped there. */
+/* The year feeds down out of the head's rule like paper (flow.js?v=130393d9 clock(), the Web Animations API), so it is clipped there. */
 .s-year .s-feed { max-width: 280px; margin: 14px auto 12px; overflow: hidden; }
 .s-year svg { display: block; width: 100%; }
 .s-year .days { fill: rgb(21 21 21 / 0.14); }
@@ -174,12 +174,12 @@
 .o-wake b.major { height: 30px; }
 .o-wake b.on { background: var(--text); }
 .o-wake b.at { height: 56px; background: var(--red-fill); box-shadow: 0 0 12px rgb(214 42 65 / 0.6); }
-.o-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; } /* the track's pointer code moves it (flow.js?v=37cd1211 slider) */
+.o-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; } /* the track's pointer code moves it (flow.js?v=130393d9 slider) */
 .o-wake:has(.o-range:focus-visible) { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 10px; }
 .o-ends { display: flex; justify-content: space-between; margin: 14px 0 0; font: 500 12px/1.3 var(--mono); letter-spacing: 0.02em; color: var(--text-3); }
 
 /* ---------- 066 screen 10: the inbox. The campaigns they are on drift round a red inbox; the ones they have room for fly out of it. ---------- */
-/* Screen 11 in depth (066, App shell mock hifi-inbox-heavy/depth.html): four planes, back to front. flow.js?v=37cd1211 tilts them. */
+/* Screen 11 in depth (066, App shell mock hifi-inbox-heavy/depth.html): four planes, back to front. flow.js?v=130393d9 tilts them. */
 .o-sky { position: relative; height: 400px; margin: 0 -24px 4px; perspective: 900px; transform-style: preserve-3d; }
 .o-plane { position: absolute; inset: 0; transform-style: preserve-3d; }
 .o-plane.p-back { z-index: 3; } .o-plane.p-focal { z-index: 5; transform-style: flat; } .o-plane.p-front { z-index: 6; }
@@ -271,12 +271,15 @@
 }
 @keyframes o-sheen { 0% { left: -90px; } 38%, 100% { left: 120%; } }
 /* Paywall 2: a lock screen on the dusk gradient, the email as an iOS notification in frosted material. */
-.o-lock { position: relative; height: 380px; margin: 26px 0 0; overflow: hidden; border-radius: 34px; box-shadow: 0 0 0 1px var(--line), 0 30px 50px -26px rgb(58 42 20 / 0.45); }
+.o-lock { position: relative; margin: 22px 0 0; overflow: hidden; border-radius: 34px; box-shadow: 0 0 0 1px var(--line), 0 30px 50px -26px rgb(58 42 20 / 0.45); }
 .o-wall { position: absolute; inset: 0; background: linear-gradient(180deg, #F7F3EC 0%, #F3E7DC 30%, #EFD2C4 52%, #E8A898 72%, #DB6F62 90%, #D45A4C 100%); }
-.o-clock { position: relative; margin: 0; padding-top: 34px; text-align: center; color: rgb(21 20 16 / 0.86); }
+.o-clock { position: relative; margin: 0; padding-top: 26px; text-align: center; color: rgb(21 20 16 / 0.86); }
 .o-clock span { font: 600 15px var(--sans); }
 .o-clock b { display: block; margin-top: 4px; font: 640 72px/1 var(--sans); letter-spacing: -0.035em; color: inherit; }
-.o-toasts { position: absolute; left: 12px; right: 12px; bottom: 22px; display: grid; gap: 8px; }
+/* The notification sits under the clock, not pinned to a tall wall's foot, so the mock is only as tall as what it shows
+   and fits above Continue on a small phone (founder, 19 Dec: "remove dead space under the time"). */
+.o-toasts { position: relative; display: grid; gap: 8px; padding: 26px 12px 14px; }
+@media (max-height: 700px) { .o-lock { margin-top: 16px; } .o-clock { padding-top: 18px; } .o-clock b { font-size: 60px; } .o-toasts { padding-top: 18px; } }
 .o-toast { display: flex; gap: 11px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 22px; color: #111; background: rgb(250 250 248 / 0.62);
   -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
 .o-toast > span:nth-child(2) { flex: 1; font-size: 14px; line-height: 1.3; }
@@ -287,34 +290,105 @@
 .o-app.mail { background: #fff; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); } /* the email lands in the mail app: its own icon, shown, never named (founder, 16 Dec; M-150) */
 @media (prefers-reduced-motion: no-preference) { .s-step.enter .o-toast { animation: o-land 0.9s var(--spring) backwards 0.5s; } }
 @keyframes o-land { from { transform: translateY(-60px) scale(0.9); opacity: 0; } }
-/* Paywall 3: the timeline. */
-.o-tl { list-style: none; margin: 30px 0 0; padding: 0 4px; }
-.o-tl li { position: relative; display: flex; gap: 16px; margin: 0; padding-bottom: 30px; }
-.o-tl li:last-child { padding-bottom: 0; }
-.o-tl li::before { content: ""; position: absolute; left: 19px; top: 42px; bottom: -2px; width: 6px; border-radius: 3px; background: var(--well); }
-.o-tl li:last-child::before { display: none; }
-.o-tl li.done::before { background: linear-gradient(180deg, #E0354D, #D62A41); }
-.o-tl li.now::before { background: linear-gradient(180deg, #D62A41, rgb(214 42 65 / 0)); }
-.o-node { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-2); background: var(--panel); box-shadow: var(--edge), 0 0 0 1px var(--line-2); }
-.o-tl .done .o-node, .o-tl .now .o-node { color: #fff; background: radial-gradient(120% 100% at 30% 15%, #FF6B7D, #D62A41 50%, #A9172D); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 20px -8px rgb(214 42 65 / 0.85); }
-.o-tl b { display: block; margin-top: 2px; font-size: 18px; font-weight: 620; letter-spacing: -0.02em; color: var(--text); }
-.o-tl small { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.35; color: var(--text-2); }
-.o-tl .done b { color: var(--text-2); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--red); }
-
-/* ---------- 066 paywall 3: the plans rise as a sheet of the same paper, over the timeline ---------- */
-.o-dim { position: fixed; inset: 0; z-index: 70; background: rgb(21 19 15 / 0.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
-.o-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-width: 520px; max-height: calc(100dvh - 24px); margin: 0 auto; overflow-y: auto; overscroll-behavior: contain;
-  padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 36px 36px 0 0; background: var(--bg); isolation: isolate;
-  box-shadow: inset 0 1px 0 var(--line-2), 0 -30px 60px -20px rgb(58 42 20 / 0.6); }
-/* The paper scrolls with the sheet's content (local): the bare paper colour at 66% over the multiplied tile is the 34% texture. */
-.o-sheet { background: linear-gradient(rgb(241 239 233 / 0.66), rgb(241 239 233 / 0.66)), var(--paper-tex), var(--bg); background-blend-mode: normal, multiply, normal; background-attachment: local; }
-@media (prefers-reduced-motion: no-preference) { .o-sheet:not([hidden]) { animation: o-rise 0.7s var(--ease) backwards; } .o-dim:not([hidden]) { animation: s-fade 0.4s; } }
-@keyframes o-rise { from { transform: translateY(100%); } }
-.o-grab { width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--line-2); }
-.o-x { position: absolute; top: 14px; right: 16px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; color: var(--text-2); background: var(--well); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
-.o-sheet h2 { margin: 0 0 16px; padding: 0 6px; font-size: 26px; font-weight: 640; letter-spacing: -0.035em; }
-.o-sheet .fine { margin-top: 18px; font-size: 13px; }
-.o-sheet .order .btn { min-height: 60px; font-size: 17px; }
-@media (min-width: 700px) { .o-sheet { bottom: 50%; transform: translateY(50%); border-radius: 32px; max-height: calc(100dvh - 48px); }
-  @keyframes o-rise { from { transform: translateY(calc(50% + 60px)); opacity: 0; } } }
-html.o-locked { overflow: hidden; }
+/* ---------- 066 paywall 3 is the plans page (PM-27 to PM-31), with "What's an advanced edit?" as the app's sheet ---------- */
+.o-plans .s-body { max-width: 520px; }
+.o-plans h1, .o-plans #plans-sub { text-align: center; text-wrap: balance; }
+.o-plans #plans-sub { margin-bottom: 18px; }
+.o-plans .fine { margin-top: 18px; font-size: 13px; }
+.o-plans .order .btn { min-height: 60px; font-size: 17px; }
+.plan .best { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 4px 9px 4px 7px; border-radius: 999px; vertical-align: 2px;
+  font-size: 11.5px; font-weight: 650; line-height: 1; letter-spacing: 0.01em; color: #fff; text-shadow: 0 1px 1px rgb(90 0 15 / 0.35); white-space: nowrap;
+  background: linear-gradient(180deg, #F0506A 0%, #D62A41 55%, #B31A31 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42), inset 0 -1px 0 rgb(0 0 0 / 0.16), 0 1px 2px rgb(120 10 25 / 0.3), 0 6px 12px -6px rgb(214 42 65 / 0.75); }
+/* A lit chip like the button it leads to, with a spark (founder, 16 Dec: the flat tag looked "lazy"). */
+.plan .best::before { content: ""; flex: none; width: 10px; height: 10px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* The picked plan opens its two lines (PM-29): Starter 150 basic cuts and no batching; Pro and Ultimate unlimited basic cuts and batching. */
+/* The chosen card grows to show its lines (founder, 16 Dec: "the cards should morph to show the extra words"): height,
+   rule and lines ease in together, and out on the card left behind. --feat-h is the lines' real height (checkout.js),
+   so the card opening grows exactly as the one closing shrinks and nothing under them moves (founder, 16 Dec). */
+.plan .feat { grid-column: 2 / -1; display: grid; gap: 6px; max-height: 0; margin: 0; padding: 0; overflow: hidden; visibility: hidden; opacity: 0; list-style: none;
+  border-top: 1px solid transparent; font-size: 15px; color: var(--text); }
+.plan:has(input:checked) .feat { max-height: var(--feat-h, 6em); margin-top: 10px; padding-top: 10px; visibility: visible; opacity: 1; border-top-color: var(--line); }
+/* Only once the lines are measured (checkout.js .feat-set): before that a card grew from its first guess to its real
+   height as the page loaded, and everything under it jittered (founder, 16 Dec: "jittery and laggy as the components load in"). */
+.feat-set .plan .feat { transition: max-height 0.42s var(--ease), margin 0.42s var(--ease), padding 0.42s var(--ease), border-color 0.3s, opacity 0.2s, visibility 0s 0.42s; }
+.feat-set .plan:has(input:checked) .feat { transition: max-height 0.42s var(--ease), margin 0.42s var(--ease), padding 0.42s var(--ease), border-color 0.3s, opacity 0.3s 0.12s, visibility 0s; }
+/* Monthly and yearly: the prices roll as the app's do (checkout.js rollPrices); this is the rolling copy over the price. */
+.plan .price { position: relative; display: grid; }
+/* Monthly and yearly sit in one cell, the hidden one only invisible, so the column always holds the wider and nothing
+   reflows when the period flips (a snap the founder saw as jitter, 16 Dec). */
+.plan .price > .m, .plan .price > .y { display: block !important; grid-area: 1 / 1; }
+.picker .plan .price > .y, .picker:has([name="period"][value="yearly"]:checked) .plan .price > .m { visibility: hidden; }
+.picker:has([name="period"][value="yearly"]:checked) .plan .price > .y { visibility: visible; }
+.plan .price .roll { position: absolute; top: 0; right: 0; display: flex; font: 600 22px/1 var(--mono); letter-spacing: -0.03em; color: var(--text); white-space: pre; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .plan .feat { transition: none; } }
+.plan .feat li { display: flex; gap: 10px; align-items: baseline; }
+.plan .feat li::before { content: "\2713"; flex: none; width: 1em; font-weight: 700; color: var(--red); }
+.plan .feat li.no { color: var(--text-2); }
+.plan .feat li.no::before { content: "\2013"; color: var(--text-3); }
+.adv-link { display: inline-block; margin: 4px 0 14px; padding: 10px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--red); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.adv-link:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+/* "What's an advanced edit?": the app's sheet (superwall takesai-plans theme.css), over the plans so the buyer stays on
+   them (founder, 16 Dec). A native dialog: Escape and the backdrop close it, focus stays inside. */
+.adv-sheet { box-sizing: border-box; position: fixed; inset: auto 0 0; width: 100%; max-width: 520px; max-height: calc(100dvh - 24px); margin: 0 auto; padding: 10px 0 0; border: 0;
+  border-radius: 28px 28px 0 0; background: var(--panel); color: var(--text); box-shadow: var(--edge), 0 -20px 50px -20px rgb(21 19 15 / 0.45); flex-direction: column; overflow: hidden; }
+.adv-sheet[open] { display: flex; }
+.adv-sheet::before { content: ""; display: block; flex: none; width: 38px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--line-2); } /* the grab */
+.adv-sheet::backdrop { background: rgb(21 19 15 / 0.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .adv-sheet[open] { animation: adv-up 0.5s var(--ease); } .adv-sheet[open]::backdrop { animation: adv-fade 0.3s ease; }
+}
+@keyframes adv-up { from { transform: translateY(100%); } } @keyframes adv-fade { from { opacity: 0; } }
+.adv-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 8px; }
+.adv-sheet h2 { margin: 0; padding: 0 4px; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+.asub { margin: 6px 4px 0; color: var(--text-2); font-size: 15px; line-height: 1.4; text-wrap: balance; }
+.clips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.clips figure { display: flex; flex-direction: column; gap: 9px; margin: 0; }
+.clips .vid { position: relative; height: min(300px, 36svh); max-width: 100%; aspect-ratio: 1800 / 3680; margin: 0 auto; filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.28)); }
+/* Apple's iPhone 16 Pro frame over each clip, as on every phone of the site (founder, 16 Dec: "use actual phone frame assets") */
+.clips .vid::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: url(../assets/iphone-16-pro.webp?v=0aaa2876) 0 0 / 100% 100% no-repeat; }
+.clips .a .vid { filter: drop-shadow(0 12px 18px rgb(214 42 65 / 0.42)); }
+.clips video { position: absolute; left: 5.389%; top: 2.527%; width: 89.222%; height: 94.946%; border-radius: 15.44% / 7.1%; object-fit: cover; background: #000; }
+.clips figcaption { display: grid; gap: 1px; padding: 0 2px; }
+.clips figcaption b { color: var(--text); font-size: 14px; font-weight: 640; letter-spacing: -0.01em; }
+.clips figcaption span { color: var(--text-2); font-size: 12.5px; }
+.clips .a figcaption b { color: var(--red); }
+/* Red only in the advanced column. */
+.cmp { width: 100%; margin-top: 20px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; table-layout: fixed; }
+.cmp col.c { width: 78px; } .cmp col.c2 { width: 94px; }
+.cmp thead th { padding: 10px 4px 9px; color: var(--text-2); font-size: 12px; font-weight: 620; letter-spacing: 0.01em; text-align: center; vertical-align: bottom; white-space: nowrap; }
+.cmp thead th.a { border-radius: 12px 12px 0 0; color: var(--red); }
+.cmp tbody th, .cmp tfoot th { border-top: 1px solid var(--line); padding: 11px 8px 11px 4px; color: var(--text); font-weight: 500; line-height: 1.3; text-align: left; }
+.cmp td { border-top: 1px solid var(--line); padding: 11px 4px; color: var(--text); text-align: center; }
+.cmp td svg { color: var(--text-2); vertical-align: middle; } .cmp td.a svg { color: var(--red); }
+.cmp .a { background: var(--wash); }
+.cmp .no { color: var(--text-3); font-size: 15px; }
+.cmp tfoot th, .cmp tfoot td { font-variant-numeric: tabular-nums; font-weight: 650; }
+.cmp tfoot td.a { border-radius: 0 0 12px 12px; color: var(--red); }
+.adv-foot { flex: none; border-top: 1px solid var(--line); padding: 12px 20px max(20px, env(safe-area-inset-bottom)); }
+.got { width: 100%; height: 52px; border: 0; border-radius: 26px; background: var(--raised); box-shadow: var(--edge), 0 0 0 1px var(--line-2); color: var(--text); font: inherit; font-size: 16px; font-weight: 620; cursor: pointer; transition: transform 0.2s var(--spring); }
+.got:active { transform: scale(0.98); }
+@media (max-height: 700px) { .clips .vid { max-height: 220px; } .cmp { font-size: 13px; } }
+.adv-x { position: absolute; z-index: 1; top: 14px; right: 14px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  color: var(--text-2); background: var(--well); cursor: pointer; transition: background-color 0.2s, color 0.2s, transform 0.2s var(--spring); }
+.adv-x:hover { color: var(--text); background: var(--line); } .adv-x:active { transform: scale(0.92); }
+.adv-x:focus-visible, .got:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.adv-sheet h2 { padding-right: 44px; }
+.adv-sheet h2:focus { outline: none; } /* where the dialog puts focus as it opens, so no ring lands on the close button */
+/* On a wide screen it is a web dialog, not a phone sheet (founder, 16 Dec): centred, rounded all round, no grab, it
+   rises and sharpens in, and its one action sits at the right. Phones keep the sheet from the bottom. */
+@media (min-width: 640px) {
+  .adv-sheet { inset: 0; max-width: 560px; height: fit-content; max-height: min(760px, calc(100dvh - 64px)); margin: auto; padding-top: 28px; border-radius: 24px;
+    box-shadow: var(--edge), 0 0 0 1px var(--line), 0 40px 80px -30px rgb(21 19 15 / 0.55), 0 12px 24px -12px rgb(21 19 15 / 0.2); }
+  .adv-sheet::before { content: none; }
+  .adv-scroll { padding: 0 28px 12px; }
+  .adv-foot { display: flex; justify-content: flex-end; padding: 14px 28px 20px; }
+  .got { width: auto; height: 44px; padding: 0 26px; border-radius: 22px; font-size: 15px; }
+  .clips .vid { max-height: 240px; } /* the whole table stays in view */
+}
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .adv-sheet[open] { animation: adv-in 0.42s var(--ease); }
+}
+@keyframes adv-in { from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(4px); } }
