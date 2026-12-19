@@ -147,6 +147,23 @@ function slider(prefix, stops, field, value) {
   r.max = stops.length - 1;
   r.value = m.stopIndex(stops, value());
   r.oninput = () => { paint(); save({ [field]: stops[+r.value].value }); };
+  // Tap or drag anywhere on the track (iOS moves a native range only from its thumb, hidden here). Keyboard and
+  // screen readers still use the range; a vertical swipe still scrolls the page (touch-action: pan-y).
+  const seek = (e) => {
+    const box = wake.getBoundingClientRect();
+    const v = Math.round(Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * r.max);
+    if (v !== +r.value) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  // A touch moves the slider only once it is a tap or a sideways drag; a page scroll that starts here cancels it.
+  let x0 = null;
+  wake.onpointerdown = (e) => {
+    if (e.button > 0) return;
+    e.preventDefault(); r.focus({ preventScroll: true, focusVisible: false }); wake.setPointerCapture(e.pointerId); // keys work after a click; no ring
+    if (e.pointerType === 'mouse') { x0 = null; seek(e); } else x0 = e.clientX;
+    wake.onpointermove = (e) => { if (x0 === null || Math.abs(e.clientX - x0) > 6) { x0 = null; seek(e); } };
+  };
+  wake.onpointerup = (e) => { if (x0 !== null) seek(e); x0 = null; wake.onpointermove = null; };
+  wake.onpointercancel = () => { x0 = null; wake.onpointermove = null; };
   paint();
   return () => stops[+r.value].value;
 }
