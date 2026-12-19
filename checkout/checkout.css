@@ -84,3 +84,9 @@
 .sale-y .trial-only, .sale-only { display: none; }
 .sale-y .sale-only { display: list-item; }
 .free-only, .free-y .fine li:not(.free-only) { display: none; } .free-y .free-only { display: list-item; } /* M-89 */
+
+/* Top-up page (topup/): the same fields and button, one step at a time. */
+#topup input { margin-bottom: 14px; }
+#otp { letter-spacing: 0.2em; font-family: var(--mono); }
+.fine-note { margin: 12px 0 0; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.link { padding: 0; border: 0; background: none; color: var(--text); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
