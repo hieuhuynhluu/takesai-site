@@ -378,10 +378,9 @@
 
   /* ---------- Pricing ---------- */
   var form = $('picker'), incl = $('incl');
-  // Every plan lists the same rows, so a switch shows exactly what changes.
-  var FEATS = ['Auto cut and word-by-word captions', 'Camera, editor and exports', 'Batch: up to 20 videos at once', 'Overlap audio'];
-  var EDITS = { starter: '100 edits a month', pro: '300 edits a month', ultimate: 'Unlimited edits' };
-  var HAS = { starter: [1, 1, 0, 0], pro: [1, 1, 1, 1], ultimate: [1, 1, 1, 1] };
+  // Each plan lists its advanced edits and the two lines that differ between plans (PM-29), so a switch shows what changes.
+  var FEATS = { starter: [['150 basic cuts a month', 1], ['No batching', 0]], pro: [['Unlimited basic cuts', 1], ['Batching', 1]], ultimate: [['Unlimited basic cuts', 1], ['Batching', 1]] };
+  var EDITS = { starter: '30 advanced edits a month', pro: '100 advanced edits a month', ultimate: '240 advanced edits a month' };
   var NAMES = { starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate' };
   var check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>', cross = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6M11 5l-6 6"/></svg>';
   var tween = function (el, to) {
@@ -396,7 +395,7 @@
       var v = p.querySelector('.v'); first ? (v.textContent = '$' + p.dataset[yearly ? 'y' : 'm']) : tween(v, parseFloat(p.dataset[yearly ? 'y' : 'm'])); p.querySelector('small').textContent = yearly ? 'a year' : 'a month'; });
     if (plan !== lastPlan || first) {
       $('incl-name').textContent = NAMES[plan];
-      var rows = [[EDITS[plan], 1]].concat(FEATS.map(function (t, i) { return [t, HAS[plan][i]]; }));
+      var rows = [[EDITS[plan], 1]].concat(FEATS[plan]);
       incl.innerHTML = rows.map(function (r, i) { return '<li class="' + (first ? '' : 'in') + (r[1] ? '' : ' no') + '" style="--i:' + i + '">' + (r[1] ? check : cross) + r[0] + (r[1] ? '' : '<span class="sr"> (not included)</span>') + '</li>'; }).join('');
     }
     var price = form.querySelector('[name="plan"]:checked').closest('.plan').querySelector('.pr').dataset[yearly ? 'y' : 'm'];

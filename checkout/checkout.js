@@ -36,7 +36,7 @@ function checkoutPage() {
   // ?trial=0 is the reused-trial email's link (contract section 5): the plan without a trial.
   let busy = false, noTrial = params.get("trial") === "0", shown = "";
   const h1 = document.querySelector("h1"), h1Text = h1.textContent, title = document.title; // the page's own heading
-  let applied = null; // the code as last applied: { code, days, edits }, { code, free: true }, or { code, unverified: true } when it can't be checked here
+  let applied = null; // the code as last applied: { code, days }, { code, free: true }, or { code, unverified: true } when it can't be checked here
 
   // ?plan= and ?period= preselect; a value matching no radio leaves the default checked.
   for (const name of ["plan", "period"]) if (params.get(name)) form.elements[name].value = params.get(name);
@@ -138,8 +138,8 @@ function checkoutPage() {
         note(`${typed.toUpperCase()} applied: Ultimate, free for life.`, "ok");
         ok = true;
       } else if (r.ok && d.ok && d.trial_days > 0) {
-        applied = { code: typed, days: d.trial_days, edits: d.trial_edits };
-        note(`${typed.toUpperCase()} applied: ${d.trial_days} days free` + (d.trial_edits ? `, up to ${d.trial_edits} edits during the trial.` : "."), "ok");
+        applied = { code: typed, days: d.trial_days };
+        note(`${typed.toUpperCase()} applied: ${d.trial_days} days free.`, "ok"); // no trial allowance: the trial is the plan (PM-34)
         ok = true;
       } else if (r.status === 429) {
         applied = null;

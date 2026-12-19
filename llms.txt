@@ -15,9 +15,9 @@ TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film 
 
 - Platforms: iPhone, and Android in a Google Play test (beta). Version 1.0.0 is in App Store review; until it is released, iPhone users join the beta through TestFlight (https://takesai.app/beta/).
 - Video: English or Spanish speech, up to 20 minutes.
-- Plans: Starter $19.99 a month (100 edits), Pro $49.99 a month (300 edits, batch, overlap audio), Ultimate $89.99 a month (unlimited edits). Yearly plans cost about 33% less: $159.99, $399.99 and $719.99 a year.
+- Plans: Starter $29.99 a month (30 advanced edits and 150 basic cuts), Pro $89.99 a month (100 advanced edits, unlimited basic cuts, batching), Ultimate $199.99 a month (240 advanced edits, unlimited basic cuts, batching). Yearly plans cost 20% less: $287.99, $863.99 and $1,919.99 a year. A top-up adds 20 advanced edits for $19.99.
 - Free trial: 3 days, or longer with a creator's code, then the plan's price unless you cancel. One free trial per person.
-- Edits: one edit is used when a cut first opens in the editor. A cut that fails never uses an edit. Unused edits don't roll over.
+- Edits: a basic cut takes out the pauses, ums and bad takes and adds captions. An advanced edit also makes the video in the campaign's format: its text and pictures, app screens and demos, and pacing. One advanced edit is used for each video edited that way, and a video that fails gives it back. Unused edits don't roll over; top-up edits never expire.
 - Privacy: to make a cut, the app sends the video's sound and a list of frame times, which are deleted from TakesAI's servers 7 days after the cut is ready. TakesAI does not sell data or use your sound, transcripts or cuts to train AI models.
 - Made by Hieu Luu (sole proprietor). Contact: support@takesai.app.
 
@@ -39,7 +39,6 @@ TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film 
 - [How to make TikTok Shop videos on your phone](https://takesai.app/blog/how-to-make-tiktok-shop-videos/)
 - [UGC platforms where brands look for creators](https://takesai.app/blog/ugc-platforms-for-creators/)
 - [The best editing apps for UGC creators](https://takesai.app/blog/best-editing-apps-for-ugc-creators/)
-- [TakesAI vs CutAI](https://takesai.app/blog/takesai-vs-cutai/)
 - [Captions vs CapCut vs TakesAI](https://takesai.app/blog/captions-vs-capcut-vs-takesai/)
 - [InShot vs CapCut for talking videos](https://takesai.app/blog/inshot-vs-capcut/)
 - [A CapCut alternative for cutting talking videos](https://takesai.app/blog/capcut-alternative-for-talking-videos/)

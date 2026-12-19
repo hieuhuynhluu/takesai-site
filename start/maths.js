@@ -4,9 +4,9 @@
 // and this one together.
 
 export const TIERS = {
-  starter: { monthly_edits: 100, monthly_price: 19.99 },
-  pro: { monthly_edits: 300, monthly_price: 49.99 },
-  ultimate: { monthly_edits: Infinity, monthly_price: 89.99 },
+  starter: { monthly_edits: 30, monthly_price: 29.99 },
+  pro: { monthly_edits: 100, monthly_price: 89.99 },
+  ultimate: { monthly_edits: 240, monthly_price: 199.99 },
 };
 
 export const EDITOR_PER_VIDEO = 6; // dollars an editor charges a video
@@ -39,10 +39,10 @@ export function stopIndex(stops, value) {
   return best;
 }
 
-/** Smallest tier whose monthly edits cover twice the videos; Pro when there is no answer. */
+/** The smallest tier whose monthly advanced edits are more than the videos, one a video (PM-30), so 1 a day gets Pro; Pro when there is no answer. */
 export function recommendedTier(videosPerMonth) {
   if (videosPerMonth == null) return 'pro';
-  return ['starter', 'pro'].find((t) => TIERS[t].monthly_edits >= 2 * videosPerMonth) ?? 'ultimate';
+  return ['starter', 'pro'].find((t) => TIERS[t].monthly_edits > videosPerMonth) ?? 'ultimate';
 }
 
 export function savings(videosPerDay, editMinutes) {

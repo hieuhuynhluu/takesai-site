@@ -73,22 +73,22 @@
     {
      "@type": "Offer",
      "name": "Starter, monthly",
-     "description": "100 edits a month",
-     "price": "19.99",
+     "description": "30 advanced edits and 150 basic cuts a month",
+     "price": "29.99",
      "priceCurrency": "USD"
     },
     {
      "@type": "Offer",
      "name": "Pro, monthly",
-     "description": "300 edits a month, batch up to 20 videos at once",
-     "price": "49.99",
+     "description": "100 advanced edits a month, unlimited basic cuts, batching",
+     "price": "89.99",
      "priceCurrency": "USD"
     },
     {
      "@type": "Offer",
      "name": "Ultimate, monthly",
-     "description": "Unlimited edits, batch up to 20 videos at once",
-     "price": "89.99",
+     "description": "240 advanced edits a month, unlimited basic cuts, batching",
+     "price": "199.99",
      "priceCurrency": "USD"
     }
    ]
@@ -134,7 +134,7 @@
      "name": "How much is TakesAI?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "From $19.99 a month for 100 edits. Pro is $49.99 for 300 edits and Ultimate is $89.99 for unlimited edits, and yearly plans cost about 33% less."
+      "text": "Starter is $29.99 a month for 30 advanced edits and 150 basic cuts. Pro is $89.99 for 100 advanced edits and Ultimate $199.99 for 240, both with unlimited basic cuts and batching. Yearly plans cost 20% less. Need more advanced edits? A top-up adds 20 for $19.99, and they never expire."
      }
     },
     {
@@ -142,7 +142,7 @@
      "name": "Is there a free trial?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes, it’s 3 days free, or longer with a creator’s code, then from $19.99 a month unless you cancel. One free trial per person."
+      "text": "Yes, it’s 3 days free, or longer with a creator’s code, then from $29.99 a month unless you cancel. One free trial per person."
      }
     },
     {
@@ -155,10 +155,10 @@
     },
     {
      "@type": "Question",
-     "name": "What is an edit?",
+     "name": "What’s an advanced edit?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "One edit is used when a cut first opens in your editor. Failed cuts don’t use one, and unused edits don’t roll over."
+      "text": "A basic cut takes out the pauses, ums and bad takes and adds captions. An advanced edit also makes the video in your campaign’s format: its text and pictures, app screens and demos, and pacing. A video that fails gives its advanced edit back, and unused edits don’t roll over."
      }
     },
     {
@@ -235,7 +235,7 @@
   <div class="ctas">
     <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start"><span class="if-trial">Start free trial</span><span class="if-no-trial">Get TakesAI</span></a>
   </div>
-  <p class="meta"><i></i><span><span class="if-trial not-app">3 days free, then from $19.99 a month · </span>iPhone and Android, in beta</span></p>
+  <p class="meta"><i></i><span><span class="if-trial not-app">3 days free, then from $29.99 a month · </span>iPhone and Android, in beta</span></p>
 </section>
 
 <!-- The signature: a real take and its real cut (assets/demo/, built by tools/make-demo.py from the take, the engine's cut list and the word times). -->
@@ -348,7 +348,7 @@
   <div class="sec-head" data-r><h2 id="cost-h">Editors aren’t cheap</h2></div>
   <div class="cost" data-r>
     <div class="bar-row"><span class="who">Hire an editor</span><div class="bar"><i style="--w:100%"></i></div><span class="amt">$400+ a month</span></div>
-    <div class="bar-row me"><span class="who">TakesAI</span><div class="bar"><i style="--w:5%"></i></div><span class="amt">From $19.99 a month</span></div>
+    <div class="bar-row me"><span class="who">TakesAI</span><div class="bar"><i style="--w:8%"></i></div><span class="amt">From $29.99 a month</span></div>
     <p class="cost-note">Editors usually charge $8–15 a video (bars to scale).</p>
   </div>
 </section>
@@ -363,30 +363,30 @@
       <div class="pick">
         <p class="q" id="q">How many videos do you post a day?</p>
         <div class="chips" role="group" aria-labelledby="q">
-          <button type="button" data-plan="starter" aria-pressed="false">1 to 3</button>
-          <button type="button" data-plan="pro" aria-pressed="true">Up to 10</button>
-          <button type="button" data-plan="ultimate" aria-pressed="false">More than 10</button>
+          <button type="button" data-plan="starter" aria-pressed="false">Less than 1 a day</button>
+          <button type="button" data-plan="pro" aria-pressed="true">1 to 3</button>
+          <button type="button" data-plan="ultimate" aria-pressed="false">4 or more</button>
         </div>
         <fieldset class="period">
           <legend class="sr">Billing period</legend>
           <span class="thumb" aria-hidden="true"></span>
           <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
-          <label><input type="radio" name="period" value="yearly">Yearly <span class="save"><span aria-hidden="true">−33%</span><span class="sr">, about 33% less</span></span></label>
+          <label><input type="radio" name="period" value="yearly">Yearly <span class="save"><span aria-hidden="true">−20%</span><span class="sr">, 20% less</span></span></label>
         </fieldset>
         <fieldset class="plans">
           <legend class="sr">Plan</legend>
-          <label class="plan"><input type="radio" name="plan" value="starter"><span><span class="nm">Starter</span><span class="ed">100 edits a month</span></span><span class="pr" data-m="19.99" data-y="159.99"><span class="v">$19.99</span><small>a month</small></span></label>
-          <label class="plan"><input type="radio" name="plan" value="pro" checked><span><span class="nm">Pro</span><span class="ed">300 edits a month</span></span><span class="pr" data-m="49.99" data-y="399.99"><span class="v">$49.99</span><small>a month</small></span></label>
-          <label class="plan"><input type="radio" name="plan" value="ultimate"><span><span class="nm">Ultimate</span><span class="ed">Unlimited edits</span></span><span class="pr" data-m="89.99" data-y="719.99"><span class="v">$89.99</span><small>a month</small></span></label>
+          <label class="plan"><input type="radio" name="plan" value="starter"><span><span class="nm">Starter</span><span class="ed">30 advanced edits a month</span></span><span class="pr" data-m="29.99" data-y="287.99"><span class="v">$29.99</span><small>a month</small></span></label>
+          <label class="plan"><input type="radio" name="plan" value="pro" checked><span><span class="nm">Pro</span><span class="ed">100 advanced edits a month</span></span><span class="pr" data-m="89.99" data-y="863.99"><span class="v">$89.99</span><small>a month</small></span></label>
+          <label class="plan"><input type="radio" name="plan" value="ultimate"><span><span class="nm">Ultimate</span><span class="ed">240 advanced edits a month</span></span><span class="pr" data-m="199.99" data-y="1919.99"><span class="v">$199.99</span><small>a month</small></span></label>
         </fieldset>
       </div>
       <div class="buy">
         <h3 class="incl-h">What you get with <span id="incl-name">Pro</span></h3>
-        <ul class="incl" id="incl"><li>300 edits a month</li><li>Auto cut and word-by-word captions</li><li>Camera, editor and exports</li><li>Batch: up to 20 videos at once</li><li>Overlap audio</li></ul>
+        <ul class="incl" id="incl"><li>100 advanced edits a month</li><li>Unlimited basic cuts</li><li>Batching</li></ul>
         <div class="if-trial not-app">
           <div class="r-wrap due-wrap"><ul class="receipt due-r" aria-label="What you pay">
             <li><span>Due today</span><span>$0.00</span></li>
-            <li class="total"><span id="due-when">After the trial</span><span id="due-p">$49.99/mo</span></li>
+            <li class="total"><span id="due-when">After the trial</span><span id="due-p">$89.99/mo</span></li>
           </ul></div>
           <p class="due-note">Plus any tax. Cancel before then and pay nothing.</p>
           <button class="btn btn-red btn-lg" type="submit">Start your free trial</button>
@@ -417,7 +417,6 @@
       <li><a href="blog/can-claude-edit-videos/">Can Claude edit your videos?</a></li>
       <li><a href="blog/cut-talking-videos-with-capcut-transcript/">Cut a talking video with CapCut’s transcript</a></li>
       <li><a href="blog/best-editing-apps-for-ugc-creators/">The best editing apps for UGC creators</a></li>
-      <li><a href="blog/takesai-vs-cutai/">TakesAI vs CutAI</a></li>
       <li><a href="android/">TakesAI for Android</a></li>
     </ul>
   </div>
@@ -430,10 +429,10 @@
       <details><summary>Can I undo a cut?</summary><p>Yes, tap any line on the receipt and that take comes back, so it’s worth a quick look before you post.</p></details>
       <details><summary>Where does my video go?</summary><p>To make a cut, the app sends its sound and a list of frame times to our servers. AI providers turn the sound into words, and another reads the transcript to decide what to cut. Details in the <a href="privacy/">Privacy Policy</a>.</p></details>
       <details><summary>Do I have to film in the app?</summary><p>No, upload your raw takes and get a clean cut back.</p></details>
-      <details><summary>How much is TakesAI?</summary><p>From $19.99 a month for 100 edits. Pro is $49.99 for 300 edits and Ultimate is $89.99 for unlimited edits, and yearly plans cost about 33% less.</p></details>
-      <details class="if-trial"><summary>Is there a free trial?</summary><p>Yes, it’s 3 days free, or longer with a creator’s code, then from $19.99 a month unless you cancel. One free trial per person.</p></details>
+      <details><summary>How much is TakesAI?</summary><p>Starter is $29.99 a month for 30 advanced edits and 150 basic cuts. Pro is $89.99 for 100 advanced edits and Ultimate $199.99 for 240, both with unlimited basic cuts and batching. Yearly plans cost 20% less. Need more advanced edits? A top-up adds 20 for $19.99, and they never expire.</p></details>
+      <details class="if-trial"><summary>Is there a free trial?</summary><p>Yes, it’s 3 days free, or longer with a creator’s code, then from $29.99 a month unless you cancel. One free trial per person.</p></details>
       <details><summary>Does it work in Spanish?</summary><p>Yes, it cuts and captions videos in English or Spanish.</p></details>
-      <details><summary>What is an edit?</summary><p>One edit is used when a cut first opens in your editor. Failed cuts don’t use one, and unused edits don’t roll over.</p></details>
+      <details><summary>What’s an advanced edit?</summary><p>A basic cut takes out the pauses, ums and bad takes and adds captions. An advanced edit also makes the video in your campaign’s format: its text and pictures, app screens and demos, and pacing. A video that fails gives its advanced edit back, and unused edits don’t roll over.</p></details>
       <details><summary>How long can a video be?</summary><p>Up to 20 minutes.</p></details>
       <details><summary>Is there an Android app?</summary><p>It's in a Google Play test now. The <a href="beta/#android">beta page</a> has the steps.</p></details>
       <details><summary>How do I cancel?</summary><p><a href="support/">Support</a> has the steps for App Store and web plans.</p></details>
