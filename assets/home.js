@@ -1,5 +1,6 @@
 /* Built from docs/marketing/mockups/premium/index.html. */
-// Home page behaviour (M-86): load choreography, nav, menu, reveals, the cut console, the captions tile, pricing.
+// Home page behaviour (M-86): load choreography, nav, menu, reveals, the real videos (before and after, How it works,
+// the cut receipt in Features), the captions, pricing.
 (function () {
   var root = document.documentElement, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $ = function (id) { return document.getElementById(id); };
@@ -17,6 +18,10 @@
 
   // Scroll reveal.
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -5% 0px' });
+  // The videos under the fold keep their posters (index.html data-poster) until they come within a screen and a half:
+  // fetched with the page, a dozen posters held its first paint back on a phone's line (Lighthouse, mobile).
+  var pio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.poster = e.target.dataset.poster; pio.unobserve(e.target); } }); }, { rootMargin: '150% 0px' });
+  document.querySelectorAll('video[data-poster]').forEach(function (v) { pio.observe(v); });
   document.querySelectorAll('[data-r]').forEach(function (el) { io.observe(el); });
 
   // The looping demos rest while off screen (home.css pauses a .viz that isn't .live).
@@ -29,351 +34,405 @@
   });
 
   // Batch grid.
-  var g = $('grid20'); for (var i = 0; i < 20; i++) { var c = document.createElement('i'); c.style.setProperty('--i', i); g.appendChild(c); } // frames: home.css
 
-  /* ---------- The cut console: a real take, before and after its real cut ----------
-     Data and video come from assets/demo/ (tools/make-demo.py: the raw take, the engine's cut list, the word times).
-     Before plays the raw take; After plays the cut (cut.mp4), or the raw take skipping what is still cut once a part is back. */
-  (function () {
-    var con = $('console'), cbody = $('cbody'), track = $('track'), ph = $('ph'), receipt = $('receipt'), modeSet = $('mode');
-    var vRaw = $('vraw'), vCut = $('vcut'), cap = $('cap'), tc = $('tc'), hint = $('hint'), vsnd = $('vsnd'), pauseBtn = $('pause');
-    var status = $('status'), statusT = $('status-t'), count = $('count'), countL = $('count-l'), rulers = document.querySelectorAll('.ruler span');
-    var mm = function (s) { s = Math.max(0, s); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
-    var undo = '<svg class="undo" viewBox="0 0 16 16"><path d="M6 10.5 2.5 7 6 3.5"/><path d="M2.5 7h7a4 4 0 0 1 4 4v1.5"/></svg>';
-    var redo = '<svg class="redo" viewBox="0 0 16 16"><circle cx="4" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><path d="M14 3 5.5 10.5M10 10l4 3M5.5 5.5 8 8"/></svg>';
-    var play = '<svg class="play" viewBox="0 0 16 16"><path d="M5 3.5v9l7-4.5z"/></svg>';
-    var D, RAW_S, SEGS, CUTS, KEPT1, WAVE, STEP, FRAMES, FA, LINES = [], total, timers = [], raf = 0, phase = 'idle', mode = 'before', visible = false, started = false, paused = false, shown = -1, capKey = '', settleT = 0, resizeT = 0, press = null;
-    var later = function (fn, ms) { timers.push(setTimeout(fn, ms)); };
+  /* ---------- Real videos: play while on screen; a list's lines light while their part is on screen ---------- */
+  // data-t on a line: "in-out in-out" in seconds on that video's clock (from the key's canvas-plan.json).
+  var spans = function (el) { return el.dataset.t.split(' ').map(function (r) { return r.split('-').map(Number); }); };
+  function lightWith(video, lines) {
+    var parts = [].map.call(lines, function (li) { return [li, spans(li)]; });
+    video.addEventListener('timeupdate', function () {
+      var t = video.currentTime;
+      parts.forEach(function (p) { p[0].classList.toggle('on', p[1].some(function (r) { return t >= r[0] && t < r[1]; })); });
+    });
+  }
+  // preload none or metadata: a clip loads as it nears the screen (play() fetches it), not with the page.
+  function whileSeen(el, on, off) {
+    new IntersectionObserver(function (es) { if (es[0].isIntersecting && !reduce) on(); else off(); }, { rootMargin: '120px 0px' }).observe(el);
+  }
+  var go = function (v) { v.play().catch(function () {}); };
+  // A poster below the hero loads as it nears the screen (data-poster), not with the first paint.
+  var pio = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.poster = e.target.dataset.poster; pio.unobserve(e.target); } }); }, { rootMargin: '800px 0px' });
+  document.querySelectorAll('video[data-poster]').forEach(function (v) { pio.observe(v); });
+  var shown = function (v) { return !v.closest('.ft-pane[hidden]'); };
+  document.querySelectorAll('video.lazy-loop').forEach(function (v) { whileSeen(v, function () { if (shown(v)) go(v); }, function () { v.pause(); }); });
+  // Hook + demo: its texts light in time; the playhead runs on the raw demo's clock (kept spans: src_in, src_out, at).
+  var hv = $('hd-vid'), hh = $('hd-head'), SEG = $('hd-bar').dataset.seg.split(';').map(function (x) { return x.split(',').map(Number); });
+  lightWith(hv, document.querySelectorAll('#hd-steps li'));
+  hv.addEventListener('timeupdate', function () {
+    var t = hv.currentTime, g = SEG.filter(function (q) { return t >= q[2]; }).pop();
+    hh.style.left = (Math.min(g[1], g[0] + t - g[2]) / 58.1 * 100) + '%';
+  });
+  /* ---------- Features: the cut receipt. A line is a tab; its pane shows on the stage. The four layout lines share one
+     video: picking one jumps it to where that part first shows (the clip may not have loaded yet: play() fetches it). ---------- */
+  var tabs = [].slice.call(document.querySelectorAll('#features .ft-lines [role="tab"]')), lay = $('lay-vid'), lines = document.querySelector('#features .ft-lines'),
+    stage = document.querySelector('#features .ft-stage'), count = document.querySelector('#features .ft-n b'), sel;
+  var ink = function () { lines.style.setProperty('--y', sel.parentNode.offsetTop + 'px'); lines.style.setProperty('--h', sel.offsetHeight + 'px'); };
+  new ResizeObserver(function () { if (sel) ink(); }).observe(lines); // a late font or a new width moves the lines
+  function pick(b, focus) {
+    var pane = $('ft-p-' + b.dataset.pane), key = b.id.slice(5), moved = !sel || sel.dataset.pane !== b.dataset.pane; // ft-l-<key>
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t === b); t.tabIndex = t === b ? 0 : -1; });
+    sel = b; ink(); count.textContent = ('0' + (tabs.indexOf(b) + 1)).slice(-2);
+    if (moved) document.querySelectorAll('#features .ft-pane').forEach(function (p) {
+      p.hidden = p !== pane;
+      p.querySelectorAll('video').forEach(function (v) { if (p !== pane) v.pause(); else if (!reduce && v !== lay && v !== cv) go(v); });
+    });
+    pane.setAttribute('aria-labelledby', b.id);
+    pane.querySelectorAll('.ft-say [data-for]').forEach(function (x) { x.hidden = x.dataset.for !== key; });
+    if (pane.contains(cv) && !reduce) cv.play().catch(function () {});
+    if (b.dataset.t) { var at = spans(b)[0][0] + 0.05, seek = function () { lay.currentTime = at; };
+      if (lay.readyState) seek(); else lay.addEventListener('loadedmetadata', seek, { once: true }); if (!reduce) go(lay); }
+    if (!moved && pane.contains(deck)) bReplay(); else bSync(); // Batch again: start its sequence over
+    if (focus) b.focus();
+    // On a phone the stage sits above the slip: if a tap left it mostly off screen, bring it just into view.
+    var r = stage.getBoundingClientRect();
+    if (r.top < 64 && r.bottom < innerHeight * 0.45) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  tabs.forEach(function (b, k) {
+    b.tabIndex = b.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    if (b.getAttribute('aria-selected') === 'true') { sel = b; requestAnimationFrame(ink); }
+    b.addEventListener('click', function () { pick(b); });
+    b.addEventListener('keydown', function (e) {
+      var d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault(); pick(tabs[e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (k + d + tabs.length) % tabs.length], true);
+    });
+  });
 
-    fetch('assets/demo/demo.json').then(function (r) { return r.json(); }).then(build).catch(function () {});
-    // The raw take (preload none, its poster shows) loads once the page has painted its content (load and the first frames
-    // can come before that), so its 9 MB don't hold back the first paint on a phone; the opening's play() starts it sooner.
-    new PerformanceObserver(function (l) { if (l.getEntriesByName('first-contentful-paint').length) vRaw.preload = 'auto'; }).observe({ type: 'paint', buffered: true });
-    // cut.mp4 (preload none) loads once the raw take is buffered, so the two don't split the bandwidth the 3x opening needs.
-    var loadCut = function () { if (vCut.preload !== 'auto') vCut.preload = 'auto'; };
-    var rawIn = function () { var b = vRaw.buffered; if (b.length && b.end(b.length - 1) >= vRaw.duration - 0.5) loadCut(); };
-    vRaw.addEventListener('progress', rawIn); vRaw.addEventListener('suspend', rawIn); // suspend: the download finished or paused
+  /* ---------- Batch: the raw takes feed onto a pile one by one, then deal out into a curved ribbon, each cut to its finished
+     video on the way (a red line wipes the edit in). Then the ribbon steps along: the phone in the middle grows and plays its
+     edit; drag or flick it. Runs only while its pane is shown and on screen; at rest, the still ribbon (home.css). ---------- */
+  var deck = $('bdeck'), bc = [].slice.call(deck.querySelectorAll('.bc')), bn = $('bd-n'), BN = bc.length, MID = Math.floor(BN / 2); // the middle place; with an even count, one right of centre
+  var bTimers = [], bRun = 0, bSeen = false, bRaf = 0, bOff = MID, bTo = MID, bLast = 0, bStep = 0, bFocus = -1, bDrag = null, bHover = false, bP = [], bV = [], bL = [];
+  var SPRING = 'cubic-bezier(.3,1.3,.5,1)';
+  var bWait = function (ms, id) { return new Promise(function (k) { bTimers.push(setTimeout(k, ms)); }).then(function () { if (id !== bRun) throw 0; }); };
+  var bPx = function (p) { return parseFloat(getComputedStyle(deck).getPropertyValue(p)); };
+  // One list of transform functions everywhere, so each animates on its own (a mixed list blends whole matrices,
+  // which flattens the deal's arc into a straight line).
+  var tf = function (x, y, z, ry, rz, s) { return 'translateX(' + x.toFixed(1) + 'px) translateY(' + y.toFixed(1) + 'px) translateZ(' + z.toFixed(1) +
+    'px) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')'; };
+  var pile = function (i) { return tf(0, -i * 2.2, 0, 0, ((i * 7 % 5) - 2) * 0.9, 1); };
+  // where card i sits when the ribbon's middle is at offset o, leaning rz (the same sums as the CSS at rest, with o = MID)
+  function place(i, o, rz) {
+    var cw = bc[0].offsetWidth, gap = bPx('--gap') || cw + 16, d = i - o, a;
+    d = ((d % BN) + BN * 1.5) % BN - BN / 2; a = Math.abs(d);
+    var f = Math.max(0, 1 - d * d), q = { d: d, x: d * gap + Math.max(-1, Math.min(1, d)) * cw * 0.18, y: -10 * f, zt: -d * d * 7,
+      ry: Math.max(-3, Math.min(3, d)) * -11, s: 1 + 0.32 * f, z: Math.round(20 - Math.min(a, 4.4) * 4.4), o: a > BN / 2 - 1.2 ? 0 : 1 };
+    q.t = tf(q.x, q.y, q.zt, q.ry, rz || 0, q.s); return q;
+  }
+  // The deal's flight, sampled as a curve: across on one eased travel that runs a touch past its place and back (B), up and
+  // over on a sine arc, a small dip on landing; leaning into the travel, then back. Sampled, so the speed across never
+  // stalls at the top the way per-keyframe easings make it.
+  var ramp = function (u, a, b) { return Math.max(0, Math.min(1, (u - a) / (b - a))); };
+  function arc(i, q, sd, lift) {
+    var y0 = -i * 2.2, r0 = ((i * 7 % 5) - 2) * 0.9, ks = [];
+    for (var n = 0; n <= 20; n++) {
+      var u = n / 20, v = Math.pow(u, 1.3), B = 1 + 2.1 * Math.pow(v - 1, 3) + 1.1 * Math.pow(v - 1, 2); // ease out with a 4% overshoot
+      var up = Math.sin(Math.PI * ramp(u, 0, 0.8)), dip = Math.sin(Math.PI * ramp(u, 0.7, 1));
+      ks.push({ offset: u, transform: tf(q.x * B, y0 + (q.y - y0) * Math.min(1, B) - lift * up + 4 * dip, q.zt * B, q.ry * Math.min(1, B),
+        r0 * (1 - Math.min(1, B)) + sd * (9 * Math.sin(Math.PI * ramp(u, 0, 0.72)) - 2.5 * dip), 1 + (q.s - 1) * Math.min(1, B) + (sd ? 0.05 : 0.07) * up) }); // the middle has no room above: it swells toward you
+    }
+    ks[20].opacity = q.o; return ks;
+  }
+  var bAnims = function () { return deck.getAnimations({ subtree: true }); };
+  function bFocusOn(k) {
+    if (k === bFocus) return; bFocus = k;
+    bc.forEach(function (c, i) { var v = c.querySelector('video'); c.classList.toggle('focus', i === k);
+      if (i !== k) { if (v) { v.pause(); v.classList.remove('on'); } return; }
+      if (!v) { v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'none';
+        v.src = 'assets/canvas/b-' + ('0' + (i + 1)).slice(-2) + '-e.mp4'; v.addEventListener('playing', function () { if (bFocus === i) v.classList.add('on'); });
+        c.querySelector('.bc-s').insertBefore(v, c.querySelector('.cut')); }
+      v.currentTime = 0; go(v); });
+  }
+  function bFrame(now) {
+    var dt = Math.min(0.05, (now - (bLast || now)) / 1000); bLast = now;
+    if (!bDrag) {
+      if (bHover) bStep = now + 1400; else if (now > bStep) { bTo = Math.round(bTo) + 1; bStep = now + 2600; }
+      var k = 1 - Math.exp(-dt * 7); bOff += (bTo - bOff) * k; // eased glide to the next take
+    }
+    // Each phone follows the ribbon on its own spring: the middle snappiest, the outer ones dragging behind (overlap),
+    // a touch under-damped so they settle past and back (follow-through), leaning into the move as they go.
+    bc.forEach(function (c, i) {
+      var a = Math.min(4, Math.abs(place(i, bP[i]).d)), kk = (120 - a * 16) * (bDrag ? 2.5 : 1), cc = 2 * (0.72 - a * 0.05) * Math.sqrt(kk);
+      bV[i] += (kk * (bOff - bP[i]) - cc * bV[i]) * dt; bP[i] += bV[i] * dt;
+      bL[i] += (Math.max(-6, Math.min(6, -bV[i] * 1.6)) - bL[i]) * (1 - Math.exp(-dt * 14));
+      var q = place(i, bP[i], bL[i]); c.style.transform = q.t; c.style.zIndex = q.z; c.style.opacity = q.o; });
+    bFocusOn(((Math.round(bOff) % BN) + BN) % BN);
+    bRaf = requestAnimationFrame(bFrame);
+  }
+  async function bCycle(id) {
+    var w = deck.clientWidth, old = bAnims(), last;
+    bOff = bTo = MID; bFocusOn(-1);
+    deck.classList.add('raw'); bn.textContent = '0';
+    bc.forEach(function (c, i) {
+      c.style.transform = ''; c.style.opacity = ''; c.style.zIndex = i;
+      last = c.animate([{ transform: tf(w * 0.6, -18, 0, 0, 14, 1), opacity: 0 }, { transform: pile(i), opacity: 1 }],
+        { duration: 620, delay: 200 + i * 120, easing: SPRING, fill: 'both' });
+      c.querySelector('.e').animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: 1, fill: 'forwards' });
+      bTimers.push(setTimeout(function () { bn.textContent = i + 1; }, 200 + i * 120 + 260));
+    });
+    old.forEach(function (a) { a.cancel(); });
+    await last.finished; await bWait(560, id);
+    deck.classList.remove('raw'); bn.textContent = '0';
+    // Only the phones whose place is on stage fly there: one bound for a place past the edge would shoot across the ribbon
+    // and out, a flicker. Those go straight to their place, edited. The rest deal outermost first, both sides, the middle
+    // last, so each flies over empty places, never behind a phone already dealt.
+    var k = 0, half = deck.clientWidth / 2 + bc[0].offsetWidth * 0.5, order = [];
+    bc.forEach(function (c, i) { var q = place(i, MID);
+      if (Math.abs(q.x) < half) return order.push(i);
+      c.style.zIndex = q.z;
+      c.animate([{ transform: q.t, opacity: q.o }, { transform: q.t, opacity: q.o }], { duration: 1, fill: 'both' });
+      c.querySelector('.e').animate([{ clipPath: 'inset(0)' }, { clipPath: 'inset(0)' }], { duration: 1, fill: 'both' });
+    });
+    // Anticipation: the pile gathers itself (dips and tightens), and the first phone leaves as it springs back.
+    deck.querySelector('.bd-cards').animate([{ transform: 'none' }, { transform: 'translateY(6px) scale(0.965)', offset: 0.45 }, { transform: 'none' }],
+      { duration: 560, easing: 'cubic-bezier(.3,0,.3,1)' });
+    var cw = bc[0].offsetWidth, DEAL = 1000;
+    order.sort(function (a, b) { return Math.abs(b - MID) - Math.abs(a - MID) || b - a; }).forEach(function (i, r) {
+      var c = bc[i], d = 240 + r * 120, q = place(i, MID), e = c.querySelector('.e'), cut = c.querySelector('.cut'), scr = c.querySelector('.bc-s');
+      var sd = Math.sign(q.d), lift = sd ? cw * 0.42 : 0, at = d + DEAL * 0.8; // the cut runs once it has landed
+      bTimers.push(setTimeout(function () { c.style.zIndex = q.z; }, d)); // keep the pile's order until this phone leaves it
+      last = c.animate(arc(i, q, sd, lift), { duration: DEAL, delay: d, fill: 'both' });
+      e.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)' }], { duration: 520, delay: at, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' });
+      cut.animate([{ top: '0%', opacity: 0 }, { top: '6%', opacity: 1, offset: 0.08 }, { top: '94%', opacity: 1, offset: 0.92 }, { top: '100%', opacity: 0 }],
+        { duration: 520, delay: at, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' });
+      // the edit develops: a breath of light on the screen as the line finishes, and the count hops
+      scr.animate([{ filter: 'none' }, { filter: 'brightness(1.3) saturate(1.15)', offset: 0.25 }, { filter: 'none' }], { duration: 640, delay: at + 380, easing: 'ease-out' });
+      bTimers.push(setTimeout(function () { bn.textContent = Math.round(++k * BN / order.length); // counts to all of them
+        bn.animate([{ transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,1.5,.5,1)' }); }, at + 460));
+    });
+    await last.finished; if (id !== bRun) return;
+    bc.forEach(function (c, i) { var q = place(i, MID); c.style.transform = q.t; c.style.opacity = q.o; bP[i] = MID; bV[i] = bL[i] = 0; });
+    bAnims().forEach(function (a) { if (a.effect.target.classList.contains('bc')) a.cancel(); }); // inline styles hold the same place
+    await bWait(700, id); // let the last cut and its light finish before the ribbon moves
+    bLast = 0; bStep = performance.now() + 2200; bRaf = requestAnimationFrame(bFrame);
+  }
+  function bStop() {
+    bRun++; bTimers.forEach(clearTimeout); bTimers = []; cancelAnimationFrame(bRaf); bRaf = 0; bFocusOn(-1);
+    bAnims().forEach(function (a) { a.cancel(); });
+    bc.forEach(function (c) { c.style.transform = c.style.opacity = c.style.zIndex = ''; });
+    deck.classList.remove('raw'); bn.textContent = BN;
+  }
+  function bReplay() { if (deck.dataset.on) { delete deck.dataset.on; bStop(); } bSync(); }
+  function bSync() {
+    var on = bSeen && !reduce && !deck.closest('.ft-pane').hidden;
+    if (on === !!deck.dataset.on) return;
+    if (on) { bStop(); deck.dataset.on = 1; bCycle(bRun).catch(function () {}); } else { delete deck.dataset.on; bStop(); }
+  }
+  new IntersectionObserver(function (es) { bSeen = es[0].isIntersecting; bSync(); }, { threshold: 0.35 }).observe(deck);
+  // drag or flick the ribbon once it is dealt; it settles on the nearest take and steps on from there
+  deck.addEventListener('pointerdown', function (e) {
+    if (!bRaf) return; bDrag = { x: e.clientX, o: bOff, t: performance.now(), v: 0 }; deck.classList.add('drag'); deck.setPointerCapture(e.pointerId);
+  });
+  deck.addEventListener('pointermove', function (e) {
+    if (!bDrag) return; var gap = bPx('--gap') || 134, now = performance.now(), o = bDrag.o - (e.clientX - bDrag.x) / gap;
+    bDrag.v = (o - bOff) / Math.max(0.008, (now - bDrag.t) / 1000); bDrag.t = now; bOff = bTo = o;
+  });
+  var bUp = function () {
+    if (!bDrag) return; bTo = Math.round(bOff + Math.max(-3, Math.min(3, bDrag.v * 0.22))); bDrag = null; deck.classList.remove('drag');
+    bStep = performance.now() + 3800;
+  };
+  deck.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') bHover = true; }); // a resting mouse holds the take
+  deck.addEventListener('pointerleave', function () { bHover = false; });
+  deck.addEventListener('pointerup', bUp); deck.addEventListener('pointercancel', bUp);
 
-    function build(d) {
-      D = d.duration; RAW_S = d.rawS; SEGS = d.segments; CUTS = SEGS.filter(function (sg) { return sg.cut; });
-      WAVE = d.wave; STEP = d.waveStep; FRAMES = d.stripFrames; FA = d.stripAspect;
-      con.style.setProperty('--n', FRAMES); con.style.setProperty('--fa', d.stripAspect); // the filmstrip sprite (home.css .strip i)
-      receipt.innerHTML = '<li class="head"><span>Your video</span><span>' + mm(RAW_S) + '</span></li>';
-      SEGS.forEach(function (sg) {
-        var len = sg.e - sg.s, el = document.createElement('div');
-        el.className = 'clip'; el.style.setProperty('--g', len.toFixed(3));
-        el.innerHTML = '<div class="wave"></div><div class="strip"></div>';
-        track.insertBefore(el, ph); sg.el = el;
-        if (!sg.cut) return;
-        var li = document.createElement('li');
-        li.className = 'x p';
-        li.innerHTML = '<button class="row" type="button"><span class="l">− ' + sg.cut + '</span><span class="v">' + mm(sg.sec) + '</span><span class="rs" aria-hidden="true">' + undo + redo + play + '</span></button>';
-        receipt.appendChild(li); sg.li = li; sg.btn = li.querySelector('.row');
-        sg.btn.addEventListener('click', function () { lineTap(sg); });
-        var on = function () { li.classList.add('hot'); el.classList.add('hot'); }, off = function () { li.classList.remove('hot'); el.classList.remove('hot'); };
-        [li, el].forEach(function (n) { n.addEventListener('pointerenter', on); n.addEventListener('pointerleave', off); });
-        li.addEventListener('focusin', on); li.addEventListener('focusout', off);
-      });
-      total = document.createElement('li'); total.className = 'total p'; total.innerHTML = '<span>Your cut</span><span id="tot"></span>';
-      receipt.appendChild(total);
-      // Caption lines: up to four words, broken at pauses, punctuation and the edges of cut parts.
-      var cur = null;
-      d.words.forEach(function (w) {
-        var sg = segAt(w[0] + 0.01);
-        if (!cur || cur.sg !== sg || w[0] - cur.e > 0.45 || cur.w.length >= 4 || /[.?!,]$/.test(cur.w[cur.w.length - 1][2])) { cur = { s: w[0], e: w[1], sg: sg, w: [] }; LINES.push(cur); }
-        cur.w.push(w); cur.e = w[1];
-      });
-      $('m-before').textContent = mm(RAW_S);
-      KEPT1 = SEGS.filter(function (sg) { return !sg.cut; })[0];
-      fit(true);
-      new ResizeObserver(function () { clearTimeout(resizeT); resizeT = setTimeout(fit, 150, true); }).observe(track); // a real resize
-      labels();
-      if (visible) begin();
+  /* ---------- The ring (hero C): the front phone plays; a turn every 7 s until the visitor takes over ---------- */
+  var ring = $('ring'), cards = [].slice.call(ring.querySelectorAll('.rc')), n = cards.length, cur = 0, auto = 0, seen = false, held = false;
+  var pager = $('pager'), rName = $('ring-name'), swiped = false;
+  var dots = cards.map(function (c, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', c.dataset.name); b.innerHTML = '<i></i>';
+    b.addEventListener('click', function () { turn(i); hold(); }); pager.appendChild(b); return b;
+  });
+  // Every phone plays while the ring is in view (founder, 16 Dec), not only the front one.
+  // From the page's load on (index.html has no autoplay on them): 3.4 MB of clips fetched with the page held its words
+  // back on a phone's line (Lighthouse, mobile). Their posters are their first frames, so nothing changes on screen.
+  var loaded = document.readyState === 'complete';
+  if (!loaded) addEventListener('load', function () { loaded = true; playFront(); }, { once: true });
+  function playFront() {
+    cards.forEach(function (c) { c.querySelectorAll('video').forEach(function (v) { if (seen && !reduce && loaded && !document.hidden) go(v); else v.pause(); }); });
+  }
+  // The app's ring (WelcomeRing.tsx, ring.ts; founder, 16 Dec: "like the app where it rotates behind each other"):
+  // three phones on one circle. `pos` is the ring's place in phones; each phone's place comes from its angle on the
+  // circle, the one going round the back fades and is drawn behind, and every turn eases 12% of the way per frame.
+  // A drag puts the ring under the finger; let go, it settles on the nearest phone, or the next one after a flick.
+  var pos = 0, target = 0, raf = 0, last = 0, sw = null;
+  var mod = function (x, m) { return ((x % m) + m) % m; };
+  var offsetOf = function (k, at) { return mod(k - at + n / 2, n) - n / 2; };
+  var unit = function () { return cards[0].offsetWidth / 206; }; // the app's sizes are in points for a 206 pt phone
+  var glow = ring.querySelector('.ring-glow');
+  // The phones in 3D (site/tools/ring3d): a real iPhone model with each video on its screen, drawn under these DOM
+  // phones from their poses (c._pose). Until it loads, or without WebGL, the phones keep Apple's flat frame.
+  var ring3d = document.currentScript && new URL('ring3d.js', document.currentScript.src).href;
+  // The flat phones never show first (founder, 16 Dec: "the realistic ones should be the only ones to render in"): the
+  // ring waits empty (html.w3, set in the page's head) until the 3D phones have their first frames, or 8 s on a slow
+  // line, then the flat frame.
+  // The ring's posters (index.html data-flat-poster) only for the flat phones: the 3D ones draw the clips' own frames, and
+  // six posters fetched with the page held its words back on a phone's line (Lighthouse, mobile).
+  var flat = function () {
+    if (!ring.classList.contains('d3')) ring.querySelectorAll('video[data-flat-poster]').forEach(function (v) { v.poster = v.dataset.flatPoster; });
+    document.documentElement.classList.remove('w3');
+  };
+  if (!ring3d || !window.WebGLRenderingContext) flat(); else {
+    setTimeout(flat, 8000);
+    // After the page's first paint and load, when the main thread is free: three.js and the model held the hero's
+    // words back by seconds on a phone (Lighthouse, mobile).
+    var go3d = function () { import(ring3d).then(function (m) { return m.start(ring, cards, new URL('phone.glb', ring3d).href); }).then(flat, flat); };
+    var idle = function () { (window.requestIdleCallback || setTimeout)(go3d, { timeout: 600 }); };
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+  }
+  function render() {
+    var u = unit(), G = 85 * u, P0 = 900 * u;
+    // The app's glow (WelcomeRing styles.glow), in front of the side and back phones and behind the front one: z-index
+    // 2 between their ranks, and for WebKit's depth sort half a radius back, between the front (0) and the sides.
+    glow.style.transform = 'perspective(' + P0.toFixed(0) + 'px) translateZ(' + (-G).toFixed(2) + 'px) scale(' + ((P0 + G) / P0).toFixed(4) + ')';
+    cards.forEach(function (c, k) {
+      var o = offsetOf(k, pos), th = o * 2 * Math.PI / n, co = Math.cos(th), light = Math.max(0, (co + 0.5) / 1.5);
+      var op = Math.min(1, Math.max(0, (1.5 - Math.abs(o)) * 2.5)), behind = 0, mine = Math.abs(o);
+      for (var j = 0; j < n; j++) if (Math.abs(offsetOf(j, pos)) > mine) behind++;
+      // A real depth on the ring (front 0, the sides 1.5 radii back), with x and size scaled up by as much as the
+      // perspective takes off, so it looks the same as the app. WebKit sorts 3D layers by depth and can ignore z-index:
+      // with no depth a side phone's turned plane crossed the front one and showed through its screen (founder, 16 Dec).
+      var P = 900 * u, z = (co - 1) * 170 * u, k = (P - z) / P;
+      // The turn: 32 deg a place, as the app, then back to face on at the back of the ring (o = 1.5), so a phone crossing
+      // it never flips from one side's angle to the other's (founder, 16 Dec: "a continuous path"); smooth at o = 1.
+      var t = Math.max(0, Math.abs(o) - 1) / 0.5, rot = t ? -Math.sign(o) * (32 + 16 * t - 48 * t * t) : -o * 32;
+      c.style.transform = 'perspective(' + P.toFixed(0) + 'px) translate3d(' + (Math.sin(th) * 170 * u * k).toFixed(2) + 'px,0,' + z.toFixed(2) + 'px) scale(' + ((0.68 + 0.32 * (co + 0.5) / 1.5) * k).toFixed(4) + ') rotateY(' + rot.toFixed(2) + 'deg)';
+      c.style.filter = 'brightness(' + (1 - 0.45 * (1 - light)).toFixed(3) + ') saturate(' + (1 - 0.35 * (1 - light)).toFixed(3) + ')';
+      c._pose = { X: Math.sin(th) * 170 * u, z: z, k: k, S: 0.68 + 0.32 * (co + 0.5) / 1.5, rot: rot, light: 1 - 0.45 * (1 - light) };
+      c.style.opacity = op.toFixed(3); c.style.setProperty('--f', Math.max(0, 1 - Math.abs(o) * 2.5).toFixed(3)); c.style.zIndex = behind === n - 1 ? 3 : 1; // the front phone over the glow (2), every other phone under it c.style.pointerEvents = op < 0.05 ? 'none' : '';
+    });
+  }
+  function face(force) { // the phone at the ring's place comes to the front
+    var k = mod(Math.round(pos), n); if (k === cur && !force) return; cur = k;
+    cards.forEach(function (c, i) { c.dataset.s = i === cur ? 0 : 1; c.toggleAttribute('inert', i !== cur); c.setAttribute('aria-hidden', i !== cur); });
+    dots.forEach(function (d, i) { d.setAttribute('aria-current', i === cur); });
+    rName.textContent = cards[cur].dataset.name;
+    playFront(); if (seen) sweep(cards[cur]);
+    tick(); // the next turn is 7 s after this phone came to the front, as its pill shows
+  }
+  function frame(t) {
+    var dt = last ? Math.min(64, t - last) : 16; last = t;
+    if (!sw || !sw.on) { pos += (target - pos) * (1 - Math.pow(0.88, dt / (1000 / 60))); if (Math.abs(target - pos) < 0.001) pos = target; }
+    render(); face();
+    raf = (sw && sw.on) || pos !== target ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  function run() { if (reduce && !(sw && sw.on)) { pos = target; render(); face(); return; } if (!raf) raf = requestAnimationFrame(frame); }
+  function turn(i) { var at = Math.round(pos); target = at + offsetOf(mod(i, n), at); run(); }
+  // The pager (founder, 16 Dec: "both pills fill up at once"): only the current pill fills, over the 7 s to the next
+  // turn; the one before is a dot at once. Paused (a pointer on the ring, focus) or taken over, the pill shows full.
+  function tick() {
+    clearInterval(auto); auto = 0; if (seen && !held && !reduce && !document.hidden) auto = setInterval(function () { turn(cur + 1); }, 7000);
+    dots.forEach(function (d, i) { var f = d.firstChild; f.classList.remove('run'); if (i === cur && auto) { void f.offsetWidth; f.classList.add('run'); } });
+  }
+  function hold() { held = true; tick(); } // once the visitor picks, the ring stays where they put it
+  // A tap on another phone turns the ring to it (founder, 17 Dec). The side phones sit behind the ring's own plane in 3D, so
+  // the tap lands on the ring: the phone is found from where each one is drawn, the front one first.
+  ring.addEventListener('click', function (e) {
+    if (swiped) { swiped = false; return; }
+    var hit = -1;
+    cards.forEach(function (c, k) {
+      if (+getComputedStyle(c).opacity < 0.05) return;
+      var r = c.querySelector('.dev').getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && (hit < 0 || k === cur)) hit = k;
+    });
+    if (hit >= 0 && hit !== cur) { turn(hit); hold(); }
+  });
+  window.addEventListener('resize', render);
+  ring.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.seam i') || (e.pointerType === 'mouse' && e.button)) return;
+    sw = { x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: pos, t: performance.now(), v: 0, lx: e.clientX }; swiped = false;
+  });
+  ring.addEventListener('pointermove', function (e) {
+    if (!sw || e.pointerId !== sw.id) return; var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.on) {
+      if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } // a scroll, not a turn
+      if (Math.abs(dx) < 6) return;
+      sw.on = true; sw.from = pos; sw.x = e.clientX; dx = 0; try { ring.setPointerCapture(e.pointerId); } catch (x) {}
+      ring.classList.add('drag'); clearInterval(auto); auto = 0;
     }
+    var now = performance.now(); sw.v = (e.clientX - sw.lx) / Math.max(1, now - sw.t); sw.t = now; sw.lx = e.clientX;
+    pos = sw.from - dx / (150 * unit()); run();
+  });
+  var drop = function (e) {
+    if (!sw || e.pointerId !== sw.id) return; var d = sw; sw = null; if (!d.on) return;
+    if (performance.now() - d.t > 80) d.v = 0; // held still before letting go: no flick
+    target = Math.round(pos + (Math.abs(d.v) > 0.4 ? -Math.sign(d.v) * 0.5 : 0)); // ring.ts settleTarget: 400 pt/s
+    swiped = true; setTimeout(function () { swiped = false; }, 0);
+    ring.classList.remove('drag'); hold(); run();
+  };
+  ring.addEventListener('pointerup', drop); ring.addEventListener('pointercancel', drop);
+  var pause = function () { clearInterval(auto); auto = 0; dots[cur].firstChild.classList.remove('run'); };
+  ring.addEventListener('pointerenter', pause);
+  ring.addEventListener('pointerleave', tick);
+  ring.addEventListener('focusin', pause);
+  ring.parentNode.addEventListener('keydown', function (e) {
+    if (e.target.classList.contains('seam-in') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    var k = mod(cur + (e.key === 'ArrowRight' ? 1 : -1), n); turn(k); hold(); dots[k].focus();
+  });
+  document.addEventListener('visibilitychange', function () { tick(); playFront(); });
+  new IntersectionObserver(function (es) { seen = es[0].isIntersecting; tick(); playFront(); }, { rootMargin: '120px 0px' }).observe(ring);
 
-    // Each part's bars and frames are counted once per change, for the width the part is heading to, and never while the
-    // parts animate (rebuilding them every frame of the 0.9 s made the toggle and the receipt jitter). The frames are
-    // flex: 1 and stretch with the part, so a part that shrinks keeps its own until the parts have settled; the bars are one
-    // fixed width, so a part gets its new count at once. `now` counts every part at once (the first draw, a resize).
-    function fit(now) {
-      var on = SEGS.filter(function (sg) { return !sg.el.classList.contains('gone'); }), secs = 0;
-      on.forEach(function (sg) { secs += sg.e - sg.s; });
-      // Every part on show has the same margin after it (the playhead is the track's last child).
-      var wv = getComputedStyle(KEPT1.el.firstChild), bar = { w: parseFloat(wv.getPropertyValue('--bw')), gap: parseFloat(wv.columnGap), pad: parseFloat(wv.paddingLeft) };
-      var room = track.clientWidth - on.length * parseFloat(getComputedStyle(KEPT1.el).marginRight), fw = KEPT1.el.lastChild.clientHeight * FA;
-      if (room <= 0 || !fw) return;
-      clearTimeout(settleT); if (!now) settleT = setTimeout(fit, 950, true); // .clip's flex-grow runs 0.9 s
-      // A part too short for one bar is held at one bar's width (.clip's min-width); the rest share what is left by time.
-      var least = bar.w + 2 * bar.pad, held = [], more;
-      do {
-        held = held.concat(more || []);
-        var hr = room - held.length * least, hs = secs - held.reduce(function (n, sg) { return n + sg.e - sg.s; }, 0);
-        more = on.filter(function (sg) { return held.indexOf(sg) < 0 && hr * (sg.e - sg.s) / hs < least; });
-      } while (more.length);
-      on.forEach(function (sg) {
-        var w = held.indexOf(sg) < 0 ? hr * (sg.e - sg.s) / hs : least;
-        sg.el.style.setProperty('--r', (w / 4).toFixed(1) + 'px'); // a narrow part's corners stay a quarter of it: never a pill
-        wave(sg, w, bar); strip(sg, w / fw, now);
-      });
+  // The wipes, one on every phone (founder, 16 Dec: "make all 3 phones have a before and after"): one clock (the after
+  // video's), the take follows it. Drag the handle, or flick it and it glides to the edge.
+  function wiper(wipe) {
+    var seam = wipe.querySelector('.seam-in'), knob = wipe.querySelector('.seam i'), va = wipe.querySelector('.after'), vb = wipe.querySelector('video:not(.after)'), snd = wipe.querySelector('.snd');
+    var w = 100, raf = 0, drag = null;
+    function setW(v) {
+      w = Math.max(0, Math.min(100, v)); wipe.style.setProperty('--w', w); seam.value = Math.round(w);
+      wipe.dataset.near = w < 50 ? 'l' : w > 88 ? 'r' : '';
+      seam.setAttribute('aria-valuetext', w < 5 ? 'All the cut' : w > 95 ? 'All the raw take' : Math.round(w) + '% raw take, ' + Math.round(100 - w) + '% cut');
     }
-
-    // Waveform bars, each the loudest stretch of the take it covers, all one width (`bar`, from the CSS) however wide the
-    // part: as many as fit its width `w`, at least one, spread edge to edge (.wave's space-between), so no part has an
-    // empty band.
-    function wave(sg, w, bar) {
-      var len = sg.e - sg.s, bars = Math.max(1, Math.floor((w - 2 * bar.pad + bar.gap) / (bar.w + bar.gap))), out = '';
-      if (bars === sg.bars) return;
-      sg.bars = bars;
-      for (var b = 0; b < bars; b++) {
-        var k0 = Math.floor((sg.s + len * b / bars) / STEP), k1 = Math.min(WAVE.length - 1, Math.floor((sg.s + len * (b + 1) / bars) / STEP)), peak = 0;
-        for (var k = k0; k <= k1; k++) peak = Math.max(peak, WAVE[k] || 0);
-        out += '<i style="--a:' + Math.max(5, Math.round(peak * 100)) + '%"></i>';
-      }
-      sg.el.firstChild.innerHTML = out;
-    }
-
-    // Frames by time, like the waveform: one frame per frame-width of the part (`frames` of them), each the frame at its
-    // tile's middle.
-    function strip(sg, frames, now) {
-      var n = Math.max(1, Math.round(frames)), len = sg.e - sg.s, out = '';
-      if (n === sg.tiles || (!now && n < sg.tiles)) return;
-      sg.tiles = n;
-      for (var i = 0; i < n; i++) out += '<i style="--f:' + Math.min(FRAMES - 1, Math.round((sg.s + len * (i + 0.5) / n) * 2)) + '"></i>';
-      sg.el.lastChild.innerHTML = out;
-    }
-
-    // ---- time and geometry ----
-    function segAt(t) { for (var i = 0; i < SEGS.length; i++) if (t < SEGS[i].e) return SEGS[i]; return SEGS[SEGS.length - 1]; }
-    function plays(sg) { return mode === 'before' || !sg.cut || sg.back; }
-    function anyBack() { return CUTS.some(function (sg) { return sg.back; }); }
-    function afterSecs() { return RAW_S - CUTS.reduce(function (n, sg) { return n + (sg.back ? 0 : sg.sec); }, 0); }
-    function active() { return mode === 'before' || anyBack() ? vRaw : vCut; }
-    function cutToRaw(t) { var acc = 0, kept = SEGS.filter(function (sg) { return !sg.cut; }); for (var i = 0; i < kept.length; i++) { var l = kept[i].e - kept[i].s; if (t < acc + l || i === kept.length - 1) return kept[i].s + Math.min(l, t - acc); acc += l; } return 0; }
-    function rawToCut(t) { var acc = 0; for (var i = 0; i < SEGS.length; i++) { var sg = SEGS[i]; if (sg.cut) continue; if (t < sg.e) return acc + Math.max(0, t - sg.s); acc += sg.e - sg.s; } return acc; }
-    function elapsed(t) { var acc = 0; for (var i = 0; i < SEGS.length; i++) { var sg = SEGS[i]; if (!plays(sg)) continue; if (t < sg.e) return acc + Math.max(0, t - sg.s); acc += sg.e - sg.s; } return acc; }
-    function firstPlaying(from) { for (var i = 0; i < SEGS.length; i++) if (plays(SEGS[i]) && SEGS[i].e > from) return SEGS[i]; return null; }
-    // The playhead runs from a part's left edge to the next part's, through the margin between them, so it glides at one
-    // speed and never hops a seam (the playhead is the track's last child; .track is the parts' offset parent).
-    function placePH(sg, frac) {
-      var el = sg.el, nx = el.nextElementSibling, x = el.offsetLeft, end = nx !== ph ? nx.offsetLeft : x + el.offsetWidth;
-      ph.style.transform = 'translateX(' + (x + Math.min(1, Math.max(0, frac)) * (end - x)) + 'px)';
-    }
-
-    // ---- labels: the switch, the counter, the ruler, the total ----
-    function setCount(v, label) {
-      countL.textContent = label;
-      if (v === shown) return; shown = v; count.textContent = mm(v);
-      count.classList.remove('tick'); void count.offsetWidth; count.classList.add('tick');
-    }
-    function ruler(t) { rulers.forEach(function (s, i) { s.textContent = mm(Math.round(t * i / 6)); }); }
-    function labels() {
-      var a = afterSecs();
-      $('m-after').textContent = mm(a); $('tot').textContent = mm(a);
-      if (mode === 'before') { setCount(RAW_S, 'Raw take'); ruler(RAW_S); } else { setCount(a, 'Your cut'); ruler(a); }
-    }
-    function setStatus(s, t) { status.dataset.s = s; statusT.textContent = t; }
-
-    // ---- drawing, every frame while a video plays ----
-    function draw(t) {
-      var sg = segAt(t);
-      if (plays(sg)) placePH(sg, (t - sg.s) / (sg.e - sg.s));
-      if (mode === 'before') {
-        tc.textContent = mm(t) + ' / ' + mm(RAW_S);
-        CUTS.forEach(function (c) { var on = c === sg; c.li.classList.toggle('now', on); c.el.classList.toggle('now', on); });
-        if (capKey) { cap.innerHTML = ''; capKey = ''; }
-      } else {
-        tc.textContent = mm(elapsed(t)) + ' / ' + mm(afterSecs());
-        caption(t);
-      }
-    }
-    function caption(t) {
-      var L = null, k = -1;
-      for (var i = 0; i < LINES.length; i++) { var l = LINES[i]; if (t >= l.s - 0.05 && t <= l.e + 0.35 && plays(l.sg)) { L = l; break; } }
-      if (L) L.w.forEach(function (w, j) { if (t >= w[0]) k = j; });
-      var key = L ? L.s + ':' + k : '';
-      if (key === capKey) return; capKey = key;
-      cap.innerHTML = L ? L.w.map(function (w, j) { return '<span' + (j === k ? ' class="on"' : '') + '>' + w[2] + '</span>'; }).join(' ') : '';
-    }
-    function tick() {
-      var v = active(), t = v === vCut ? cutToRaw(vCut.currentTime) : vRaw.currentTime;
-      if (mode === 'after' && v === vRaw) { // the raw take, skipping what is still cut
-        var sg = segAt(t);
-        if (!plays(sg) && !vRaw.seeking) { var nx = firstPlaying(sg.e) || firstPlaying(0); vRaw.currentTime = nx.s + 0.01; t = nx.s; }
-      }
-      if (phase === 'intro') {
-        CUTS.forEach(function (c) { if (t >= c.s + 0.05) { c.el.classList.add('flag'); c.li.classList.add('in'); } }); // each line prints as the playhead reaches its part (M-137)
-        if (vRaw.ended || t >= D - 0.06) { draw(D - 0.01); introDone(); return; }
-      }
-      draw(t);
-      raf = requestAnimationFrame(tick);
-    }
-    function show(v) { [vRaw, vCut].forEach(function (x) { x.classList.toggle('on', x === v); if (x !== v) x.pause(); }); }
-    // Plays the active video from a time (seconds in that video), or on from where it is. A video that has ended jumps to its
-    // start when play() is called before a seek lands, so after a seek it plays only once the seek is done.
-    function go(fromStart, at) {
+    function glide(to, ms) {
       cancelAnimationFrame(raf);
-      var v = active();
-      // No poster on cut.mp4 (a late poster paint would count as the page's largest paint): the raw frame stays until it has
-      // one. With preload none only play() would fetch it, and paused (Reduce Motion, the pause button) there is none.
-      if (v.readyState < 2) { v.preload = 'auto'; v.addEventListener('loadeddata', function () { if (active() === v) show(v); }, { once: true }); } else show(v);
-      if (fromStart) at = v === vCut ? 0 : mode === 'before' ? 0 : firstPlaying(0).s + 0.01;
-      if (at != null) v.currentTime = at;
-      ph.classList.add('on');
-      draw(v === vCut ? cutToRaw(v.currentTime) : v.currentTime);
-      if (paused || !visible || (press && press.on)) return; // a drag on the timeline plays once it is let go
-      var start = function () { v.play().catch(function () {}); raf = requestAnimationFrame(tick); };
-      if (v.seeking) v.addEventListener('seeked', start, { once: true }); else start();
+      if (reduce) return setW(to);
+      var from = w, t0 = performance.now();
+      (function f(t) { var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 4); setW(from + (to - from) * e); if (p < 1) raf = requestAnimationFrame(f); })(t0);
     }
+    knob.addEventListener('pointerdown', function (e) { cancelAnimationFrame(raf); hold(); knob.setPointerCapture(e.pointerId); wipe.classList.add('dragging'); drag = { t: performance.now(), v: 0 }; e.stopPropagation(); });
+    knob.addEventListener('pointermove', function (e) {
+      if (!drag) return; var r = wipe.getBoundingClientRect(), now = performance.now(), W = wipe.offsetWidth, nw = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width * W + 18) / (W + 36) * 100)); // the line runs 18px past each edge (home.css --p)
+      drag.v = (nw - w) / Math.max(1, now - drag.t); drag.t = now; setW(nw);
+    });
+    function drop() {
+      if (!drag) return; var v = drag.v; drag = null; wipe.classList.remove('dragging');
+      if (Math.abs(v) > 0.08) glide(v > 0 ? 100 : 0, 520); // a flick: at least 0.08 % a millisecond (the board's)
+    }
+    knob.addEventListener('pointerup', drop); knob.addEventListener('pointercancel', drop);
+    seam.addEventListener('input', function () { setW(+seam.value); });
+    seam.addEventListener('keydown', function () { hold(); });
+    va.addEventListener('timeupdate', function () { if (Math.abs(vb.currentTime - va.currentTime) > 0.2) vb.currentTime = va.currentTime; });
+    snd.addEventListener('click', function () { va.muted = !va.muted; snd.setAttribute('aria-pressed', !va.muted); if (!va.muted && va.paused) go(va); });
+    setW(reduce ? 0 : 100);
+    // The authored moment: the first time a phone is in front and in view, its seam sweeps from the take to the cut.
+    wipe.sweep = function () { if (wipe.swept || reduce) return; wipe.swept = true; setTimeout(function () { if (!drag) glide(0, 1600); }, 700); };
+  }
+  function sweep(card) { var wp = card.querySelector('.wipe'); if (wp && wp.sweep && !document.hidden) wp.sweep(); }
+  cards.forEach(function (c) { var wp = c.querySelector('.wipe'); if (wp) wiper(wp); });
+  render(); face(true);
+  new IntersectionObserver(function (es, o) { if (!es[0].isIntersecting) return; o.disconnect(); sweep(cards[cur]); }, { threshold: 0.5 }).observe(ring);
 
-    // ---- modes ----
-    function setMode(m) {
-      mode = m;
-      modeSet.querySelector('[value="' + m + '"]').checked = true;
-      cbody.classList.toggle('before', m === 'before');
-      CUTS.forEach(function (sg) {
-        sg.el.classList.add('flag');
-        sg.el.classList.toggle('gone', m === 'after' && !sg.back);
-        sg.el.classList.toggle('back', !!sg.back);
-        if (m === 'after') { sg.li.classList.remove('now'); sg.el.classList.remove('now'); }
-        sg.btn.setAttribute('aria-label', (m === 'before' ? 'Play ' : sg.back ? 'Cut ' : 'Bring back ') + sg.cut);
-      });
-      vRaw.playbackRate = 1; vRaw.loop = true;
-      labels(); fit();
-    }
-    function settle() { // everything printed, the cut made, After ready
-      timers.forEach(clearTimeout); timers = [];
-      CUTS.forEach(function (sg) { sg.li.classList.add('in'); });
-      total.classList.add('in'); hint.classList.add('in');
-      phase = 'play'; setStatus('ready', 'Cut ready');
-    }
-    // The opening: Before at 3x with each part turning red and its receipt line printing as it plays, a still frame while the
-    // cut closes up, then After.
-    function run() {
-      timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
-      CUTS.forEach(function (sg) { sg.back = false; sg.el.classList.remove('gone', 'flag', 'back', 'now'); sg.li.classList.remove('in', 'restored', 'now'); });
-      total.classList.remove('in'); hint.classList.remove('in');
-      mode = 'before'; modeSet.querySelector('[value="before"]').checked = true; cbody.classList.add('before'); labels();
-      CUTS.forEach(function (sg) { sg.el.classList.remove('flag'); });
-      fit();
-      phase = 'intro'; setStatus('scan', 'Finding cuts'); cap.innerHTML = ''; capKey = '';
-      show(vRaw); vRaw.loop = false; vRaw.currentTime = 0; vRaw.playbackRate = 3; ph.classList.add('on'); rawIn(); // a fast connection may have finished the raw take already
-      if (!paused) vRaw.play().catch(function () {});
-      raf = requestAnimationFrame(tick);
-    }
-    function introDone() {
-      phase = 'cut'; vRaw.pause(); vRaw.playbackRate = 1; setStatus('cut', 'Cutting'); ph.classList.remove('on'); loadCut();
-      cbody.classList.remove('before');
-      CUTS.forEach(function (sg) { sg.li.classList.remove('now'); sg.el.classList.remove('now'); }); // the playhead has gone: no line is playing
-      var gone = 0, n = 0;
-      CUTS.forEach(function (sg) {
-        later(function () { sg.el.classList.add('flag', 'gone'); fit(); sg.li.classList.add('in'); gone += sg.sec; setCount(RAW_S - gone, 'Your cut'); ruler(RAW_S - gone); }, 300 + n * 260); n++;
-      });
-      later(function () { total.classList.add('in'); $('tot').textContent = mm(afterSecs()); }, 300 + n * 260 + 150);
-      later(function () { settle(); setMode('after'); go(true); }, 300 + n * 260 + 800);
-    }
-    function begin() {
-      if (started || !SEGS) return; started = true;
-      if (reduce) { settle(); paused = true; pauseBtn.classList.add('paused'); pauseBtn.setAttribute('aria-label', 'Play'); setMode('after'); go(true); }
-      else setTimeout(run, 500);
-    }
-
-    // ---- what people can do ----
-    function lineTap(sg) {
-      if (phase !== 'play') { settle(); }
-      if (mode === 'before') { vRaw.playbackRate = 1; vRaw.loop = true; go(false, sg.s + 0.01); return; } // + 0.01 s: the frame make-demo.py keys
-      sg.back = !sg.back; sg.li.classList.toggle('restored', sg.back);
-      setMode('after'); setStatus('ready', sg.back ? sg.cut + ' is back' : 'Cut ready');
-      if (anyBack()) { // play from just before the part, so it is heard in place
-        var t0 = sg.back ? Math.max(0, sg.s - 1.5) : sg.s; if (!plays(segAt(t0))) t0 = sg.back ? sg.s : (firstPlaying(sg.e) || firstPlaying(0)).s;
-        go(false, t0 + 0.01);
-      } else go(true);
-    }
-    // ---- the timeline: a tap or a drag lands where it is made (site/README.md, "The timelines' taps") ----
-    // The take's time under the pointer, over the parts on show: the inverse of placePH, so the playhead lands under it (a
-    // seam belongs to the part before it). Measured as drawn, to the fraction of a pixel and with any transform on the way
-    // (the console enters scaled, home.css .console-wrap, and a tap can come before it settles).
-    function timeAt(x) {
-      var on = SEGS.filter(function (sg) { return !sg.el.classList.contains('gone'); }), box = function (el) { return el.getBoundingClientRect(); };
-      for (var i = 0; i < on.length; i++) {
-        if (i < on.length - 1 && x >= box(on[i + 1].el).left) continue;
-        var el = on[i].el, nx = el.nextElementSibling, a = box(el).left, z = nx !== ph ? box(nx).left : box(el).right;
-        // 0.02 s short of the part's end, so a seek's + 0.01 s (the keyed frame) never carries it into the next part
-        return Math.min(on[i].e - 0.02, on[i].s + Math.min(1, Math.max(0, (x - a) / (z - a))) * (on[i].e - on[i].s));
-      }
-    }
-    // A tap in the opening stops it in Before, at 1x; a tap while the cut closes up finishes it in After (a time that was
-    // cut plays from the next kept part). The time is read from the timeline as it was tapped, before the mode changes it.
-    function scrub(x) {
-      var t = timeAt(x);
-      if (phase !== 'play') { var m = phase === 'intro' ? 'before' : 'after'; cancelAnimationFrame(raf); vRaw.pause(); settle(); setMode(m); setStatus(m === 'before' ? 'raw' : 'ready', m === 'before' ? 'Raw take' : 'Cut ready'); }
-      go(false, (active() === vCut ? rawToCut(t) : t) + 0.01);
-    }
-    // A mouse seeks as it presses and scrubs as it drags; a finger seeks when it lifts, or scrubs once it moves sideways, and
-    // a finger that moves up or down is scrolling the page (.track is touch-action: pan-y), so it never moves the video.
-    function grab(x, drag) { press.on = true; if (drag) track.setPointerCapture(press.id); vRaw.pause(); vCut.pause(); scrub(x); } // a drag keeps the pointer past the track's ends
-    track.addEventListener('pointerdown', function (e) {
-      if (!SEGS || phase === 'idle' || e.button) return;
-      press = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
-      if (e.pointerType === 'mouse') grab(e.clientX, true);
-    });
-    track.addEventListener('pointermove', function (e) {
-      if (!press || e.pointerId !== press.id) return;
-      if (!press.on) { var dx = Math.abs(e.clientX - press.x), dy = Math.abs(e.clientY - press.y); if (dy > 8 && dy >= dx) { press = null; return; } if (dx <= 8) return; }
-      if (press.on) scrub(e.clientX); else grab(e.clientX, true);
-    });
-    track.addEventListener('pointerup', function (e) {
-      if (!press || e.pointerId !== press.id) return;
-      if (!press.on) grab(e.clientX);
-      press = null; go(false);
-    });
-    track.addEventListener('pointercancel', function () { var was = press && press.on; press = null; if (was) go(false); });
-    function pick(m) {
-      // After in the opening makes the cut before your eyes, as the opening's end does (founder, 2026-11-22: "if i'm
-      // impatient and click "after" before the whole animation plays, I don't get it"): every cut part turns red, then
-      // they close up one by one and After plays.
-      if (phase === 'intro' && m === 'after') { cancelAnimationFrame(raf); CUTS.forEach(function (sg) { sg.el.classList.add('flag'); }); introDone(); return; }
-      if (phase !== 'play') { cancelAnimationFrame(raf); vRaw.pause(); settle(); }
-      setMode(m); setStatus(m === 'before' ? 'raw' : 'ready', m === 'before' ? 'Raw take' : 'Cut ready'); go(true);
-    }
-    modeSet.addEventListener('change', function (e) { pick(e.target.value); });
-    // During the opening Before is already chosen, so tapping it fires no change: it stops the opening and stays in Before.
-    modeSet.addEventListener('click', function (e) { var inp = e.target.closest('input'); if (inp && SEGS && phase !== 'play' && inp.value === mode) pick(mode); });
-    pauseBtn.addEventListener('click', function () {
-      paused = !paused; pauseBtn.classList.toggle('paused', paused); pauseBtn.setAttribute('aria-label', paused ? 'Play' : 'Pause');
-      if (paused) { cancelAnimationFrame(raf); vRaw.pause(); vCut.pause(); } else if (phase === 'intro') { vRaw.play().catch(function () {}); raf = requestAnimationFrame(tick); } else if (phase === 'play') go(false);
-    });
-    $('replay').addEventListener('click', function () { if (!SEGS) return; if (reduce) { settle(); setMode('after'); go(true); } else { paused = false; pauseBtn.classList.remove('paused'); run(); } });
-    vsnd.addEventListener('click', function () { var m = !vRaw.muted; vRaw.muted = vCut.muted = m; vsnd.setAttribute('aria-pressed', !m); if (!m && paused) pauseBtn.click(); });
-    vRaw.addEventListener('ended', function () { if (phase === 'intro') { cancelAnimationFrame(raf); draw(D - 0.01); introDone(); } });
-    new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
-      if (visible && !started) begin();
-      else if (started && phase === 'play') { if (visible && !paused) go(false); else { cancelAnimationFrame(raf); vRaw.pause(); vCut.pause(); } }
-      else if (started && phase === 'intro') { if (visible && !paused) { vRaw.play().catch(function () {}); raf = requestAnimationFrame(tick); } else { cancelAnimationFrame(raf); vRaw.pause(); } }
-    }, { threshold: 0.15 }).observe(con);
-  })();
-
-  /* ---------- Captions tile: real word times (ElevenLabs, the 1:42 down-jacket take 46.767 s on, a kept line) ---------- */
+  /* ---------- Captions tile: real word times (fresh-ip-takesai as TakesAI cut it, 0 to 10.4 s; cut.words.json) ---------- */
   var cv = $('capvid'), cw = $('capwords'), cf = $('capframe'), csnd = $('capsnd'), capRaf = 0;
-  var LINES = [[0, 1.05, [["It's", 0.01], ['even', 0.17], ['waterproof,', 0.41]]], [1.05, 1.75, [['so', 1.09], ['it', 1.23], ['repels', 1.33]]], [1.75, 9, [['light', 1.81], ['rain.', 2.07]]]];
-  function capDraw(t) {
+  var LINES = [[0, 1.12, [["That", 0.04], ["little", 0.2], ["hashtag", 0.48]]], [1.12, 1.56, [["ad", 1.12], ["at", 1.32], ["the", 1.44]]], [1.56, 2.1, [["bottom", 1.56], ["of", 1.84], ["your", 1.96]]], [2.1, 2.96, [["caption", 2.1], ["might", 2.6], ["not", 2.78]]], [2.96, 3.6, [["be", 2.96], ["covering", 3.1], ["you", 3.44]]], [3.6, 4.29, [["at", 3.6], ["all.", 3.76]]], [4.29, 5.53, [["In", 4.29], ["November", 4.37], ["2023,", 4.81]]], [5.53, 6.53, [["the", 5.53], ["FTC", 5.71], ["sent", 6.29]]], [6.53, 7.23, [["warning", 6.53], ["letters", 6.79], ["to", 7.09]]], [7.23, 8.81, [["12", 7.23], ["health", 7.57], ["influencers", 7.83]]], [8.81, 9.67, [["over", 8.81], ["posts", 9.05], ["on", 9.51]]], [9.67, 10.4, [["Instagram", 9.67], ["and", 10.09], ["TikTok.", 10.23]]]];
+  var capKey = '';
+  function capDraw(t, force) {
     var L = LINES.filter(function (l) { return t >= l[0] && t < l[1]; })[0] || LINES[1], k = 0;
     L[2].forEach(function (w, i) { if (t >= w[1]) k = i; });
+    if (!force && capKey === L[0] + ':' + k) return; // same line, same word: leave the DOM alone
+    capKey = L[0] + ':' + k;
     cw.innerHTML = '<span class="line">' + L[2].map(function (w, i) { return '<span' + (i === k ? ' class="on"' : '') + '>' + w[0] + '</span>'; }).join(' ') + '</span>';
   }
   function capTick() { capDraw(cv.currentTime); capRaf = requestAnimationFrame(capTick); }
   cv.addEventListener('play', function () { cancelAnimationFrame(capRaf); capTick(); });
   cv.addEventListener('pause', function () { cancelAnimationFrame(capRaf); });
-  capDraw(0.7);
+  capDraw(0.6);
   // preload none: the clip loads as it nears the screen (play() fetches it), not with the page.
-  new IntersectionObserver(function (es) { if (es[0].isIntersecting && !reduce) cv.play().catch(function () {}); else cv.pause(); }, { rootMargin: '200px 0px' }).observe(cf);
+  new IntersectionObserver(function (es) { if (es[0].isIntersecting && !reduce && shown(cv)) cv.play().catch(function () {}); else cv.pause(); }, { rootMargin: '200px 0px' }).observe(cf);
   cf.addEventListener('click', function (e) { if (e.target.closest('button')) return; cv.paused ? cv.play().catch(function () {}) : cv.pause(); });
   csnd.addEventListener('click', function () { cv.muted = !cv.muted; csnd.setAttribute('aria-pressed', !cv.muted); if (!cv.muted && cv.paused) cv.play().catch(function () {}); });
   document.querySelector('.styles').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     cf.dataset.style = b.dataset.style;
     document.querySelectorAll('.styles button').forEach(function (x) { x.setAttribute('aria-checked', x === b); });
-    capDraw(cv.currentTime || 0.7);
+    capDraw(cv.currentTime || 0.6, true);
   });
 
   /* ---------- Pricing ---------- */
@@ -383,10 +442,8 @@
   var EDITS = { starter: '30 advanced edits a month', pro: '100 advanced edits a month', ultimate: '240 advanced edits a month' };
   var NAMES = { starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate' };
   var check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>', cross = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6M11 5l-6 6"/></svg>';
-  var tween = function (el, to) {
-    var from = parseFloat(el.textContent.replace('$', '')) || to, t0 = performance.now(), d = reduce ? 1 : 600;
-    (function step(now) { var p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 4); el.textContent = '$' + (from + (to - from) * e).toFixed(2); if (p < 1) requestAnimationFrame(step); })(t0);
-  };
+  // The prices roll as the app's do (site.js rollText); they used to count frame by frame, the width changing as they went.
+  var tween = function (el, to) { window.rollText ? window.rollText(el, '$' + to.toFixed(2)) : (el.textContent = '$' + to.toFixed(2)); };
   var lastPlan = 'pro', lastPeriod = 'monthly';
   function sync(first) {
     var plan = form.elements.plan.value, period = form.elements.period.value, yearly = period === 'yearly';
@@ -406,4 +463,150 @@
   document.querySelector('.chips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { form.elements.plan.value = b.dataset.plan; sync(); } });
   form.addEventListener('change', function () { sync(); });
   sync(true);
+  /* ---------- How it works (#how): the three pieces play from their start once seen. Their markup is the end state,
+     so with reduced motion or no script each step already shows what it does. ---------- */
+  (function () {
+    var how = $('how');
+    if (!how || reduce) return;
+    var later = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    // Scramble text (dqnamo's Scramble Text), kept quiet: letters settle left to right with only a short edge of dim
+    // letters ahead of them (WIN), changing every other frame; used once, on the app's name when it's found.
+    var GLYPHS = 'abcdefghijklmnopqrstuvwxyz', WIN = 3;
+    function scramble(el, text, ms) {
+      ms = ms || 520;
+      return new Promise(function (done) {
+        var t0 = performance.now(), f = 0, out = '';
+        el.setAttribute('aria-label', text);
+        (function tick(now) {
+          var p = Math.min(1, (now - t0) / ms), fixed = Math.floor(p * text.length);
+          if (f++ % 2 === 0) {
+            out = text.slice(0, fixed);
+            for (var i = fixed; i < Math.min(text.length, fixed + WIN); i++) out += text[i] === ' ' ? ' ' : '<span class="scr-c">' + GLYPHS[(Math.random() * GLYPHS.length) | 0] + '</span>';
+          }
+          el.innerHTML = out;
+          if (p < 1) requestAnimationFrame(tick); else { el.textContent = text; el.removeAttribute('aria-label'); done(); }
+        })(t0);
+      });
+    }
+    // play(fig, run): run(alive) once the piece is half in view and again on Replay; alive() turns false when a newer run starts.
+    // step(li, ms): the step's number draws its ring for ms, then fills in (done).
+    function step(li, ms) { li.classList.remove('run', 'done'); li.offsetWidth; li.style.setProperty('--dur', ms + 'ms'); li.classList.add('run'); }
+    function done(li) { li.classList.remove('run'); li.classList.add('done'); }
+    // swap(el, text): the line fades out, changes, and fades back in.
+    function swap(el, text) { el.classList.add('out'); return later(180).then(function () { el.textContent = text; el.classList.remove('out'); }); }
+    function play(fig, run, ms) {
+      var n = 0, li = fig.closest('li');
+      var go = function () { var id = ++n; fig.classList.remove('end'); step(li, ms); run(function () { return id === n; }).then(function () { if (id === n) { fig.classList.add('end'); done(li); } }); };
+      var seen = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { seen.disconnect(); go(); } }, { threshold: 0.6 });
+      seen.observe(fig);
+      var re = fig.querySelector('.hw-re'); if (re) re.addEventListener('click', go);
+    }
+
+    // 1: LinkSheet's own steps and words: typed, Add pressed (spinner), looked up (shimmer), found, then the pictures fly into the folder.
+    var link = how.querySelector('.hw-link'), url = link.querySelector('.hw-url'), full = url.textContent,
+      foot = link.querySelector('.hw-foot'), nm = link.querySelector('.nm'), st = link.querySelector('.st'), ct = link.querySelector('.ct');
+    var IDLE = 'An App Store, Google Play or website link.', FOUND = foot.textContent;
+    link.dataset.s = 'type'; url.textContent = ''; foot.textContent = IDLE;
+    play(link, async function (alive) {
+      link.dataset.s = 'type'; url.textContent = ''; foot.textContent = IDLE; nm.textContent = ''; st.textContent = ''; ct.textContent = '0 assets';
+      await later(350);
+      for (var i = 1; i <= full.length; i++) { if (!alive()) return; url.textContent = full.slice(0, i); await later(i < 14 ? 36 : 20); }
+      await later(300); if (!alive()) return;
+      link.dataset.s = 'look'; swap(foot, 'Looking up apps.apple.com…');
+      await later(1200); if (!alive()) return;
+      link.dataset.s = 'found';
+      scramble(nm, 'EcoGPT', 420); st.textContent = 'App Store'; swap(foot, FOUND);
+      await later(1100); if (!alive()) return;
+      link.dataset.s = 'press'; await later(170); if (!alive()) return;
+      link.dataset.s = 'saving'; swap(foot, 'Saving to EcoGPT…');
+      await later(950); if (!alive()) return;
+      link.dataset.s = 'saved'; swap(foot, FOUND);
+      await later(380);
+      for (var k = 1; k <= 5; k++) { if (!alive()) return; ct.textContent = k + (k === 1 ? ' asset' : ' assets'); await later(85); }
+      await later(500);
+    }, 7900);
+
+    // 2: the formats take turns on the take until a visitor picks one; "Copy a video" reads a reference once and adds Your format.
+    var fmt = how.querySelector('.hw-fmt'), opts = [].slice.call(fmt.querySelectorAll('.hw-opts button')), mine = fmt.querySelector('[data-k="mine"]'),
+      cs = fmt.querySelector('.cs'), CS = cs.textContent, cycle = 0, touched = false, busy = false, copies = 0;
+    // Each format plays its real edit in the take's frame (assets/canvas/how-f-*: 8 s of a locked key, muted);
+    // 'ref' is the reference that Copy a video reads. Basic cut is cards2's basic cut with TikTok Classic captions (rendered by the app's Mac renderer), the take Illustrated yapping dresses up.
+    var th = fmt.querySelector('.hw-th'), still = th.querySelector('img'), vid = th.querySelector('video'), seen = false;
+    function show(k) {
+      var src = 'assets/canvas/' + (k === 'ref' ? 'how-ref-elle' : 'how-f-' + k);
+      th.classList.remove('on');
+      // the video stays hidden until it plays, so the clip's first frame stands in as a picture while it loads
+      still.src = src + '.webp'; vid.preload = 'auto'; vid.src = src + '.mp4'; vid.load();
+      vid.addEventListener('loadeddata', function on() { vid.removeEventListener('loadeddata', on); th.classList.add('on'); if (seen) vid.play().catch(function () {}); });
+    }
+    whileSeen(fmt, function () { seen = true; if (th.classList.contains('on')) vid.play().catch(function () {}); }, function () { seen = false; vid.pause(); });
+    var pick = function (k) { fmt.dataset.f = k; show(k); opts.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); }); };
+    async function copy() {
+      if (busy) return; busy = true; var run = ++copies;
+      if (fmt.classList.contains('copied')) { fmt.classList.remove('copied'); mine.tabIndex = -1; await later(350); }
+      fmt.dataset.f = 'ref'; opts.forEach(function (b) { b.setAttribute('aria-pressed', false); }); show('ref'); fmt.classList.add('reading'); swap(cs, 'Reading the video once…');
+      await later(2600);
+      fmt.classList.remove('reading'); fmt.classList.add('copied'); mine.tabIndex = 0;
+      pick('mine'); swap(cs, 'Saved as a format');
+      done(fmt.closest('li'));
+      busy = false; // the formats answer again at once; the hint goes back on its own
+      await later(2600); if (run === copies && !busy) swap(cs, CS);
+    }
+    fmt.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      touched = true; clearInterval(cycle);
+      if (b.classList.contains('hw-copy')) copy(); else if (!busy) pick(b.dataset.k);
+    });
+    new IntersectionObserver(function (es, o) {
+      if (!es[0].isIntersecting) return; o.disconnect();
+      var order = ['basic', 'yap', 'hook', 'green', 'copy'], at = 0;
+      pick('basic'); step(fmt.closest('li'), 10300);
+      cycle = setInterval(function () {
+        if (touched || busy) return;
+        at++;
+        if (order[at] === 'copy') { clearInterval(cycle); copy(); } else pick(order[at]);
+      }, 1900);
+    }, { threshold: 0.6 }).observe(fmt);
+
+    // 3: twelve "Your cut is ready" pushes land newest on top, faster as they come; past the third row they fade under the
+    // stack, then all fold under "Your batch is done" (push.py's words). Cards 4 to 12 are copies of the third.
+    var push = how.querySelector('.hw-push'), stack = push.querySelector('.hw-stack'), N = 12, ns = [].slice.call(push.querySelectorAll('.hw-n'));
+    for (var c = ns.length; c < N; c++) { var x = ns[2].cloneNode(true); x.style.setProperty('--i', c); stack.appendChild(x); ns.push(x); }
+    play(push, async function (alive) {
+      ns.forEach(function (x) { x.classList.add('off'); x.classList.remove('gone'); x.style.setProperty('--at', 0); });
+      push.dataset.s = 'start'; push.offsetWidth; push.dataset.s = 'land';
+      var order = ns.slice().reverse(); // the last to land ends in front
+      for (var i = 0; i < N; i++) {
+        await later(i ? Math.max(150, 560 - i * 60) : 250); if (!alive()) return;
+        order[i].classList.remove('off');
+        for (var k = 0; k <= i; k++) { var a = i - k; order[k].style.setProperty('--at', Math.min(a, 2)); order[k].classList.toggle('gone', a > 2); }
+      }
+      await later(1300); if (!alive()) return;
+      push.dataset.s = 'done';
+      await later(700);
+    }, 5100);
+  })();
+
+  // Card rows swiped past an end stretch like iOS: Apple's rubber band, offset = (1 - 1 / (x * 0.55 / d + 1)) * d,
+  // so each extra pixel pulled moves the row less; let go and it springs back.
+  [].forEach.call(document.querySelectorAll('.cards3'), function (row) {
+    var x, y, pull = 0, axis;
+    function band(v) { var d = row.clientWidth; return Math.sign(v) * (1 - 1 / (Math.abs(v) * 0.55 / d + 1)) * d; }
+    row.addEventListener('touchstart', function (e) { x = e.touches[0].clientX; y = e.touches[0].clientY; axis = null; pull = 0; row.style.transition = 'none'; }, { passive: true });
+    row.addEventListener('touchmove', function (e) {
+      var t = e.touches[0], dx = t.clientX - x, dy = t.clientY - y;
+      x = t.clientX; y = t.clientY;
+      if (!axis) axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      if (axis !== 'x' || row.scrollWidth <= row.clientWidth) return;
+      var max = row.scrollWidth - row.clientWidth;
+      if (pull || (row.scrollLeft <= 0 && dx > 0) || (row.scrollLeft >= max - 1 && dx < 0)) {
+        var next = pull + dx;
+        pull = pull > 0 ? Math.max(0, next) : pull < 0 ? Math.min(0, next) : next; // pulling back stops at the edge, then the row scrolls again
+        if (e.cancelable) e.preventDefault();
+        row.style.translate = pull ? band(pull) + 'px 0' : '';
+      }
+    }, { passive: false });
+    function release() { if (!pull) return; pull = 0; row.style.transition = 'translate 0.32s cubic-bezier(0.22, 1, 0.36, 1)'; row.style.translate = ''; } // back at once, as the page's ends
+    row.addEventListener('touchend', release); row.addEventListener('touchcancel', release);
+  });
 })();

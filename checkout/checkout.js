@@ -35,7 +35,7 @@ function checkoutPage() {
   const form = $("checkout"), start = $("start"), msg = $("msg"), code = $("code"), applyBtn = $("apply"), codeMsg = $("code-msg");
   // ?trial=0 is the reused-trial email's link (contract section 5): the plan without a trial.
   let busy = false, noTrial = params.get("trial") === "0", shown = "";
-  const h1 = document.querySelector("h1"), h1Text = h1.textContent, title = document.title; // the page's own heading
+  const h1 = $("co-h") || document.querySelector("h1"), h1Text = h1.textContent, title = document.title; // the page's own heading
   let applied = null; // the code as last applied: { code, days }, { code, free: true }, or { code, unverified: true } when it can't be checked here
 
   // ?plan= and ?period= preselect; a value matching no radio leaves the default checked.

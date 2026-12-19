@@ -9,8 +9,8 @@ export const TIERS = {
   ultimate: { monthly_edits: 240, monthly_price: 199.99 },
 };
 
-export const EDITOR_PER_VIDEO = 6; // dollars an editor charges a video
-export const APP_MINUTES_PER_VIDEO = 1;
+// Editing a video with TakesAI: sending the takes, checking the cut, exporting (founder, 2026-12-17: "use 5 min").
+export const APP_MINUTES_PER_VIDEO = 5;
 const DAYS_PER_MONTH = (7 * 52) / 12;
 
 const weekly = [1, 2, 3, 4, 5, 6].map((n) => ({ value: n / 7, number: String(n), unit: 'a week' }));
@@ -19,16 +19,51 @@ const daily = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: n, number: String(n)
 export const VIDEO_STOPS = [...weekly, ...daily, { value: 10, number: '10+', spoken: '10 or more', unit: 'a day' }];
 export const DEFAULT_VIDEOS_PER_DAY = 1;
 
-const minutes = [5, 10, 15, 20, 30, 45].map((value) => ({ value, number: String(value), unit: 'minutes a video' }));
+// "min", as the 066 hi-fi prints it; spoken in full, as some voices read "min" as written.
+const minutes = [5, 10, 15, 20, 30, 45].map((value) => ({ value, number: String(value), unit: 'min a video', spokenUnit: 'minutes a video' }));
 const hours = [60, 90, 120, 180].map((value) => ({ value, number: String(value / 60), unit: value === 60 ? 'hour a video' : 'hours a video' }));
 /** Minutes of editing a video. */
 export const EDIT_STOPS = [...minutes, ...hours, { value: 240, number: '4+', spoken: '4 or more', unit: 'hours a video' }];
 export const DEFAULT_EDIT_MINUTES = 60;
+/** Where the videos and edit-time sliders start (the 066 hi-fi: 3 a day, 30 min). The defaults above stay the fallback
+ *  for the plan maths and the weekly goal. */
+export const SLIDER_START_VIDEOS_PER_DAY = 3;
+export const SLIDER_START_EDIT_MINUTES = 30;
+/** Minutes of filming a video (spec 066, OB-25): the edit-time stops. */
+export const DEFAULT_FILM_MINUTES = 10;
+
+/** Campaigns they are on now (spec 066, OB-25): 1 to 7, and 7 means 7 or more. */
+export const CAMPAIGN_STOPS = [1, 2, 3, 4, 5, 6, 7].map((value) => ({
+  value,
+  number: value === 7 ? '7+' : String(value),
+  unit: value === 1 ? 'campaign' : 'campaigns',
+  ...(value === 7 ? { spoken: '7 or more' } : {}),
+}));
+export const DEFAULT_CAMPAIGNS = 3;
 /** A waking day, the most editing a day can hold: 10 or more a day at 4 hours a video would be 40 hours. */
 export const WAKING_MINUTES = 16 * 60;
 
 /** The minutes a video the quiz's figures count: the answer, or less where a day's editing would pass a waking day. */
 export const countedEdit = (videosPerDay, editMinutes) => Math.min(editMinutes, WAKING_MINUTES / videosPerDay);
+
+// ---- The 066 read-backs (specs/066-onboarding-paywall-revamp/questions.md section 3) ----
+
+/** H: the hours of a year editing takes, from whole videos a week and the counted edit time, rounded down; to the
+ *  nearest 10 above 100, since it is said as "about". */
+export function yearHours(videosPerDay, editMinutes) {
+  const hours = Math.floor((Math.round(videosPerDay * 7) * countedEdit(videosPerDay, editMinutes) * 52) / 60);
+  return hours > 100 ? Math.round(hours / 10) * 10 : hours;
+}
+
+/** T: the creator's own minutes a video in TakesAI (sending the takes, checking the cut, exporting). Provisional:
+ *  replace with PostHog's measured median (Send to export, less the cutting wait) before release, here and in the app. */
+export const TRIAL_T_MINUTES = APP_MINUTES_PER_VIDEO;
+
+/** N: the campaigns the editing time given back has room for, rounded up (founder, 2026-12-16), never below 0, so any
+ *  edit time over T gives at least 1. `editMinutes` is the counted edit time. The screen shows above 20 as "20+" (OB-48). */
+export function moreCampaigns(campaigns, editMinutes, filmMinutes, T = TRIAL_T_MINUTES) {
+  return Math.max(0, Math.ceil((campaigns * (editMinutes - T)) / (filmMinutes + T)));
+}
 
 /** The stop nearest a saved value, so any stored number lands on the track. */
 export function stopIndex(stops, value) {
@@ -70,7 +105,8 @@ export function receiptMonth(videosPerMonth, editMinutes) {
   const handMin = videosPerMonth * editMinutes;
   const appMin = videosPerMonth * APP_MINUTES_PER_VIDEO;
   const whole = handMin >= 100 * 60;
-  const backMin = whole ? (Math.round(handMin / 60) - Math.round(appMin / 60)) * 60 : handMin - appMin;
+  // Never below none: an answer under TakesAI's minutes saves nothing, it costs no time.
+  const backMin = Math.max(0, whole ? (Math.round(handMin / 60) - Math.round(appMin / 60)) * 60 : handMin - appMin);
   return { handMin, appMin, whole, backMin };
 }
 
@@ -158,7 +194,7 @@ export function planFor(nowPerDay, targetPerDay) {
   const order = ['starter', 'pro', 'ultimate'];
   const today = savings(nowPerDay, DEFAULT_EDIT_MINUTES).tier;
   const { videosPerMonth } = savings(Math.max(nowPerDay, targetPerDay ?? 0), DEFAULT_EDIT_MINUTES);
-  const covers = order.find((t) => TIERS[t].monthly_edits >= videosPerMonth) ?? 'ultimate';
+  const covers = recommendedTier(videosPerMonth);
   return { videosPerMonth, tier: order[Math.max(order.indexOf(today), order.indexOf(covers))] };
 }
 
@@ -195,7 +231,7 @@ export function targetScreen(i) {
 
   const title = own ? 'Ready to edit your own videos?' : atTop ? `Ready to keep up ${goalWeek}?` : goal === 'post_more' ? READY[persona] : 'How many will you post a week?';
   const lead = own
-    ? 'In TakesAI, editing one takes you about a minute.'
+    ? 'In TakesAI, editing one takes you about 5 minutes.'
     : atTop
       ? 'That’s the top of the scale. Keep your pace and take the time back.'
       : goal === 'post_more'
@@ -212,7 +248,7 @@ export function targetScreen(i) {
   };
 
   const button = own ? `I’ll edit my own ${goalWeek}` : `I’ll post ${goalWeek}`;
-  return { title, lead, receipt, button, moreWeek: t.moreWeek, goalWeek };
+  return { title, lead, receipt, button, moreWeek: t.moreWeek, goalWeek, backWeek: back };
 }
 
 export const openingStop = (goal, stops) => (goal === 'post_more' && stops > 1 ? 1 : 0);

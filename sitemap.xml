@@ -2,6 +2,7 @@
 <!-- Indexable pages only (M-125); site/tools/test_seo.py checks it against the pages. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://takesai.app/</loc></url>
+  <url><loc>https://takesai.app/canvas-ugc/</loc><lastmod>2026-12-14</lastmod></url>
   <url><loc>https://takesai.app/android/</loc></url>
   <url><loc>https://takesai.app/blog/</loc></url>
   <url><loc>https://takesai.app/blog/remove-ums-pauses-retakes-on-your-phone/</loc></url>

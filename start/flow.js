@@ -1,57 +1,52 @@
-// The web onboarding's steps, answers and screens 1 to 7 (spec 018). Step 8 is cut.js.
-// Figures and words come from maths.js, the port of the app's own; this file only puts them on the page.
+// The web onboarding, the web half of spec 066 (OB-9): the app's questions and read-backs in its order, then its three-step
+// paywall, whose last step raises the web checkout's own form (checkout/checkout.js) as a sheet.
+// Questions and sums: specs/066-onboarding-paywall-revamp/questions.md; figures from maths.js.
 import * as m from './maths.js';
 import { track, setStep } from './track.js';
-import * as cut from './cut.js';
+import { run as runBatch } from './batch.js';
 
-const STEPS = ['who', 'goal', 'videos', 'edit-time', 'savings', 'clock', 'target', 'cut'];
+const STEPS = ['campaigns', 'videos', 'formats', 'slow-steps', 'edit-time', 'year', 'film-time', 'age', 'source', 'inbox', 'try', 'remind', 'plans'];
+const QUESTIONS = 10; // the progress bar counts the onboarding; the paywall's three steps have none
 const KEY = 'takesai.start';
-const TIER_NAME = { starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate' };
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FORMATS = ['illustrated-yapping', 'hook-demo', 'green-screen', 'reaction', 'talking-head', 'other'];
+const SLOW = ['finding', 'placing', 'cutting', 'titles', 'captions', 'moving'];
+const AGES = ['under-18', '18-24', '25-34', '35-44', '45-plus'];
+const SOURCES = ['tiktok', 'instagram', 'network', 'group-chat', 'friend', 'app-store', 'other'];
 
-// ---- The answers (data-model.md section 1): read back with nothing taken on trust ----
+// ---- The answers, read back with nothing taken on trust (v2: spec 066's keys) ----
 function load() {
   let raw = null;
   try { raw = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* blocked or damaged: start fresh */ }
-  if (!raw || raw.v !== 1) raw = {};
+  if (!raw || raw.v !== 2) raw = {};
   const stop = (stops, v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? stops[m.stopIndex(stops, v)].value : undefined);
+  const list = (all, v) => (Array.isArray(v) ? all.filter((x) => v.includes(x)) : []);
   return {
-    v: 1,
-    persona: m.PERSONAS.includes(raw.persona) ? raw.persona : undefined,
-    goal: m.GOALS.includes(raw.goal) ? raw.goal : undefined,
+    v: 2,
+    campaigns: stop(m.CAMPAIGN_STOPS, raw.campaigns),
     videos_per_day: stop(m.VIDEO_STOPS, raw.videos_per_day),
+    formats: list(FORMATS, raw.formats),
+    slow_steps: list(SLOW, raw.slow_steps),
     edit_minutes: stop(m.EDIT_STOPS, raw.edit_minutes),
-    target_videos_per_day: stop(m.VIDEO_STOPS, raw.target_videos_per_day),
+    film_minutes: stop(m.EDIT_STOPS, raw.film_minutes),
+    age: AGES.includes(raw.age) ? raw.age : undefined,
+    source: SOURCES.includes(raw.source) ? raw.source : undefined,
     reached: STEPS.includes(raw.reached) ? raw.reached : STEPS[0],
   };
 }
 const state = load();
 function save(patch) {
   Object.assign(state, patch);
-  // A target is never below today's answer.
-  if (state.target_videos_per_day != null && state.target_videos_per_day < now()) state.target_videos_per_day = undefined;
   try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked: the answers last for this page */ }
 }
-const now = () => state.videos_per_day ?? m.DEFAULT_VIDEOS_PER_DAY;
-const edit = () => state.edit_minutes ?? m.DEFAULT_EDIT_MINUTES;
-/** The minutes a video steps 5 to 7 count: the answer, up to a waking day's editing (maths.js countedEdit). */
-const counted = () => m.countedEdit(now(), edit());
-/** The promise as later screens read it back ("35 a week"), or null before one is made. */
-const echo = () => (state.target_videos_per_day == null ? null
-  : m.targetScreen({ nowPerDay: now(), targetPerDay: state.target_videos_per_day, editMinutes: counted() }).goalWeek);
-// A plan and period chosen before the quiz (the home page's plan picker sends them when its QUIZ_ON is true). Each is one of a fixed list or ignored.
-const HERE = new URLSearchParams(location.search), ORDER = ['starter', 'pro', 'ultimate'];
-const asked = { plan: ORDER.find((t) => t === HERE.get('plan')), period: ['monthly', 'yearly'].find((p) => p === HERE.get('period')) };
-/** The plan the answers ask for, or the visitor's own choice when that is the bigger one: the plan named always covers the target. */
-const plan = () => { const t = m.planFor(now(), state.target_videos_per_day ?? null).tier; return ORDER.indexOf(asked.plan) > ORDER.indexOf(t) ? asked.plan : t; };
-
-/** The existing checkout, opened with the plan (above), the period the visitor chose or monthly, and their own ref or code (FR-007). */
-function checkoutUrl() {
-  const q = new URLSearchParams({ plan: plan(), period: asked.period ?? 'monthly' });
-  for (const k of ['ref', 'code']) { const v = HERE.get(k); if (v) q.set(k, v.slice(0, 80)); }
-  return '../checkout/?' + q;
-}
+const campaigns = () => state.campaigns ?? m.DEFAULT_CAMPAIGNS;
+const perDay = () => state.videos_per_day ?? m.SLIDER_START_VIDEOS_PER_DAY; // the app's sliderAnswers()
+const edit = () => state.edit_minutes ?? m.SLIDER_START_EDIT_MINUTES;
+const film = () => state.film_minutes ?? m.DEFAULT_FILM_MINUTES;
+const counted = () => m.countedEdit(perDay(), edit()); // a day's editing never passes a waking day (maths.js)
+const more = () => m.moreCampaigns(campaigns(), counted(), film());
+const HERE = new URLSearchParams(location.search);
 
 // ---- Steps, the hash and the history ----
 let current = null, depth = history.state?.start ?? 0, moving = 0, shownAt = 0;
@@ -68,26 +63,29 @@ function go(step) {
 }
 function show(step, initial = false) {
   if (moving) { clearTimeout(moving); moving = 0; } // Back pressed right after a tap: the tap's move is dropped
+  closePlans(false);
   if (step === current) return;
-  const i = STEPS.indexOf(step), from = STEPS.indexOf(current), max = STEPS.indexOf(state.reached), el = sectionOf(step);
-  if (current === 'cut') cut.leave();
+  const i = STEPS.indexOf(step), from = STEPS.indexOf(current), el = sectionOf(step), was = current && sectionOf(current);
   current = step;
   shownAt = performance.now();
-  for (const s of document.querySelectorAll('.s-step')) s.hidden = s !== el;
-  [...$('rail').children].forEach((seg, k) => { seg.className = k === i ? 'now' : k <= max ? 'on' : ''; });
-  $('rail').setAttribute('aria-valuenow', i + 1);
-  $('rail').setAttribute('aria-valuetext', `Step ${i + 1} of 9`);
-  $('count').textContent = `${i + 1}/9`;
+  for (const s of document.querySelectorAll('.s-step')) { s.hidden = s !== el; s.classList.remove('leave'); }
+  if (was && !initial && !reduce) { // still hidden to the page and to screen readers, but drawn while it fades out on top (start.css .leave)
+    was.classList.add('leave'); was.inert = true;
+    setTimeout(() => { was.classList.remove('leave'); was.inert = false; }, 240);
+  }
+  const q = Math.min(i, QUESTIONS - 1);
+  [...$('rail').children].forEach((seg, k) => { seg.className = k === q ? 'now' : k < q ? 'on' : ''; });
+  $('rail').hidden = i >= QUESTIONS;
+  $('rail').setAttribute('aria-valuenow', q + 1);
+  $('rail').setAttribute('aria-valuetext', `Question ${q + 1} of ${QUESTIONS}`);
   $('back').hidden = i === 0;
-  $('skip').hidden = true; // step 8 shows it (cut.js)
-  $('count').hidden = false;
   RENDER[step]?.();
   el.classList.remove('enter', 'back');
   if (!initial) { void el.offsetWidth; el.classList.add('enter'); el.classList.toggle('back', i < from); }
   scrollTo(0, 0);
-  if (!initial && step !== 'cut') el.querySelector('h1').focus({ preventScroll: true }); // the cut step focuses its own view
+  if (!initial) el.querySelector('h1').focus({ preventScroll: true });
   setStep(step);
-  track('start_step_viewed', { n: i + 1 });
+  track('start_step_viewed', { n: i + 1, step });
 }
 addEventListener('popstate', () => { depth = history.state?.start ?? 0; show(resolve(location.hash.slice(1))); });
 $('back').addEventListener('click', () => {
@@ -97,36 +95,54 @@ $('back').addEventListener('click', () => {
   else { history.replaceState({ start: 0 }, '', '#' + STEPS[i - 1]); show(STEPS[i - 1]); } // opened straight on this step
 });
 
-// ---- Screens 1 and 2: a tap answers and moves on ----
-for (const group of document.querySelectorAll('.s-opts')) {
+// ---- Option rows: a single choice answers and moves on; a multi-select has Continue, off until one is picked ----
+for (const group of document.querySelectorAll('.o-opts')) {
+  const key = group.dataset.question, multi = group.hasAttribute('data-multi');
   group.addEventListener('click', (e) => {
-    const b = e.target.closest('.s-opt');
+    const b = e.target.closest('.o-opt');
     if (!b || moving) return;
-    const question = group.dataset.question;
-    save({ [question]: b.dataset.value });
+    const v = b.dataset.value;
+    if (multi) {
+      const now = state[key].includes(v) ? state[key].filter((x) => x !== v) : [...state[key], v];
+      save({ [key]: now });
+      mark(group);
+      return;
+    }
+    save({ [key]: v });
     mark(group);
-    track('start_answered', { question, answer: b.dataset.value });
+    track('start_answered', { question: key, answer: v });
     // The choice shows as chosen for a beat, then the next question comes.
-    moving = setTimeout(() => { moving = 0; go(STEPS[STEPS.indexOf(current) + 1]); }, reduce ? 0 : 240);
+    moving = setTimeout(() => { moving = 0; go(STEPS[STEPS.indexOf(current) + 1]); }, reduce ? 0 : 260);
   });
 }
 function mark(group) {
-  for (const b of group.querySelectorAll('.s-opt')) b.setAttribute('aria-pressed', b.dataset.value === state[group.dataset.question]);
+  const key = group.dataset.question, v = state[key];
+  for (const b of group.querySelectorAll('.o-opt')) b.setAttribute('aria-pressed', Array.isArray(v) ? v.includes(b.dataset.value) : b.dataset.value === v);
+  const next = group.closest('.s-step').querySelector('[data-next]');
+  if (next && Array.isArray(v)) next.disabled = v.length === 0;
 }
 
-// ---- Screens 3 and 4: sliders over the app's stops ----
-/** The thumb is 30 px wide, so the fill ends at its centre, not at the bare percentage. */
-const fill = (r) => r.style.setProperty('--p', `calc(${+r.max ? r.value / r.max : 0} * (100% - 30px) + 15px)`);
-/** `after(stop)` runs on every paint, for a line that follows the answer. */
-function slider(prefix, stops, field, value, after) {
-  const r = $(prefix + '-r');
+// ---- The wake slider: a native range over ticks that light up to the answer (066, after Bencho's) ----
+const TICKS = 3; // minor ticks between two stops
+function slider(prefix, stops, field, value) {
+  const r = $(prefix + '-r'), wake = $(prefix + '-w');
+  if (!wake.querySelector('b')) {
+    const marks = [];
+    for (let k = 0; k <= (stops.length - 1) * (TICKS + 1); k++) {
+      const b = document.createElement('b');
+      if (k % (TICKS + 1) === 0) b.className = 'major';
+      marks.push(b);
+    }
+    wake.prepend(...marks);
+  }
+  const ticks = [...wake.querySelectorAll('b')];
+  let was = +r.value;
   const paint = () => {
-    const s = stops[+r.value];
-    $(prefix + '-n').textContent = s.number;
-    $(prefix + '-u').textContent = s.unit;
-    r.setAttribute('aria-valuetext', `${s.spoken ?? s.number} ${s.unit}`);
-    fill(r);
-    after?.(s);
+    const s = stops[+r.value], at = +r.value * (TICKS + 1), up = +r.value >= was; was = +r.value;
+    // Rolls as the app's numbers do, the way the slider moved ("1 hour" to "45 min" is down though 45 > 1).
+    roll$(prefix + '-n', s.number, up); roll$(prefix + '-u', s.unit, up);
+    r.setAttribute('aria-valuetext', `${s.spoken ?? s.number} ${s.spokenUnit ?? s.unit}`);
+    ticks.forEach((t, k) => { t.classList.toggle('on', k < at); t.classList.toggle('at', k === at); });
   };
   r.max = stops.length - 1;
   r.value = m.stopIndex(stops, value());
@@ -134,89 +150,45 @@ function slider(prefix, stops, field, value, after) {
   paint();
   return () => stops[+r.value].value;
 }
-let videosValue, editValue;
+const sliders = {};
 
-// ---- Receipts ----
-/** rows: [label, value, kind?]; kind is 'cut', 'total' or 'head'. Text only, so nothing typed or stored is ever markup. */
-function receipt(ul, rows) {
-  ul.replaceChildren(...rows.map(([label, value, kind], i) => {
-    const li = document.createElement('li'), a = document.createElement('span');
-    if (kind) li.className = kind;
-    li.style.setProperty('--i', i);
-    a.textContent = (kind === 'cut' ? '− ' : '') + label;
-    li.append(a);
-    if (value instanceof Node) li.append(value); else if (value != null) { const b = document.createElement('span'); b.textContent = value; li.append(b); }
-    return li;
-  }));
-  ul.classList.remove('print'); void ul.offsetWidth; ul.classList.add('print');
-}
-/** Safari repaints only a box around a changing figure, which leaves holes in the drop-shadow of the slip it sits on
- *  (seen on an iPhone, 2026-11-20). Taking the filter off and on in one go has the whole slip painted once more. */
-function repaint(wrap) { if (wrap) { wrap.style.filter = 'none'; void wrap.offsetWidth; wrap.style.filter = ''; } }
-/** A total counts up to its figure once. Tabular figures, so nothing around it moves. */
-function count(el, to, format) {
-  if (reduce || !to) { el.textContent = format(to); return; }
-  const t0 = performance.now() + 450, ms = 900;
-  el.textContent = format(0);
-  (function step(t) {
-    const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - p, 4);
-    el.textContent = format(p === 1 ? to : to * e);
-    if (p < 1 && el.isConnected) requestAnimationFrame(step); else repaint(el.closest('.r-wrap'));
-  })(performance.now());
-}
-const cents = (dollars) => `$${dollars.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+// Paywall 1's Batch runs while its step is on screen (a hidden step never intersects); Reduce Motion keeps the still ribbon.
+let stopBatch;
+new IntersectionObserver(([e]) => {
+  if (e.isIntersecting && !reduce) stopBatch ??= runBatch($('bdeck'), (i) => `../assets/canvas/b-${String(i + 1).padStart(2, '0')}-e.mp4`);
+  else if (!e.isIntersecting && stopBatch) { stopBatch(); stopBatch = undefined; }
+}, { threshold: 0.35 }).observe($('bdeck'));
 
 const RENDER = {
-  who: () => mark(sectionOf('who').querySelector('.s-opts')),
-  goal: () => mark(sectionOf('goal').querySelector('.s-opts')),
-  videos: () => { videosValue = slider('videos', m.VIDEO_STOPS, 'videos_per_day', now); },
-  // More than a waking day of editing is counted as a waking day from here on, and the step says so as it is answered.
+  campaigns: () => { sliders.campaigns = slider('campaigns', m.CAMPAIGN_STOPS, 'campaigns', campaigns); },
+  videos: () => { sliders.videos_per_day = slider('videos', m.VIDEO_STOPS, 'videos_per_day', perDay); },
+  formats: () => mark(sectionOf('formats').querySelector('.o-opts')),
+  'slow-steps': () => mark(sectionOf('slow-steps').querySelector('.o-opts')),
   'edit-time': () => {
-    editValue = slider('edit', m.EDIT_STOPS, 'edit_minutes', edit, (s) => { const note = $('edit-cap'); note.textContent = m.capNote(now(), s.value); note.hidden = !note.textContent; });
+    sliders.edit_minutes = slider('edit', m.EDIT_STOPS, 'edit_minutes', edit);
+    const r = $('edit-r'), note = $('edit-cap');
+    const cap = () => { note.textContent = m.capNote(perDay(), m.EDIT_STOPS[+r.value].value); note.hidden = !note.textContent; };
+    if (!r.dataset.cap) { r.dataset.cap = 1; r.addEventListener('input', cap); }
+    cap();
   },
+  'film-time': () => { sliders.film_minutes = slider('film', m.EDIT_STOPS, 'film_minutes', film); },
+  age: () => mark(sectionOf('age').querySelector('.o-opts')),
+  source: () => mark(sectionOf('source').querySelector('.o-opts')),
 
-  // The app's savings screen (savings.tsx): two receipts whose lines add up to their totals.
-  savings() {
-    const f = m.savings(now(), counted()), e = counted();
-    const editorCost = f.videosPerMonth * m.EDITOR_PER_VIDEO, price = m.TIERS[f.tier].monthly_price;
-    const { handMin, appMin, whole, backMin } = m.receiptMonth(f.videosPerMonth, e);
-    const timeValue = (min) => m.keepUnits(whole ? `${Math.round(min / 60).toLocaleString('en-US')} h` : m.formatTime(min, { exact: true }));
-    const saved = Math.max(0, editorCost - price);
-    $('savings-day').textContent = m.keepUnits(m.formatTime(f.spentMinutesDay));
-    receipt($('savings-time'), [
-      [m.keepUnits(`By hand, ${f.videosPerMonth} × ${m.formatTime(e)}`), timeValue(handMin)],
-      [m.keepUnits(`TakesAI, ${f.videosPerMonth} × ${m.APP_MINUTES_PER_VIDEO} min`), timeValue(appMin), 'cut'],
-      ['Time back a month', '', 'total'],
-    ]);
-    count($('savings-time').lastChild.lastChild, backMin, timeValue);
-    receipt($('savings-money'), [
-      [m.keepUnits(`Editor, ${f.videosPerMonth} × $${m.EDITOR_PER_VIDEO}`), cents(editorCost)],
-      [`TakesAI ${TIER_NAME[f.tier]}`, cents(price), 'cut'],
-      ['Saved a month', '', 'total'],
-    ]);
-    count($('savings-money').lastChild.lastChild, saved, cents);
-    $('savings-notes').replaceChildren(...[
-      `Editing by hand takes you about ${m.formatTime(e)} a video. With TakesAI, about ${m.APP_MINUTES_PER_VIDEO} minute.`,
-      m.capNote(now(), edit()),
-      `An editor charges about $${m.EDITOR_PER_VIDEO} a video.`,
-      `TakesAI ${TIER_NAME[f.tier]} is $${price} a month.`,
-    ].filter(Boolean).map((line) => Object.assign(document.createElement('li'), { textContent: line })));
-  },
-
-  // The app's clock screen (clock.tsx): the year as a receipt, its editing days in red, the days TakesAI gives back struck
-  // through, and the plan for these answers at its price a day (maths.js clockScreen).
-  clock() {
-    const c = m.clockScreen(now(), counted()), y = c.marks, card = $('clock-year'), svg = $('clock-marks');
+  // Screen 7: the live site's year receipt (OB-36), under "Editing takes about H hours of your year".
+  year() {
+    const c = m.clockScreen(perDay(), counted()), y = c.marks, svg = $('clock-marks'), f = m.savings(perDay(), counted());
     const span = (text) => Object.assign(document.createElement('span'), { textContent: text });
-    $('clock-h').textContent = c.title;
-    $('clock-keep').replaceChildren(c.keep[0], Object.assign(document.createElement('strong'), { textContent: c.keep[1] }), c.keep[2]);
-    $('clock-price').textContent = c.price;
+    const hours = m.yearHours(perDay(), counted());
+    const b = f.fullDaysBack;
+    $('clock-keep').replaceChildren(...(f.fullDaysSpent >= 1 && b >= 1
+      ? ['TakesAI gives you ', Object.assign(document.createElement('strong'), { textContent: `${b} ${b === 1 ? 'day' : 'days'}` }), ' of it back.']
+      : [c.keep[0], Object.assign(document.createElement('strong'), { textContent: c.keep[1] }), c.keep[2]]));
     $('clock-head').replaceChildren(...c.head.map(span));
     $('clock-foot').replaceChildren(...c.foot.map(span));
-    svg.setAttribute('viewBox', `-3 -1 ${y.width + 6} ${y.height + 2}`); // the strikes reach 2 units past the marks
+    svg.setAttribute('viewBox', `-3 -1 ${y.width + 6} ${y.height + 2}`);
     for (const k of ['days', 'kept', 'back']) svg.querySelector('.' + k).setAttribute('d', y[k]);
-    card.setAttribute('aria-label', c.label);
-    // Each row given back: its days still solid red, and the pen's stroke across it (start.css .s-year).
+    $('clock-year').setAttribute('aria-label', c.label);
     const path = (cls, d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('class', cls); p.setAttribute('d', d); return p; };
     svg.querySelectorAll('.row').forEach((p) => p.remove());
     const rows = y.rows.map((r) => {
@@ -225,106 +197,204 @@ const RENDER = {
       svg.append(solid, pen);
       return [solid, pen, r.length];
     });
-    // The motion (maths.js yearMotion), from the start each time the step shows. Without it (Reduce Motion, or no Web
-    // Animations) the receipt is simply there, finished: every animation runs from a state back to the page's own.
-    const parts = [$('clock-head'), $('clock-foot'), $('clock-keep'), $('clock-price'), svg];
-    parts.flatMap((el) => el.getAnimations?.({ subtree: true }) ?? []).forEach((a) => a.cancel()); // older Safari has animate() only
-    if (reduce || !svg.animate) return;
+    const parts = [$('clock-head'), $('clock-foot'), $('clock-keep'), svg];
+    parts.flatMap((el) => el.getAnimations?.({ subtree: true }) ?? []).forEach((a) => a.cancel());
+    const n = $('year-h-n');
+    if (reduce || !svg.animate) { n.textContent = hours.toLocaleString('en-US'); return; }
     const t = m.yearMotion(rows.length), out = 'cubic-bezier(0.16, 1, 0.3, 1)';
     const at = (el, frames, delay, duration, easing = out) => el.animate(frames, { delay, duration, easing, fill: 'backwards' });
     const drop = [{ opacity: 0, transform: 'translateY(-5px)' }, { opacity: 1, transform: 'none' }];
     at($('clock-head'), drop, 0, 300);
-    at(svg, [{ transform: 'translateY(-100%)' }, { transform: 'none' }], t.feed, t.feedFor); // fed out of the rule (.s-feed)
+    at(svg, [{ transform: 'translateY(-100%)' }, { transform: 'none' }], t.feed, t.feedFor);
     at($('clock-foot'), drop, t.foot, 300);
     rows.forEach(([solid, pen, length], i) => {
       at(solid, [{ opacity: 1 }, { opacity: 0 }], t.cut + i * t.row, t.row, 'linear');
       at(pen, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], t.cut + i * t.row, t.row, 'linear');
     });
-    const rise = [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }];
-    at($('clock-keep'), rise, t.payoff, 450);
-    at($('clock-price'), rise, t.payoff + 120, 450);
+    at($('clock-keep'), [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], t.payoff, 450);
+    countUp(n, hours, t.feed, t.feedFor); // the hours count up as the year feeds
   },
 
-  // The app's target screen (target.tsx): question 3's slider again, from today's answer up, in videos a week.
-  target() {
-    const stops = m.targetStops(now()), shown = m.weekStops(stops), r = $('target-r');
-    r.max = stops.length - 1;
-    r.value = state.target_videos_per_day == null ? m.openingStop(state.goal, stops.length) : m.stopIndex(stops, state.target_videos_per_day);
-    $('target-slide').hidden = stops.length <= 1; // already at the top stop: no higher number to pick
-    $('target-min').textContent = `${shown[0].number} a week, now`;
-    $('target-tear').classList.remove('torn');
-    $('target-go').disabled = false;
-    const paint = (print) => {
-      const i = +r.value;
-      const s = m.targetScreen({ persona: state.persona, goal: state.goal, nowPerDay: now(), targetPerDay: stops[i].value, editMinutes: counted() });
-      $('target-h').textContent = s.title;
-      $('target-lead').textContent = s.lead;
-      $('target-n').textContent = shown[i].number;
-      $('target-c').textContent = shown[i].caption ?? '';
-      r.setAttribute('aria-valuetext', `${shown[i].number} a week`);
-      fill(r);
-      const rows = s.receipt.rows.map((row) => {
-        const pair = document.createElement('span'), was = document.createElement('s'), nowB = document.createElement('b');
-        pair.className = 'pair'; was.textContent = row.was; nowB.textContent = row.now;
-        pair.setAttribute('aria-label', `by hand ${row.was}, in TakesAI ${row.now}`);
-        pair.append(was, nowB);
-        return [row.label, pair];
-      });
-      const ul = $('target-receipt'), printed = ul.classList.contains('print');
-      receipt(ul, [['Editing', null, 'head'], ...rows, [s.receipt.total.label, s.receipt.total.value, 'total']]);
-      if (!print && printed) for (const li of ul.children) li.style.animation = 'none'; // moving the slider reprints nothing
-      $('target-go').textContent = s.button;
-      return { stop: stops[i].value, more: s.moreWeek };
+  // Screen 11 (066, App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): their campaigns ring the inbox; the ones
+  // they have room for spiral out to the front, one every 140 ms, while the badge counts down and "Room for" counts up.
+  inbox() {
+    const on = campaigns(), raw = more(), N = Math.min(raw, 20), plus = raw > 20 ? '+' : ''; // OB-48: shown as 20+ past 20
+    const ring = Math.min(on, 7), shown = Math.min(N, 10), n = shown + (N > 10 ? 1 : 0);
+    const TILT = [-9, 8, 3, -6, 7, -4, 5, -7, 6, -3, 9, -5, 4, -8, 2, -6, 7, -2];
+    const tile = (x, y, k, cls, worth) => {
+      const t = document.createElement('span'), r = TILT[k % 18];
+      t.className = 'o-t3 ' + cls; Object.assign(t.dataset, { x, y, r, worth });
+      // --rim: the gradient angle from the tile toward the inbox, less its own tilt, where the red rim light falls.
+      t.style.cssText = `--x:${x}px;--y:${y}px;--r:${r}deg;--rim:${Math.round(Math.atan2(-x, y) * 180 / Math.PI - r)}deg`;
+      const bob = document.createElement('span'); bob.className = 'bob';
+      if (cls.includes('count')) bob.textContent = '+' + worth;
+      else { bob.append(ICONS[k % 18].cloneNode()); if (cls.includes('fly')) bob.append(Object.assign(document.createElement('span'), { className: 'plus', textContent: '+' })); }
+      bob.append(Object.assign(document.createElement('i'), { className: 'gloss' }), Object.assign(document.createElement('i'), { className: 'rim' }));
+      t.append(bob); return t;
     };
-    r.oninput = () => paint(false);
-    paint(true);
-    $('target-go').onclick = () => {
-      if (tooSoon()) return;
-      const { stop, more } = paint(false);
-      save({ target_videos_per_day: stop });
-      track('start_answered', { question: 'target', answer: stop, more_a_week: more });
-      $('target-go').disabled = true;
-      // The promise tears the receipt off; the first cut is the reward on the next screen.
-      const tear = $('target-tear');
-      let left = false;
-      const next = () => { if (!left) { left = true; go('cut'); } };
-      if (reduce) return next();
-      tear.addEventListener('animationend', next, { once: true });
-      setTimeout(next, 900); // the animation is CSS's to run or not (Reduce Motion switched on mid-visit): never wait on it alone
-      tear.classList.add('torn');
-    };
+    const back = [];
+    for (let k = 0; k < ring; k++) { const a = (-90 + (k - (ring - 1) / 2) * (360 / ring)) * Math.PI / 180; back.push(tile(Math.round(92 * Math.cos(a)), Math.round(100 * Math.sin(a)), k, 'on')); }
+    const step = n >= 10 ? 360 / n : 36, centre = n >= 10 ? -90 + step / 2 : 90, front = []; // a few fan out across the bottom; ten close the ring
+    for (let i = 0; i < n; i++) {
+      const a = (centre + (i - (n - 1) / 2) * step) * Math.PI / 180, count = i === shown;
+      front.push(tile(Math.round(150 * Math.cos(a)), Math.round(158 * Math.sin(a)), ring + i, 'fly' + (count ? ' count' : ''), count ? N - shown : 1));
+    }
+    $('inbox-back').replaceChildren(...back); $('inbox-front').replaceChildren(...front);
+    $('inbox-on').textContent = on >= 7 ? '7+' : on;
+    $('inbox-room').hidden = !N;
+    $('inbox-h').textContent = N ? `Time for ${N}${plus} more campaign${N === 1 ? '' : 's'}` : 'Editing done for every campaign';
+    $('inbox-lead').textContent = N ? 'Editing done for every campaign' : '';
+    track('start_readback', { campaigns: on, more: raw });
+    runInbox(front, N, plus);
   },
 
-  cut() {
-    const tier = plan(), goalWeek = echo();
-    for (const a of document.querySelectorAll('[data-checkout]')) a.href = checkoutUrl();
-    cut.open({ goalWeek, planLine: `${TIER_NAME[tier]} covers ${goalWeek ?? 'what you post now'}.`, checkoutUrl, track });
+  // Paywall 2: the welcome email's real line (supabase/functions/_shared/email.ts), with the plan these answers point to.
+  remind() {
+    const days = trialDays(), end = new Date(Date.now() + days * 864e5), form = $('checkout'), tier = HERE.get('plan') ? form.elements.plan.value : plan();
+    const yearly = form.elements.period.value === 'yearly'; // as checkout.js render(): the price and period the sheet will charge
+    const price = form.querySelector(`[name="plan"][value="${tier}"]`).closest('label').querySelector(yearly ? '.y b' : '.m b').textContent;
+    // The lock screen's day: the reminder lands the day before the end; until it is sent, the welcome email lands today.
+    const reminding = getComputedStyle(document.querySelector('.o-toast.if-remind')).display !== 'none';
+    $('remind-day').textContent = new Date(Date.now() + (reminding ? days - 1 : 0) * 864e5).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    $('remind-line').textContent = `Your free trial ends on ${end.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}. After that it’s ${price} ${yearly ? 'a year' : 'a month'} unless you cancel before then.`;
+  },
+
+  plans() {
+    const days = trialDays(), inDays = (d) => (d === 1 ? 'Tomorrow' : `In ${d} days`);
+    $('tl-remind').textContent = inDays(days - 1);
+    $('tl-end').textContent = inDays(days);
   },
 };
 
-/** A second tap of a double tap lands on the next screen's button, which sits in the same place: it would answer a
- *  question, or make the promise, unseen. */
+/** The trial before any code is typed, as checkout.js's TRIAL: an affiliate's link gives 7 days, otherwise 3. */
+// The checkout's own receipt decides the trial (checkout.js TRIAL, a link's or a code's days); 3 only if it can't be read.
+const trialDays = () => parseInt($('trial-days').textContent, 10) || 3;
+/** The plan the answers point to (OB-16): the smallest whose edits cover twice their videos a month (maths.js). */
+const plan = () => m.savings(perDay(), counted()).tier;
+
+// A number that changes rolls (site.js rollText, the app's RollingNumber); set plainly if site.js didn't load.
+const roll$ = (id, t, up) => (window.rollText ? window.rollText($(id), t, up) : ($(id).textContent = t));
+
+// Screen 11's icons: the app's campaign icons, in its order (build_depth.py APPS); the founder allowed them on the site
+// (M-155). Fetched and decoded when the quiz loads, so the screen doesn't stutter decoding 18 images as it opens.
+const ICONS = 'turbolearn airlearn cantina suno liftoff ecogpt tolan sideshift collect mise wayk replit elevenlabs partiful picsart studyfetch locket kalshi'
+  .split(' ').map((a) => { const i = Object.assign(new Image(48, 48), { src: `../assets/campaign-apps/${a}.webp`, alt: '' }); i.decode().catch(() => {}); return i; });
+// Screen 11's motion. One run at a time; the tilt stops when the step is left.
+let inboxRun = { stop: true, timers: [] };
+// The counts roll as the app's Inbox does (its RollingNumber, SwiftUI's numericText): site.js rollText. It used to be an
+// odometer rebuilt from the last target on every tile, 140 ms apart, so each count jumped back mid-spring.
+function roll(el, text) { el.setAttribute('aria-label', text); roll$(el.id, text); }
+function runInbox(tiles, N, plus) {
+  inboxRun.stop = true; inboxRun.timers.forEach(clearTimeout);
+  const run = inboxRun = { stop: false, timers: [] }, later = (ms, f) => run.timers.push(setTimeout(f, ms));
+  const sec = sectionOf('inbox'), sky = $('inbox-sky'), enamel = $('inbox-enamel'), left = $('inbox-left'), room = $('inbox-more');
+  sky.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+  enamel.classList.toggle('clear', !N || reduce);
+  tiles.forEach((t) => t.classList.toggle('done', reduce));
+  if (reduce) { roll(room, N + plus); return; } // Reduce Motion: everything in place, still
+
+  // Tilt parallax round the inbox: the pointer, or a slow sway without one. Depth k: + with the tilt, - against it.
+  const planes = [['.o-glow', -14], ['.p-back', -7], ['.p-focal', 0], ['.p-front', 18]].map(([q, k]) => [sky.querySelector(q), k]);
+  let px = null, py = null, cx = 0, cy = 0, lx, ly;
+  sec.onpointermove = (e) => { if (e.pointerType !== 'mouse') return; const b = sky.getBoundingClientRect(); px = (e.clientX - b.left) / b.width - 0.5; py = (e.clientY - b.top) / b.height - 0.5; };
+  sec.onpointerleave = () => { px = py = null; };
+  // The sway and the float start on the frame the icons first show (founder, 16 Dec: no lag before they move). The
+  // icons are decoded before the quiz reaches this screen (ICONS), so nothing competes for those frames; the sway starts
+  // at rest and eases in, so it never jumps.
+  const t0 = performance.now();
+  requestAnimationFrame(function frame(t) {
+    if (run.stop || sec.hidden) return;
+    const s = (t - t0) / 1000, tx = px ?? Math.sin(s * 0.55) * 0.35, ty = py ?? Math.sin(s * 0.4 + 1) * 0.25;
+    cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+    planes.forEach(([el, k]) => { el.style.transform = `translate3d(${cx * k}px,${cy * k}px,0)`; });
+    enamel.style.transform = `perspective(500px) rotateX(${-cy * 14}deg) rotateY(${cx * 14}deg)`;
+    // The light stays put, so shadows fall away. Set in half-pixel steps: each change repaints every tile's layered shadow.
+    const sx = (Math.round(cx * 16) / 2).toFixed(1), sy = (Math.round(cy * 12) / 2).toFixed(1);
+    if (sx !== lx) sky.style.setProperty('--sx', lx = sx);
+    if (sy !== ly) sky.style.setProperty('--sy', ly = sy);
+    requestAnimationFrame(frame);
+  });
+  sky.querySelectorAll('.bob').forEach((b, k) => {
+    const d = 2800 + (k * 377) % 1400;
+    b.animate([{ transform: 'translateY(0)' }, { transform: `translateY(-3px) rotate(${k % 2 ? 1.5 : -1.5}deg)` }, { transform: 'translateY(0)' }],
+      { duration: d, delay: -(k * 613) % d, iterations: Infinity, easing: 'cubic-bezier(.37,0,.63,1)' });
+  });
+  if (!N) return; // no room freed: the inbox is already clear, and nothing flies out
+
+  // The spiral out: each tile turns 2.2 rad as it grows from the inbox to its place.
+  const spiral = (x, y, r) => Array.from({ length: 15 }, (_, k) => {
+    const p = k / 14, e = 1 - (1 - p) ** 3, a = Math.atan2(y, x) - (1 - e) * 2.2, R = Math.hypot(x, y) * e;
+    return { transform: `translate(${R * Math.cos(a)}px,${R * Math.sin(a)}px) rotate(${r * e}deg) scale(${0.3 + 0.7 * e})`, opacity: Math.min(1, p * 5) };
+  });
+  let rest = N, gone = 0;
+  roll(left, rest + plus); roll(room, '0');
+  const START = 900, GAP = 140, DUR = 1150;
+  tiles.forEach((t, k) => {
+    later(START + k * GAP, () => t.animate(spiral(+t.dataset.x, +t.dataset.y, +t.dataset.r), { duration: DUR, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'forwards' }));
+    later(START + k * GAP + DUR * 0.1, () => {
+      rest -= +t.dataset.worth; gone += +t.dataset.worth; roll(left, String(rest)); roll(room, gone + (rest ? '' : plus));
+      sky.querySelector('.p-focal').animate([{ scale: 1 }, { scale: 0.95 }, { scale: 1 }], { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+    });
+  });
+  later(START + (tiles.length - 1) * GAP + DUR * 0.1 + 420, () => { // the inbox is clear: the badge pops, the tick springs in
+    enamel.querySelector('.o-badge').animate([{ transform: 'none', opacity: 1 }, { transform: 'scale(1.2)', opacity: 1, offset: 0.35 }, { transform: 'scale(0)', opacity: 0 }], { duration: 380, easing: 'ease-in', fill: 'forwards' });
+    enamel.querySelector('.g-inbox').animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6) translateY(6px)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
+    enamel.querySelector('.g-check').animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 160, easing: 'cubic-bezier(.34,1.45,.5,1)', fill: 'forwards' });
+  });
+}
+
+function countUp(el, to, delay, ms) {
+  const t0 = performance.now() + delay;
+  (function step(t) {
+    const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(to * e).toLocaleString('en-US');
+    if (p < 1 && el.isConnected) requestAnimationFrame(step);
+  })(performance.now());
+}
+
+// ---- Paywall 3's sheet: the checkout form, with the plan the answers point to picked ----
+let lastFocus = null;
+function openPlans() {
+  const form = $('checkout');
+  if (!HERE.get('plan')) form.elements.plan.value = plan();
+  form.dispatchEvent(new Event('change')); // checkout.js re-renders the total and the button for the plan
+  lastFocus = document.activeElement;
+  $('plans-dim').hidden = $('plans-sheet').hidden = false;
+  document.documentElement.classList.add('o-locked');
+  $('flow').inert = $('bar').inert = true; // focus stays in the sheet
+  $('co-h').focus?.();
+  $('plans-sheet').querySelector('input:checked')?.focus({ preventScroll: true });
+  track('start_checkout_opened', { plan: form.elements.plan.value });
+}
+function closePlans(restore = true) {
+  if ($('plans-sheet').hidden) return;
+  $('plans-dim').hidden = $('plans-sheet').hidden = true;
+  document.documentElement.classList.remove('o-locked');
+  $('flow').inert = $('bar').inert = false;
+  if (restore) lastFocus?.focus?.();
+}
+$('show-plans').addEventListener('click', openPlans);
+$('plans-x').addEventListener('click', () => closePlans());
+$('plans-dim').addEventListener('click', () => closePlans());
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlans(); });
+
+/** A second tap of a double tap lands on the next screen's button, which sits in the same place. */
 const tooSoon = () => performance.now() - shownAt < 350;
 document.addEventListener('click', (e) => {
   const next = e.target.closest('[data-next]');
-  if (next) {
-    if (tooSoon()) return;
-    // Saved here too, so an untouched slider still stores its default (as in the app).
-    if (current === 'videos') { save({ videos_per_day: videosValue() }); track('start_answered', { question: 'videos_per_day', answer: Math.round(videosValue() * 100) / 100 }); }
-    if (current === 'edit-time') { save({ edit_minutes: editValue() }); track('start_answered', { question: 'edit_minutes', answer: editValue() }); }
-    return go(STEPS[STEPS.indexOf(current) + 1]);
-  }
-  const out = e.target.closest('a[data-checkout]');
-  if (out) track('start_checkout_opened', { plan: plan(), from: out.dataset.checkout });
+  if (!next || tooSoon()) return;
+  // Saved here too, so an untouched slider still stores its default (as in the app).
+  const field = { campaigns: 'campaigns', videos: 'videos_per_day', 'edit-time': 'edit_minutes', 'film-time': 'film_minutes' }[current];
+  if (field) { save({ [field]: sliders[field]() }); track('start_answered', { question: field, answer: Math.round(sliders[field]() * 100) / 100 }); }
+  const list = { formats: 'formats', 'slow-steps': 'slow_steps' }[current];
+  if (list) track('start_answered', { question: list, answer: state[list].join(','), count: state[list].length });
+  go(STEPS[STEPS.indexOf(current) + 1]);
 });
-$('savings-why').addEventListener('toggle', (e) => { if (e.target.open) track('start_assumptions_opened'); });
 
-// Pages the app opens never start the flow (FR-008): site.js has marked them from-app and the notice shows instead.
+// Pages the app opens never start the flow: site.js has marked them from-app and the notice shows instead.
 if (!document.documentElement.classList.contains('from-app')) {
-  // The reward is named only where it can be given (W3); otherwise the page's own line stands, which promises the example.
-  if (cut.offered) $('who-lead').textContent = 'Four quick questions. Then we cut one of your videos, free.';
   const first = resolve(location.hash.slice(1) || state.reached);
   history.replaceState({ start: depth }, '', '#' + first);
   show(first, true);
-  document.documentElement.classList.remove('s-wait'); // index.html's mark for a reload on a later step
+  document.documentElement.classList.remove('s-wait');
 }

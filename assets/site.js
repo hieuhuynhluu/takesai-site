@@ -2,6 +2,61 @@
    when their ID is set, with no opt-out and no Global Privacy Control. Empty ID = off. No test IDs here. */
 (function () {
   'use strict';
+
+  // Numbers change as the app's do (app/src/ui/rolling-number.tsx, SwiftUI's numericText: a 0.32 s spring with no
+  // bounce): what changed leaves half a line, blurred and fading, as the new text arrives; up when the value grows.
+  // The start and end the two texts share stay put; a same-length change rolls character by character.
+  window.rollText = function (el, to, up) {
+    to = String(to);
+    var from = el._to != null ? el._to : el.textContent;
+    if (from === to && !el._next) return;
+    var reduce = !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var ms = 320, now = Date.now();
+    // A fast drag sends a value every frame: a roll starts at most every 110 ms and the last value always lands,
+    // so the number never sits mid-blur under the finger.
+    if (!reduce && el._at && now - el._at < 110) {
+      el._next = [to, up]; clearTimeout(el._wait);
+      el._wait = setTimeout(function () { var n = el._next; el._next = null; el._at = 0; window.rollText(el, n[0], n[1]); }, 110 - (now - el._at));
+      return;
+    }
+    el._next = null; clearTimeout(el._wait); clearTimeout(el._roll);
+    el._to = to; el._at = now;
+    if (from === to) return;
+    if (reduce) { el.textContent = to; return; }
+    var p = 0, s = 0;
+    while (p < from.length && p < to.length && from[p] === to[p]) p++;
+    while (s < from.length - p && s < to.length - p && from[from.length - 1 - s] === to[to.length - 1 - s]) s++;
+    var a = from.slice(p, from.length - s), b = to.slice(p, to.length - s);
+    var num = function (t) { return parseFloat(t.replace(/[^\d.]/g, '')); };
+    if (up === undefined) up = !(num(to) < num(from));
+    var d = up ? 0.5 : -0.5, ease = 'cubic-bezier(.22,1,.36,1)', still = { transform: 'none', filter: 'none', opacity: 1 };
+    var move = function (y) { return { transform: 'translateY(' + y + 'em)', filter: 'blur(2px)', opacity: 0 }; };
+    var pairs = a.length === b.length ? b.split('').map(function (c, i) { return [a[i], c]; }) : [[a, b]];
+    el.textContent = to.slice(0, p);
+    // Top-aligned, so a cell never makes its line taller (at line-height 1 a baseline inline-block does, and the text
+    // lifts while it rolls). The cells inherit everything inline, so a page rule for spans (.o-val span is the unit's size) never reaches them.
+    var grow = [];
+    pairs.forEach(function (pr) {
+      if (pr[0] === pr[1]) { el.append(pr[1]); return; }
+      var cell = document.createElement('span'), inn = document.createElement('span');
+      cell.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;position:relative;display:inline-block;vertical-align:top;white-space:pre'; inn.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;display:block;white-space:pre'; inn.textContent = pr[1];
+      cell.append(inn); inn.animate([move(d), still], { duration: ms, easing: ease });
+      if (pr[0]) {
+        var out = document.createElement('span'); out.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;position:absolute;left:0;top:0;white-space:pre'; out.textContent = pr[0];
+        cell.append(out); out.animate([still, move(-d)], { duration: ms, easing: ease, fill: 'forwards' });
+      }
+      grow.push([cell, inn, out]);
+      el.append(cell);
+    });
+    el.append(to.slice(to.length - s));
+    // A change of length eases the width over, so the text round it slides instead of jumping. Narrower: the old width
+    // holds until the old text has all but gone (40% in, at this ease), so it never shows past a pill round it ("20+" to "19").
+    grow.forEach(function (g) {
+      var w0 = g[2] ? g[2].getBoundingClientRect().width : 0, w1 = g[1].getBoundingClientRect().width;
+      if (Math.abs(w0 - w1) > 0.5) g[0].animate(w1 < w0 ? [{ width: w0 + 'px' }, { width: w0 + 'px', offset: 0.4, easing: ease }, { width: w1 + 'px' }] : [{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: w1 < w0 ? ms * 1.4 : ms, easing: w1 < w0 ? 'linear' : ease });
+    });
+    el._roll = setTimeout(function () { el.textContent = to; }, ms + 30);
+  };
   var META_PIXEL_ID = '4650942875177564'; // Meta dataset "takesai.app" in the Takesai business portfolio
   var TIKTOK_PIXEL_ID = 'DBSNPP3C77UCDH70LT8G'; // TikTok pixel "takesai.app" (TakesAI Business Center; AAM and enhanced postback off)
   var TOLT_PUBLIC_KEY = 'pk_CUrZedEBgvsoNZcikqPqnYPs';
@@ -21,6 +76,17 @@
   var EVENTS = { download: 'Download', affiliate_signup: 'AffiliateSignup', checkout_start: 'CheckoutStart', quiz_start: 'QuizStart' };
   var stopped = false; // opted out on this page, even if the browser refused to save it
   var loaded = false;
+
+  // The tags' own scripts load once the page is idle after its load event, or at the first tap or key, whichever comes
+  // first (founder, 2026-12-16, "defer them"): they no longer compete with the page on a slow phone. Every stub and queue
+  // below is set up at once, so calls made meanwhile are kept and sent when the script arrives. A visit shorter than
+  // that is not counted.
+  var waiting = [], ready = false;
+  function later(fn) { if (ready) fn(); else waiting.push(fn); }
+  function release() { if (ready) return; ready = true; waiting.splice(0).forEach(function (fn) { fn(); }); }
+  ['pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, release, { once: true, capture: true, passive: true }); });
+  function idle() { (window.requestIdleCallback || function (fn) { setTimeout(fn, 1); })(release, { timeout: 3000 }); }
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
 
   function optedOut() {
     if (stopped || navigator.globalPrivacyControl === true) return true;
@@ -42,14 +108,14 @@
       // Meta's documented base code.
       !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};
       if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+      t.src=v;s=b.getElementsByTagName(e)[0];later(function(){s.parentNode.insertBefore(t,s)})}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
       fbq('set', 'autoConfig', false, META_PIXEL_ID); // no automatic button-click or page-metadata events: only what we send
       fbq('init', META_PIXEL_ID);
       fbq('track', 'PageView');
     }
     if (TIKTOK_PIXEL_ID) {
       // TikTok's documented base code.
-      !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
+      !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=d.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=d.getElementsByTagName("script")[0];later(function(){e.parentNode.insertBefore(n,e)})};
       ttq.load(TIKTOK_PIXEL_ID);ttq.page()}(window,document,'ttq');
     }
   }
@@ -89,7 +155,10 @@
 
   // Tolt credits affiliate referrals (?ref=) for commission: attribution, not advertising, so deliberately NOT
   // gated on the ad opt-out or GPC (legal review). Sets tolt_referral/tolt_data cookies. Per docs.tolt.com 2026-11-13.
-  if (TOLT_PUBLIC_KEY) addScript('https://files.tlt-cdn.com/v2/tlt.js', { 'data-tolt': TOLT_PUBLIC_KEY });
+  // A referred visit (?ref=) loads it at once, so the referral is kept even if they leave or move on quickly.
+  if (TOLT_PUBLIC_KEY) (new URLSearchParams(location.search).has('ref') ? function (fn) { fn(); } : later)(function () {
+    addScript('https://files.tlt-cdn.com/v2/tlt.js', { 'data-tolt': TOLT_PUBLIC_KEY });
+  });
 
   // Web analytics (M-148): PostHog project 732226 in cookieless mode, so nothing is stored in the browser and visitors
   // are counted by a daily hash on PostHog's servers (the project's "cookieless tracking" setting must stay on, or
@@ -97,7 +166,7 @@
   // start/track.js. Page views and leaves only, plus the checkout's named events; no clicks, replay or profiles.
   if (POSTHOG_KEY) {
     // PostHog's documented snippet: queues calls until its script loads.
-    !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_in_capturing opt_out_capturing get_distinct_id get_session_id set_config debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog&&window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",r=t.getElementsByTagName("script")[0];later(function(){r.parentNode.insertBefore(p,r)});var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once unregister opt_in_capturing opt_out_capturing get_distinct_id get_session_id set_config debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
     posthog.init(POSTHOG_KEY, {
       api_host: 'https://us.i.posthog.com',
       cookieless_mode: 'always', // no cookie, no local or session storage
@@ -154,4 +223,49 @@
   if (navigator.globalPrivacyControl === true) {
     document.querySelectorAll('a[href$="privacy-choices/"]').forEach(function (a) { a.textContent += ' (GPC honoured)'; });
   }
+})();
+
+// The page's ends (founder, 16 Dec: "It should be one that Apple uses when reaching the bottom or top"): Safari and
+// Chrome on a Mac, and every phone, already pull and spring back with the system's own rubber band, so they keep it.
+// Only a browser without one (the Claude app's own preview) gets the same rubber band here: Apple's formula, the pull
+// (1 - 1 / (x * 0.55 / h + 1)) * h for a drag of x on a screen h tall, and a critically damped spring home, no overshoot.
+(function () {
+  if (!/\bClaude\//.test(navigator.userAgent) || !matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.style.overscrollBehaviorY = 'none';
+  var parts = [].filter.call(document.body.children, function (el) { return !/^(SCRIPT|STYLE|DIALOG)$/.test(el.tagName) && getComputedStyle(el).position !== 'fixed'; });
+  var x = 0, shown = 0, idle = 0, raf = 0, from = 0, v0 = 0, t0 = 0, prev = 0, prevT = 0, falling = 0, coast = false;
+  function paint(d) { shown = d; parts.forEach(function (el) { el.style.transform = d ? 'translate3d(0,' + d.toFixed(2) + 'px,0)' : ''; }); }
+  // The 0.55 curve is for a finger on glass, which moves the page one to one; a trackpad's scroll is accelerated, so its
+  // travel counts half, over half the screen (founder, 17 Dec: "you're able to scroll too far").
+  var band = function (v) { var h = innerHeight / 2; return Math.sign(v) * (1 - 1 / (Math.abs(v) / 2 * 0.55 / h + 1)) * h; };
+  var unband = function (d) { var h = innerHeight / 2; return Math.sign(d) * (h / (1 - Math.abs(d) / h) - h) / 0.55 * 2; };
+  // Home on a critically damped spring from where it is and how fast it moves, as UIScrollView's bounce:
+  // x(t) = (x0 + (v0 + L x0) t) e^(-L t), L = 2 pi / response (fluid-scroll's spring_back.rs, a UIScrollView replica).
+  var L = 2 * Math.PI / 0.2; // back in about a third of a second, with no wait (founder: "it takes too long to scroll back")
+  function home(t) {
+    var s = Math.max(0, t - t0) / 1000, d = (from + (v0 + L * from) * s) * Math.exp(-L * s);
+    if (s > 0.05 && Math.abs(d) < 0.3) { paint(0); x = 0; raf = 0; return; }
+    paint(d); x = unband(d); raf = requestAnimationFrame(home);
+  }
+  function release(v) { clearTimeout(idle); from = shown; v0 = v; t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(home); }
+  addEventListener('wheel', function (e) {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.target.closest('dialog, .sheet, .o-sheet, [data-scroll]')) return;
+    var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1), mag = Math.abs(dy), gap = e.timeStamp - prevT;
+    // A trackpad keeps sending ever smaller events for a second after the fingers lift (momentum). Those must not pull:
+    // on iOS a scroll that reaches the edge while coasting bounces off it from its speed and comes straight back.
+    falling = gap < 60 && mag < prev * 0.98 ? falling + 1 : 0;
+    if (coast && (gap > 120 || mag > prev * 1.3)) coast = false; // a new swipe
+    prev = mag; prevT = e.timeStamp;
+    var top = scrollY <= 0, end = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+    var past = (top && dy < 0) || (end && dy > 0);
+    if (!shown && !past && !raf) return;
+    if (coast) { if (past || shown) e.preventDefault(); return; } // the rest of a coast that already bounced
+    if (!past && !shown) return;
+    e.preventDefault();
+    if (falling >= 3) { coast = true; release(Math.max(-4000, Math.min(4000, -dy / Math.max(gap, 8) * 1000))); return; }
+    cancelAnimationFrame(raf); raf = 0;
+    x -= dy; if ((top && x < 0) || (end && !top && x > 0)) x = 0; // pushed back the other way: the band gives back first
+    paint(band(x));
+    clearTimeout(idle); idle = setTimeout(function () { release(0); }, 45); // 45 ms with no event: the fingers lifted
+  }, { passive: false });
 })();

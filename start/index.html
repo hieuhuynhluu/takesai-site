@@ -3,118 +3,102 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<title>See what editing costs you, then get a free cut: TakesAI</title>
-<meta name="description" content="Four quick questions about how you post, what editing costs you in hours and dollars, then a free cut of your own video.">
+<link rel="icon" href="../assets/icon.svg?v=23982ff6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=c4cd86fe">
+<title>Editing done for every campaign · TakesAI</title>
+<meta name="description" content="A few quick questions about your campaigns, what editing takes of your year, then your free trial.">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TakesAI">
-<meta property="og:title" content="See what editing costs you, then get a free cut">
-<meta property="og:description" content="Four quick questions, your editing time in hours and dollars, then a free cut of your own video.">
+<meta property="og:title" content="Editing done for every campaign">
+<meta property="og:description" content="A few quick questions about your campaigns, then your free trial.">
 <meta property="og:url" content="https://takesai.app/start/">
 <meta property="og:image" content="https://takesai.app/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TakesAI: skip the editing">
+<meta property="og:image:alt" content="Editing done for every campaign">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ECE9E2">
-<link rel="preload" href="../assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css">
-<link rel="stylesheet" href="start.css">
-<script src="../assets/exp.js"></script>
+<meta name="theme-color" content="#F1EFE9">
+<link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=96ad520d">
+<link rel="stylesheet" href="../checkout/checkout.css?v=d555b4ac">
+<link rel="stylesheet" href="start.css?v=acce7772">
+<script src="../assets/exp.js?v=593f455e"></script>
 <script>
-  // First paint: question 1 and the bar are in the page before any script loads, so a phone on a slow connection sees
-  // the question, not an empty page. A reload on a later step shows nothing until flow.js puts that step up.
-  if (location.hash && location.hash !== '#who') document.documentElement.classList.add('s-wait');
+  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=44b95171 puts that step up.
+  if (location.hash && location.hash !== '#campaigns') document.documentElement.classList.add('s-wait');
 </script>
-<script src="../assets/site.js" defer></script>
-<script type="module" src="flow.js"></script>
-<!-- flow.js's imports, fetched together instead of one after another as each file names the next. -->
-<link rel="modulepreload" href="maths.js"><link rel="modulepreload" href="track.js"><link rel="modulepreload" href="config.js"><link rel="modulepreload" href="cut.js">
-<link rel="modulepreload" href="player.js"><link rel="modulepreload" href="media/extract.js"><link rel="modulepreload" href="media/mp4.js"><link rel="modulepreload" href="media/probe.js">
-<link rel="modulepreload" href="cutting/stage.js"><link rel="modulepreload" href="cutting/draw.js"><link rel="modulepreload" href="cutting/progress.js"><link rel="modulepreload" href="cutting/math.js">
-<link rel="modulepreload" href="cutting/sound.js"><link rel="modulepreload" href="cutting/reveal.js"><link rel="modulepreload" href="cutting/duration.js">
+<script src="../assets/site.js?v=0ef5eb2e" defer></script>
+<script src="../checkout/checkout.js?v=6b2c42fd" defer></script>
+<script type="module" src="flow.js?v=44b95171"></script>
+<link rel="modulepreload" href="maths.js?v=e9199e85"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
 </head>
 <body class="start">
 
-<!-- The flow is a way to pay outside the app, so pages the app opens never show it (spec 018 FR-008; site.js marks them from-app). -->
+<!-- The web half of spec 066 (OB-1, OB-9): the app's onboarding questions and three-step paywall, then the web checkout.
+     What a browser can't do differs: no welcome (the home page is it), no account step (Stripe takes the email), no
+     notifications (paywall 2 is about email). It is a way to pay outside the app, so pages the app opens never show it. -->
 <header class="s-bar not-app" id="bar">
   <button class="s-back" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button>
-  <a class="brand" id="brand" href="../" aria-label="TakesAI home"><img src="../assets/logo.svg" alt="TakesAI" width="85" height="18"></a>
-  <span class="s-count" id="count" aria-hidden="true">1/9</span>
-  <a class="s-skip not-app" id="skip" data-checkout="skip" href="../checkout/" hidden>Skip</a>
-  <div class="s-rail" id="rail" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" aria-valuetext="Step 1 of 9"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <a class="brand" id="brand" href="../" aria-label="TakesAI home"><img src="../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="85" height="18"></a>
+  <div class="s-rail" id="rail" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" aria-valuetext="Question 1 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 
 <main class="s-main not-app" id="flow">
 
-<section class="s-step" data-step="who" aria-labelledby="who-h">
+<section class="s-step" data-step="campaigns" aria-labelledby="campaigns-h">
   <div class="s-body">
-    <h1 id="who-h" tabindex="-1">Who’s filming?</h1>
-    <p class="s-lead" id="who-lead">Four quick questions. Then watch TakesAI cut a real take.</p>
-    <div class="s-opts" role="group" aria-labelledby="who-h" data-question="persona">
-      <button type="button" class="s-opt" data-value="tiktok_shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span>TikTok Shop creator</span></button>
-      <button type="button" class="s-opt" data-value="ugc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="12" height="10" rx="2.5"/><path d="m15 11 6-3v8l-6-3"/></svg><span>UGC creator</span></button>
-      <button type="button" class="s-opt" data-value="influencer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/></svg><span>Influencer</span></button>
-      <button type="button" class="s-opt" data-value="just_me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span>Just me</span></button>
+    <h1 id="campaigns-h" tabindex="-1">How many campaigns are you on right now?</h1>
+    <div class="o-slider">
+      <p class="o-val" aria-hidden="true"><b id="campaigns-n">1</b> <span id="campaigns-u"></span></p>
+      <div class="o-wake" id="campaigns-w"><input class="o-range" id="campaigns-r" type="range" min="0" max="1" step="1" aria-label="Campaigns you are on"></div>
+      <p class="o-ends" aria-hidden="true"><span>1</span><span>7 or more</span></p>
     </div>
   </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Continue</button></div>
 </section>
-
-<section class="s-step" data-step="goal" aria-labelledby="goal-h" hidden>
-  <div class="s-body">
-    <h1 id="goal-h" tabindex="-1">What are you after?</h1>
-    <div class="s-opts" role="group" aria-labelledby="goal-h" data-question="goal">
-      <button type="button" class="s-opt" data-value="post_more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Post more videos</span></button>
-      <button type="button" class="s-opt" data-value="save_time"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Get my time back</span></button>
-      <button type="button" class="s-opt" data-value="freedom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.500M5.3 5.3 7 7M17 17l1.7 1.700M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><span>More freedom</span></button>
-      <button type="button" class="s-opt" data-value="fire_editor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20a7 7 0 0 1 12.5-4.300M16 18.500h6"/></svg><span>Stop paying an editor</span></button>
-    </div>
-  </div>
-</section>
-
 <section class="s-step" data-step="videos" aria-labelledby="videos-h" hidden>
   <div class="s-body">
-    <h1 id="videos-h" tabindex="-1">How many videos do you post now?</h1>
-    <div class="s-slide">
-      <p class="s-fig" aria-hidden="true"><b id="videos-n">1</b> <span id="videos-u">a day</span></p>
-      <input class="s-range" id="videos-r" type="range" min="0" max="14" step="1" aria-label="Videos you post">
-      <p class="s-ends" aria-hidden="true"><span>1 a week</span><span>10+ a day</span></p>
+    <h1 id="videos-h" tabindex="-1">How many videos do you make now?</h1>
+    <div class="o-slider">
+      <p class="o-val" aria-hidden="true"><b id="videos-n">1</b> <span id="videos-u"></span></p>
+      <div class="o-wake" id="videos-w"><input class="o-range" id="videos-r" type="range" min="0" max="1" step="1" aria-label="Videos you make"></div>
+      <p class="o-ends" aria-hidden="true"><span>1 a week</span><span>10+ a day</span></p>
     </div>
   </div>
   <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Next</button></div>
 </section>
-
-<section class="s-step" data-step="edit-time" aria-labelledby="edit-h" hidden>
+<section class="s-step" data-step="formats" aria-labelledby="formats-h" hidden>
   <div class="s-body">
-    <h1 id="edit-h" tabindex="-1">How long does editing one take you?</h1>
-    <div class="s-slide">
-      <p class="s-fig" aria-hidden="true"><b id="edit-n">1</b> <span id="edit-u">hour a video</span></p>
-      <input class="s-range" id="edit-r" type="range" min="0" max="10" step="1" aria-label="Editing time a video">
-      <p class="s-ends" aria-hidden="true"><span>5 minutes</span><span>4+ hours</span></p>
+    <h1 id="formats-h" tabindex="-1">Which formats do your campaigns ask for?</h1>
+    <p class="s-lead">Select all that apply.</p>
+    <div class="o-opts" role="group" aria-labelledby="formats-h" data-question="formats" data-multi><button type="button" class="o-opt" data-value="illustrated-yapping" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8.5 8.5"/></svg></span><span class="o-ot"><b>Illustrated yapping</b><small>Overlays on the talking</small></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="hook-demo" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M3 9l2 1.5L3 12"/></svg></span><span class="o-ot"><b>Hook and demo</b><small>A hook and the app on screen</small></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="green-screen" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 15l5-4 4 3 4-5 5 4"/></svg></span><span class="o-ot"><b>Green screen</b><small>You in front of the app or a post</small></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="reaction" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.5"/><circle cx="16.5" cy="17.5" r="3.5"/></svg></span><span class="o-ot"><b>Reaction</b><small>You reacting to a clip</small></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="talking-head" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/></svg></span><span class="o-ot"><b>Talking head</b><small>Just you on camera</small></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="other" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg></span><span class="o-ot"><b>Something else</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+  </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next disabled>Continue</button></div>
+</section>
+<section class="s-step" data-step="slow-steps" aria-labelledby="slow-steps-h" hidden>
+  <div class="s-body">
+    <h1 id="slow-steps-h" tabindex="-1">Which steps took a while on your last video?</h1>
+    <p class="s-lead">Select all that apply.</p>
+    <div class="o-opts" role="group" aria-labelledby="slow_steps-h" data-question="slow_steps" data-multi><button type="button" class="o-opt" data-value="finding" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></span><span class="o-ot"><b>Finding the overlays and demos</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="placing" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="o-ot"><b>Putting overlays on the right words</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="cutting" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5L20 18M8 16.5L20 6"/></svg></span><span class="o-ot"><b>Cutting pauses and retakes</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="titles" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg></span><span class="o-ot"><b>Titles and text</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="captions" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 11h4M13 11h4M7 15h7"/></svg></span><span class="o-ot"><b>Captions</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="moving" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="7" height="13" rx="1.8"/><rect x="14.5" y="5" width="7" height="13" rx="1.8"/><path d="M10.5 10h3.5l-1.5-1.5M13.5 13H10l1.5 1.5"/></svg></span><span class="o-ot"><b>Moving clips between phones or apps</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+  </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next disabled>Continue</button></div>
+</section>
+<section class="s-step" data-step="edit-time" aria-labelledby="edit-time-h" hidden>
+  <div class="s-body">
+    <h1 id="edit-time-h" tabindex="-1">How long does editing one take you?</h1>
+    <div class="o-slider">
+      <p class="o-val" aria-hidden="true"><b id="edit-n">1</b> <span id="edit-u"></span></p>
+      <div class="o-wake" id="edit-w"><input class="o-range" id="edit-r" type="range" min="0" max="1" step="1" aria-label="Editing time a video"></div>
+      <p class="o-ends" aria-hidden="true"><span>5 min</span><span>4+ hours</span></p>
     </div>
     <p class="s-note" id="edit-cap" role="status" hidden></p>
   </div>
   <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Next</button></div>
 </section>
-
-<section class="s-step" data-step="savings" aria-labelledby="savings-h" hidden>
+<section class="s-step s-centre" data-step="year" aria-labelledby="year-h" hidden>
   <div class="s-body">
-    <h1 id="savings-h" tabindex="-1">Editing costs you <span id="savings-day" class="nw">1 h</span> every day.</h1>
-    <div class="r-wrap"><ul class="receipt s-receipt" id="savings-time" aria-label="Editing time a month"></ul></div>
-    <div class="r-wrap"><ul class="receipt s-receipt" id="savings-money" aria-label="Editing cost a month"></ul></div>
-    <details class="s-why" id="savings-why">
-      <summary>Where these numbers come from</summary>
-      <ul id="savings-notes"></ul>
-    </details>
-  </div>
-  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Show my year</button></div>
-</section>
-
-<section class="s-step s-centre" data-step="clock" aria-labelledby="clock-h" hidden>
-  <div class="s-body">
-    <h1 id="clock-h" tabindex="-1"></h1>
+    <h1 id="year-h" tabindex="-1">Editing takes about <span id="year-h-n">0</span> hours of your year</h1>
     <div class="r-wrap s-year-wrap">
       <div class="receipt s-year" id="clock-year" role="img">
         <p class="head" id="clock-head"></p>
@@ -123,136 +107,185 @@
       </div>
     </div>
     <p class="s-keep" id="clock-keep"></p>
-    <p class="s-note s-price" id="clock-price"></p>
   </div>
-  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Set my target</button></div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Next</button></div>
 </section>
-
-<section class="s-step" data-step="target" aria-labelledby="target-h" hidden>
+<section class="s-step" data-step="film-time" aria-labelledby="film-time-h" hidden>
   <div class="s-body">
-    <h1 id="target-h" tabindex="-1"></h1>
-    <p class="s-lead" id="target-lead"></p>
-    <div class="s-slide s-compact" id="target-slide">
-      <p class="s-fig" aria-hidden="true"><b id="target-n"></b> <span>a week</span> <small id="target-c"></small></p>
-      <input class="s-range" id="target-r" type="range" min="0" max="1" step="1" aria-label="Videos you’ll post">
-      <p class="s-ends" aria-hidden="true"><span id="target-min"></span><span>70+ a week</span></p>
+    <h1 id="film-time-h" tabindex="-1">How long does filming one take you?</h1>
+    <div class="o-slider">
+      <p class="o-val" aria-hidden="true"><b id="film-n">1</b> <span id="film-u"></span></p>
+      <div class="o-wake" id="film-w"><input class="o-range" id="film-r" type="range" min="0" max="1" step="1" aria-label="Filming time a video"></div>
+      <p class="o-ends" aria-hidden="true"><span>5 min</span><span>4+ hours</span></p>
     </div>
-    <div class="r-wrap s-tear" id="target-tear"><ul class="receipt s-receipt" id="target-receipt" aria-label="Editing, by hand and in TakesAI"></ul></div>
   </div>
-  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" id="target-go"></button></div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Next</button></div>
 </section>
-
-<section class="s-step" data-step="cut" aria-labelledby="cut-h" hidden>
-  <!-- cut.js shows one view at a time. Words for failures come from its own table, in the site's voice. -->
-  <div class="s-view" data-view="start" hidden>
-    <div class="s-body">
-      <h1 id="cut-h" tabindex="-1">Your first cut is free.</h1>
-      <p class="s-lead" id="cut-lead"></p>
-      <ol class="s-how">
-        <li><b>A raw take, up to 1 minute</b><span>Pauses, retakes and all.</span></li>
-        <li><b>We cut it</b><span>It takes about a minute.</span></li>
-        <li><b>Watch it here</b><span>Before and after, with everything we removed listed.</span></li>
-      </ol>
-    </div>
-    <div class="s-foot">
-      <input class="sr" id="cut-file" type="file" accept="video/*,.mp4,.mov,.m4v" tabindex="-1" aria-hidden="true">
-      <!-- On a computer the button sits in a drop area, and a video can be dropped anywhere on this step (cut.js).
-           A phone has no dragging, so there the hint is hidden and only the button shows (start.css). -->
-      <div class="s-drop">
-        <p class="s-drop-t" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 3v9.5M6 9l4 4 4-4M3.5 15.5h13"/></svg>Drop a video here, or</p>
-        <button type="button" class="btn btn-red btn-lg" data-act="choose">Choose a video</button>
-      </div>
-      <button type="button" class="btn btn-quiet btn-lg" data-act="example">Watch the example</button>
-      <!-- Pinned with the buttons, so it is read before a file is chosen on any phone (FR-021). -->
-      <p class="s-fine"><span id="cut-terms">No account, no card.</span> Your video stays on this device. Only its sound is sent to make the cut. <a href="../privacy/">Privacy</a></p>
-    </div>
-  </div>
-
-  <!-- Shown while a file is dragged over the page and this step can take a video. -->
-  <div class="s-veil" id="cut-veil" aria-hidden="true" hidden><p>Drop your video</p></div>
-
-  <!-- The cutting screen, after the app's (app/src/features/cutting/CuttingScreen.tsx): the visitor's own video rolled
-       out as a timeline, the engine's five steps shown on it, then the real cut made on it and its receipt printed
-       (cutting/stage.js). The picture is the canvas; the words are text, so a screen reader can read them. -->
-  <div class="s-view c-view" data-view="busy" hidden>
-    <div class="s-body c-body">
-      <h1 class="sr" id="busy-h" tabindex="-1"></h1>
-      <p class="c-sub" id="busy-lead"></p>
-      <div class="c-stage" id="c-stage" role="progressbar" aria-labelledby="busy-step" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <canvas id="c-canvas" aria-hidden="true"></canvas>
-        <p class="c-said" id="c-said" aria-hidden="true"><span class="c-saying"><span></span></span></p>
-        <div class="c-foot" id="c-foot" aria-hidden="true">
-          <div class="c-line"><span class="c-label" id="c-label"></span><span class="c-pct" id="c-pct">0%</span></div>
-          <div class="c-detail" id="c-detail"><span id="c-detail-text"></span><span class="c-stepof" id="c-stepof"></span></div>
-        </div>
-        <div class="c-slip" id="c-slip" aria-hidden="true" hidden>
-          <div class="c-feed" id="c-feed">
-            <i class="c-slot"></i>
-            <div class="c-paper" id="c-paper"></div>
-            <svg class="c-tear" id="c-tear" height="5" aria-hidden="true"><path d=""/></svg>
-          </div>
-        </div>
-      </div>
-      <p class="sr" id="busy-step" role="status" aria-live="polite"></p>
-      <div class="c-tips" id="c-tips">
-        <div class="c-card">
-          <div class="c-tip-head">
-            <button type="button" class="c-arrow" data-tip="-1" aria-label="Previous tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button>
-            <span class="c-tip-n" id="c-tip-n"></span>
-            <button type="button" class="c-arrow" data-tip="1" aria-label="Next tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 13.5 10 8 15.5"/></svg></button>
-          </div>
-          <div class="c-tip-cell"><div class="c-tip-sizer" id="c-tip-sizer" aria-hidden="true"></div><p class="c-tip" id="c-tip" aria-live="polite"></p></div>
-        </div>
-      </div>
-    </div>
-    <div class="s-foot c-actions">
-      <button type="button" class="btn btn-quiet" data-act="stop">Stop</button>
-      <button type="button" class="btn btn-red btn-lg" data-act="watch" hidden>Watch your cut</button>
-    </div>
-  </div>
-
-  <div class="s-view" data-view="problem" hidden>
-    <div class="s-body">
-      <h1 id="problem-h" tabindex="-1"></h1>
-      <p class="s-lead" id="problem-body" role="status"></p>
-    </div>
-    <div class="s-foot" id="problem-acts"></div>
-  </div>
-
-  <div class="s-view" data-view="player" hidden>
-    <div class="s-body">
-      <h1 id="player-h" tabindex="-1"></h1>
-      <div id="player"></div>
-      <p class="s-note" id="player-note"></p>
-      <button type="button" class="btn btn-quiet s-own" data-act="choose" id="player-own" hidden>Choose a video of mine</button>
-    </div>
-    <div class="s-foot">
-      <p class="s-plan" id="player-plan"></p>
-      <a class="btn btn-red btn-lg not-app" data-checkout="ready" href="../checkout/"><span class="if-trial">Start my free trial</span><span class="if-no-trial">See the plans</span></a>
-    </div>
+<section class="s-step" data-step="age" aria-labelledby="age-h" hidden>
+  <div class="s-body">
+    <h1 id="age-h" tabindex="-1">How old are you?</h1>
+    <p class="s-lead">A few quick ones, so TakesAI fits you.</p>
+    <div class="o-opts plain" role="group" aria-labelledby="age-h" data-question="age"><button type="button" class="o-opt" data-value="under-18" aria-pressed="false"><span class="o-ot"><b>Under 18</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="18-24" aria-pressed="false"><span class="o-ot"><b>18 to 24</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="25-34" aria-pressed="false"><span class="o-ot"><b>25 to 34</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="35-44" aria-pressed="false"><span class="o-ot"><b>35 to 44</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="45-plus" aria-pressed="false"><span class="o-ot"><b>45 or over</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
   </div>
 </section>
-
+<section class="s-step" data-step="source" aria-labelledby="source-h" hidden>
+  <div class="s-body">
+    <h1 id="source-h" tabindex="-1">How did you hear about TakesAI?</h1>
+    <div class="o-opts" role="group" aria-labelledby="source-h" data-question="source"><button type="button" class="o-opt" data-value="tiktok" aria-pressed="false"><span class="o-tile mark"><img src="../assets/brands/tiktok.png?v=e45d3256" width="38" height="38" alt=""></span><span class="o-ot"><b>TikTok</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="instagram" aria-pressed="false"><span class="o-tile mark"><img src="../assets/brands/instagram.png?v=30772ef6" width="38" height="38" alt=""></span><span class="o-ot"><b>Instagram</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="network" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span><span class="o-ot"><b>A campaign or creator network</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="group-chat" aria-pressed="false"><span class="o-tile mark"><img src="../assets/brands/discord.png?v=7578a32c" width="38" height="38" alt=""></span><span class="o-ot"><b>A Discord or group chat</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="friend" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/></svg></span><span class="o-ot"><b>A friend</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="app-store" aria-pressed="false"><span class="o-tile mark"><img src="../assets/brands/app-store.png?v=565ad696" width="38" height="38" alt=""></span><span class="o-ot"><b>Searching the App Store</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="other" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/></svg></span><span class="o-ot"><b>Something else</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+  </div>
+</section>
+<!-- Screen 11 (066, the founder's pick 2026-12-16; App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): back to front, a red
+     light on the floor, the campaigns they are on (inner ring), the inbox, then the ones they have room for spiral out to the
+     front (outer ring; a "+N" tile past ten). The badge counts down as the legend counts up; past 20 both say "20+" (OB-48).
+     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=44b95171 inbox() builds and runs it. -->
+<section class="s-step s-centre o-inbox" data-step="inbox" aria-labelledby="inbox-h" hidden>
+  <div class="s-body">
+    <div class="o-sky" id="inbox-sky" aria-hidden="true">
+      <div class="o-glow"><i class="bloom"></i><i class="core"></i><i class="reflect"></i></div>
+      <div class="o-plane p-back" id="inbox-back"></div>
+      <div class="o-plane p-focal"><span class="o-enamel" id="inbox-enamel"><span class="g g-inbox"><svg class="i" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/></svg></span><span class="g g-check"><svg class="i" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"/></svg></span><span class="o-badge" id="inbox-badge"><b class="o-roll" id="inbox-left">0</b></span></span></div>
+      <div class="o-plane p-front" id="inbox-front"></div>
+    </div>
+    <p class="o-legend" id="inbox-legend"><span><i></i>On now <b id="inbox-on">1</b></span><span id="inbox-room"><i class="r"></i>Room for <b class="o-roll" id="inbox-more">0</b> more</span></p>
+    <h1 id="inbox-h" tabindex="-1">Editing done for every campaign</h1>
+    <p class="s-lead" id="inbox-lead">Editing done for every campaign</p>
+  </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>See plans</button></div>
+</section>
+<section class="s-step s-centre o-pw dusk" data-step="try" aria-labelledby="try-h" hidden>
+  <div class="s-body">
+    <h1 id="try-h" tabindex="-1">Try TakesAI free</h1>
+    <!-- Batch (founder, 2026-12-17), as the home page's: 12 of the founder's takes cut into their videos at once (batch.js?v=ffbb6ffd). -->
+    <div class="o-bat"><div class="bdeck" id="bdeck" role="img" aria-label="12 raw takes edited into 12 finished videos at once"><ol class="bd-cards"><li class="bc" style="--d:-6"><span class="bc-s"><img class="r" src="../assets/canvas/b-01-r.webp?v=afe836c8" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-01-e.webp?v=994a8ef2" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-5"><span class="bc-s"><img class="r" src="../assets/canvas/b-02-r.webp?v=dc5f6a2e" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-02-e.webp?v=bccb13e6" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-4"><span class="bc-s"><img class="r" src="../assets/canvas/b-03-r.webp?v=53fa3c00" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-03-e.webp?v=9191f67d" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-3"><span class="bc-s"><img class="r" src="../assets/canvas/b-04-r.webp?v=fffa7876" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-04-e.webp?v=ab3346c5" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-2"><span class="bc-s"><img class="r" src="../assets/canvas/b-05-r.webp?v=8869c073" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-05-e.webp?v=f632562b" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-1"><span class="bc-s"><img class="r" src="../assets/canvas/b-06-r.webp?v=c047109a" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-06-e.webp?v=39b0c0e5" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:0"><span class="bc-s"><img class="r" src="../assets/canvas/b-07-r.webp?v=50f2ae13" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-07-e.webp?v=0a11fecd" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:1"><span class="bc-s"><img class="r" src="../assets/canvas/b-08-r.webp?v=0acadfad" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-08-e.webp?v=6048f56c" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:2"><span class="bc-s"><img class="r" src="../assets/canvas/b-09-r.webp?v=be7f5520" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-09-e.webp?v=8c7df696" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:3"><span class="bc-s"><img class="r" src="../assets/canvas/b-10-r.webp?v=addc6049" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-10-e.webp?v=38ef3eaf" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:4"><span class="bc-s"><img class="r" src="../assets/canvas/b-11-r.webp?v=cbc2cb14" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-11-e.webp?v=1bbcf63d" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:5"><span class="bc-s"><img class="r" src="../assets/canvas/b-12-r.webp?v=8ebb69b6" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-12-e.webp?v=7225d208" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li></ol><p class="bd-k" aria-hidden="true"><b>12</b> <span class="raw">raw takes</span><span class="done">edited</span></p></div></div>
+  </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg o-sheen" data-next>Continue</button></div>
+</section>
+<section class="s-step o-pw dusk" data-step="remind" aria-labelledby="remind-h" hidden>
+  <div class="s-body">
+    <h1 id="remind-h" tabindex="-1"><span class="if-remind">A reminder to cancel, in your inbox</span><span class="if-no-remind">Your end date in your inbox</span></h1>
+    <p class="s-lead"><span class="if-remind">We email you the day before your free trial ends, so you can cancel in time if it’s not for you.</span><span class="if-no-remind">Your welcome email says the day your free trial ends.</span></p>
+    <div class="o-lock" aria-hidden="true"><div class="o-wall"></div>
+      <p class="o-clock"><span id="remind-day"></span><b>9:41</b></p>
+      <div class="o-toasts">
+        <p class="o-toast if-remind"><span class="o-app mail"><svg width="22" height="17" viewBox="52 42 88 66" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span><span><b>TakesAI</b><small>Your free trial ends tomorrow. Not for you? Cancel before then and you won’t pay.</small></span><em>now</em></p>
+        <p class="o-toast if-no-remind"><span class="o-app mail"><svg width="22" height="17" viewBox="52 42 88 66" aria-hidden="true"><path fill="#4285f4" d="M58 108h14V74L52 59v43c0 3.32 2.69 6 6 6"/><path fill="#34a853" d="M120 108h14c3.32 0 6-2.69 6-6V59l-20 15"/><path fill="#fbbc04" d="M120 48v26l20-15v-8c0-7.42-8.47-11.65-14.4-7.2"/><path fill="#ea4335" d="M72 74V48l24 18 24-18v26L96 92"/><path fill="#c5221f" d="M52 51v8l20 15V48l-5.6-4.2c-5.94-4.45-14.4-.22-14.4 7.2"/></svg></span><span><b>Welcome to TakesAI</b><small id="remind-line">Your free trial ends on Friday. After that it’s $89.99 a month unless you cancel before then.</small></span><em>now</em></p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Continue</button></div>
+</section>
+<section class="s-step o-pw" data-step="plans" aria-labelledby="plans-h" hidden>
+  <div class="s-body">
+    <h1 id="plans-h" tabindex="-1">How your free trial works</h1>
+    <ol class="o-tl">
+      <li class="done"><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><b>Answer a few questions</b><small>Done. TakesAI knows your formats.</small></span></li>
+      <li class="now"><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7"/></svg></span><span><b>Today</b><small>Free, the full plan</small></span></li>
+      <li class="if-remind"><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span><b id="tl-remind">In 2 days</b><small>We remind you by email</small></span></li>
+      <li><span class="o-node"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/></svg></span><span><b id="tl-end">In 3 days</b><small>Your plan starts. Cancel anytime before.</small></span></li>
+    </ol>
+  </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" id="show-plans">Show plans</button></div>
+</section>
 </main>
 
+<div class="o-dim" id="plans-dim" hidden></div>
+<div class="o-sheet checkout" id="plans-sheet" role="dialog" aria-modal="true" aria-labelledby="co-h" hidden>
+  <div class="o-grab" aria-hidden="true"></div>
+  <button type="button" class="o-x" id="plans-x" aria-label="Close"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="co-h">Choose your plan</h2>
+  <form id="checkout" class="picker" aria-labelledby="co-h">
+  <!-- Black Friday (spec 012): shown by checkout.js only while SALE is on and inside the sale's times. -->
+  <p class="sale-note" id="sale-note" hidden><strong>Black Friday: 50% off your first year</strong> on yearly plans. <span id="countdown" role="timer"></span></p>
+
+  <fieldset class="seg">
+    <legend class="vh">Billing period</legend>
+    <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
+    <label><input type="radio" name="period" value="yearly">Yearly <small>20% less</small></label>
+  </fieldset>
+
+  <!-- Prices match the App Store (docs/store-setup.md; checkout-api.md server rule 1). The period switch is CSS only, so prices read right without JavaScript. -->
+  <fieldset class="plans">
+    <legend class="vh">Plan</legend>
+    <label class="plan"><input type="radio" name="plan" value="starter">
+      <b class="name">Starter</b>
+      <span class="price"><span class="m"><b>$29.99</b> <small>a month</small></span><span class="y"><b>$287.99</b> <small>a year</small></span></span>
+      <span class="what">30 advanced edits and 150 basic cuts a month</span>
+    </label>
+    <label class="plan"><input type="radio" name="plan" value="pro" checked>
+      <b class="name">Pro</b>
+      <span class="price"><span class="m"><b>$89.99</b> <small>a month</small></span><span class="y"><b>$863.99</b> <small>a year</small></span></span>
+      <span class="what">100 advanced edits a month, unlimited basic cuts and batching</span>
+    </label>
+    <label class="plan"><input type="radio" name="plan" value="ultimate">
+      <b class="name">Ultimate</b>
+      <span class="price"><span class="m"><b>$199.99</b> <small>a month</small></span><span class="y"><b>$1,919.99</b> <small>a year</small></span></span>
+      <span class="what">240 advanced edits a month, unlimited basic cuts and batching</span>
+    </label>
+  </fieldset>
+
+  <!-- Shown by checkout.js: the trial date and the button need JavaScript. -->
+  <div class="order" id="order" hidden>
+    <!-- No email field: Stripe Checkout asks for it on the next page (keeps the button on the first phone screen, SC-001). -->
+
+    <!-- The code sits right above the total and the button, with its own Apply, so nobody reaches Stripe without it (founder, 2026-11-17). -->
+    <div class="code" id="code-row">
+      <label class="field" for="code">Creator or partner code <small>(optional)</small></label>
+      <div class="code-in">
+        <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" enterkeyhint="done">
+        <button type="button" class="apply" id="apply">Apply</button>
+      </div>
+      <p class="code-msg" id="code-msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="r-wrap"><ul class="receipt">
+      <li><span id="trial-label">Free trial</span><span id="trial-days">3 days</span></li>
+      <li class="total due" id="due" aria-live="polite"><strong id="due-now">$0 today.</strong> <span id="due-then"></span></li>
+    </ul></div>
+
+    <label class="consent" id="consent" hidden><input type="checkbox" name="renews" required> I understand my plan renews automatically until I cancel.</label>
+    <button class="btn btn-cut" id="start" type="submit" data-track="checkout_start" disabled hidden>Start free trial</button>
+    <div class="soon" id="soon" hidden>
+      <p>Web checkout opens soon.</p>
+      <a class="btn btn-cut" href="../beta/" data-track="download">Get the TakesAI beta</a>
+    </div>
+    <div class="msg" id="msg" role="alert"></div>
+  </div>
+
+  <noscript>
+    <div class="soon">
+      <p>Checkout needs JavaScript. Turn it on and reload this page, or get the app instead.</p>
+      <a class="btn btn-cut" href="../beta/" data-track="download">Get the TakesAI beta</a>
+    </div>
+  </noscript>
+</form>
+  <ul class="fine">
+  <li class="free-only">One free Ultimate per person. No card needed.</li>
+  <li class="free-only">Cancel anytime at <a href="../cancel/">takesai.app/cancel</a>.</li>
+  <li class="free-only">Free plans from partner codes follow our <a href="../terms/#web-purchases">Terms of Use</a>.</li>
+  <li class="trial-only">One free trial per person.</li>
+  <li class="trial-only">A card is required to start. You aren't charged until the trial ends.</li>
+  <li class="sale-only">Black Friday prices are for your first year on a yearly plan, paid today, with no free trial. Then the regular yearly price.</li>
+  <li>Cancel online anytime at <a href="../cancel/">takesai.app/cancel</a>. You keep your plan until the period you paid for ends.</li>
+  <li>Prices can change: we email you 30 days before.</li>
+  <li>Plans bought here follow our <a href="../terms/#web-purchases">Terms of Use</a>.</li>
+</ul>
+</div>
 <main class="page only-app">
   <h1>Plans are managed in the app</h1>
-  <p class="lede">This page isn’t available from inside TakesAI. For help with your plan or your cuts, open Support.</p>
+  <p class="lede">This page isn’t available from inside TakesAI. For help with your plan or your edits, open Support.</p>
   <p><a class="btn" href="../support/">Open Support</a></p>
 </main>
-
 <noscript>
   <style>.s-main, .s-bar { display: none; }</style>
   <main class="page not-app">
-    <h1>See what editing costs you</h1>
-    <p class="lede">This page asks four questions and cuts one of your videos in your browser, so it needs JavaScript. Turn it on and reload, or go straight to the plans.</p>
-    <p class="actions"><a class="btn btn-red not-app" href="../checkout/">See the plans</a> <a class="btn btn-quiet" href="../beta/">Get the app</a></p>
+    <h1>Editing done for every campaign</h1>
+    <p class="lede">These questions need JavaScript. Turn it on and reload, or go straight to the plans.</p>
+    <p class="actions"><a class="btn btn-red not-app" href="../checkout/">See the plans</a></p>
   </main>
 </noscript>
-
 <footer class="site-footer">
   <div class="foot">
-    <div><a class="brand" href="../"><img src="../assets/logo.svg" alt="TakesAI" width="94" height="20"></a><p>Cuts your talking videos so you don’t have to.</p></div>
+    <div><a class="brand" href="../"><img src="../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="94" height="20"></a><p>Made for canvas UGC creators.</p></div>
     <div><p class="fh">Product</p><ul><li><a href="../#how">How it works</a></li><li><a href="../#pricing">Pricing</a></li><li><a href="../blog/">Blog</a></li><li><a href="../beta/">Get the beta</a></li></ul></div>
     <div class="if-trial not-app"><p class="fh">Earn</p><ul><li><a href="../earn/">Affiliates</a></li><li><a href="../earn/terms/">Affiliate terms</a></li></ul></div>
     <div><p class="fh">Help</p><ul><li><a href="../support/">Support</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../privacy-choices/">Your privacy choices</a></li></ul></div>

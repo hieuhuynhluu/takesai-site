@@ -1,18 +1,21 @@
 /* takesai.app: Paper and ink (M-133, docs/marketing/site-premium.md), light only (M-135: no dark mode).
+   Since 2026-12-15 in the 066 look (specs/066-onboarding-paywall-revamp/design-handoff.md, docs/marketing/site-066/):
+   warm paper with a texture behind the content, the lit pill as the main action, option rows, persuade backgrounds.
    Warm paper stock with ink type. Geist for words, Geist Mono for timecodes and figures,
    both served from this site. Red marks the main action and anything cut. The home page adds its own sections in assets/home.css. */
-@font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("assets/fonts/Geist-Variable.woff2?v=3626eba5") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Variable.woff2?v=5d93ee62") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 :root {
-  --bg: #ECE9E2; --bg-1: #F1EFE9; --panel: #F8F6F1; --panel-2: #FBFAF6; --panel-3: #E4E1D9; --raised: #FFFFFF;
-  --fill: rgb(21 19 15 / 0.04); --fill-2: rgb(21 19 15 / 0.075); --well: rgb(21 19 15 / 0.055);
+  --bg: #F1EFE9; --bg-1: #F1EFE9; --bg-2: #ECE9E2; --panel: #F8F6F1; --panel-2: #FBFAF6; --panel-3: #E4E1D9; --raised: #FFFFFF;
+  --fill: var(--panel); --fill-2: rgb(21 19 15 / 0.075); --well: rgb(21 19 15 / 0.055);
   --line: rgb(21 19 15 / 0.10); --line-2: rgb(21 19 15 / 0.16); --line-3: rgb(21 19 15 / 0.28);
   --text: #151410; --text-2: #4A4740; --text-3: #5F5B53; --dim: #8D897F;
-  --red: #C8243A; --red-btn: #C8243A; --red-btn-2: #B21C31; --red-shadow: rgb(150 20 40 / 0.55);
+  --red: #C8243A; --red-fill: #D62A41; --wash: rgb(200 36 58 / 0.09); --edge: inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --lift: 0 1px 2px rgb(58 42 20 / 0.07), 0 18px 40px -22px rgb(58 42 20 / 0.32); --spring: cubic-bezier(0.34, 1.45, 0.5, 1); --red-btn: #C8243A; --red-btn-2: #B21C31; --red-shadow: rgb(150 20 40 / 0.55);
   --paper: #F4F4F0; --ink: #151515; --cut: #B81D32; --slot: #151515;
   --bar: rgb(21 19 15 / 0.78);
-  --nav-bg: rgb(236 233 226 / 0.84); --sheet-bg: rgb(236 233 226 / 0.97);
+  --nav-bg: rgb(241 239 233 / 0.84); --sheet-bg: rgb(241 239 233 / 0.97);
   --key: rgb(255 253 246 / 0.95); --card-hi: rgb(255 255 255 / 0.55);
   /* Warm shadows, lit from above: paper casts brown, not grey. */
   --shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 1px 1px rgb(58 42 20 / 0.07), 0 4px 10px -4px rgb(58 42 20 / 0.1), 0 24px 44px -26px rgb(58 42 20 / 0.32);
@@ -25,12 +28,13 @@
   --max: 1200px; --read: 720px;
   color-scheme: light;
   interpolate-size: allow-keywords;
+  --paper-tex: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/></filter><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .55' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 -.25'/></filter><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .7 0'/></filter><rect width='320' height='320' filter='url(%23m)'/><rect width='320' height='320' filter='url(%23f)'/><rect width='320' height='320' filter='url(%23t)'/></svg>");
 }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; scrollbar-color: var(--line-3) var(--bg); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-body { margin: 0; background: var(--bg); color: var(--text); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+body { margin: 0; background: none; color: var(--text); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 ::selection { background: var(--text); color: var(--bg); }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line-3); }
@@ -47,9 +51,19 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .nw { display: inline-block; } /* a heading of two sentences breaks between them */
 
-/* Paper grain: fibre on the paper stock, multiplied in. */
-body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-events: none; opacity: var(--grain); mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* Paper (OB-43): uneven tone, faint horizontal fibres and fine tooth, drawn behind the content so cards, text and video
+   stay clean on top. The 320 px tile is design-handoff.md's --paper; multiplied in at 34%. */
+html { background: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.34; mix-blend-mode: multiply;
+  background-image: var(--paper-tex); }
+
+/* Persuade background (OB-42, OB-43): one big dusk gradient with grain, warm paper into peach and rose, never radial glows.
+   Its horizon falls back to paper at the bottom, so a red button under it never sits on rose. */
+.dusk { position: relative; isolation: isolate; }
+.dusk::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, #F3E9DF 30%, #EFD4C7 50%, #E8AA9A 64%, #E9C8BA 74%, var(--bg) 92%); }
+.dusk::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.42; mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
 /* ---------- Buttons: red is the main action. ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 0;
@@ -59,15 +73,21 @@ body::after { content: ""; position: fixed; inset: -50%; z-index: 90; pointer-ev
 .btn:active { transform: translateY(1px) scale(0.985); transition-duration: 0.08s; }
 .btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ease); }
 .btn:hover svg { transform: translateX(3px); }
-/* The red button is stamp ink: a pressed lower edge and a lit upper one. */
-.btn-cut, .btn-red { color: #FFFFFF; background: var(--red-btn); box-shadow: inset 0 -2px 0 rgb(60 0 10 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 1px rgb(60 20 20 / 0.25), 0 12px 22px -12px var(--red-shadow); }
-.btn-cut:hover, .btn-red:hover { background: var(--red-btn-2); box-shadow: inset 0 -2px 0 rgb(60 0 10 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 1px rgb(60 20 20 / 0.25), 0 16px 28px -12px var(--red-shadow); }
-.btn-cut:active, .btn-red:active { box-shadow: inset 0 1px 3px rgb(60 0 10 / 0.4), 0 1px 1px rgb(60 20 20 / 0.2); }
-.btn-quiet, .btn-ghost { color: var(--text); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 1px rgb(58 42 20 / 0.08); }
+/* The lit pill (OB-24): the main action, one per screen. A top-to-bottom gradient, a glass top half, a light inner top
+   edge and a red bloom under it. */
+.btn-cut, .btn-red { position: relative; overflow: hidden; isolation: isolate; color: #FFFFFF; font-weight: 650; text-shadow: 0 1px 1px rgb(90 0 15 / 0.35);
+  background: linear-gradient(180deg, #F0506A 0%, #D62A41 52%, #B31A31 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42), inset 0 -2px 0 rgb(0 0 0 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 4px rgb(120 10 25 / 0.35), 0 18px 34px -12px rgb(214 42 65 / 0.75);
+  transition: transform 0.18s var(--spring), filter 0.18s, box-shadow 0.4s var(--ease); }
+.btn-cut::before, .btn-red::before { content: ""; position: absolute; inset: 0 0 50% 0; z-index: -1; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0)); }
+.btn-cut:hover, .btn-red:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.btn-cut:active, .btn-red:active { transform: scale(0.965); filter: brightness(0.93); transition-duration: 0.12s; }
+.btn-quiet, .btn-ghost { color: var(--text); background: var(--panel); box-shadow: var(--edge), inset 0 0 0 1px var(--line-2), 0 6px 16px -12px rgb(58 42 20 / 0.5); }
 .btn-quiet:hover, .btn-ghost:hover { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-3), 0 1px 1px rgb(58 42 20 / 0.08); }
 .btn-ghost:hover svg { transform: translateY(2px); }
 .btn-sm { min-height: 36px; padding: 0 16px; font-size: 14px; }
-.btn-lg { min-height: 54px; padding: 0 28px; font-size: 16px; }
+.btn-lg { min-height: 60px; padding: 0 32px; font-size: 17px; }
 button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 
@@ -128,7 +148,7 @@ button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 .faq summary::after { content: ""; flex: none; width: 14px; height: 14px; background:
   linear-gradient(var(--text-2), var(--text-2)) center / 14px 1.5px no-repeat, linear-gradient(var(--text-2), var(--text-2)) center / 1.5px 14px no-repeat; transition: transform 0.45s var(--ease); }
 .faq details[open] summary::after { transform: rotate(45deg); }
-.faq details p { padding: 0 40px 22px 0; color: var(--text-2); max-width: 52ch; }
+.faq details p { margin: 0; padding: 0 40px 22px 0; color: var(--text-2); max-width: 52ch; }
 .faq details::details-content { height: 0; overflow: clip; transition: height 0.5s var(--ease), content-visibility 0.5s allow-discrete; }
 .faq details[open]::details-content { height: auto; }
 
@@ -159,7 +179,14 @@ button.btn:disabled { cursor: wait; opacity: 0.6; transform: none; }
 .if-board { display: none !important; }
 /* .if-no-board { display: none !important; } */
 
-/* Page experiments (assets/exp.js, docs/marketing/web-experiments.md). Without the script, only each experiment's
+/* The trial-ending reminder switch (066 paywall step 2 on /start/). .if-remind is our day-before email for every web
+   trial (Resend, hello@takesai.app, 24 to 25 hours before the first charge; Stripe's own reminder is off), live on
+   16 Dec per the coordinator; .if-no-remind was the welcome email's end date. Founder, 16 Dec: "talk about they will
+   get a reminder to cancel in their inbox". The line is about web checkout only: app-store trials get no day-before email. */
+/* .if-remind { display: none !important; } */
+.if-no-remind { display: none !important; }
+
+/* Page experiments (assets/exp.js?v=593f455e, docs/marketing/web-experiments.md). Without the script, only each experiment's
    control shows. The privacy text for experiments carries .if-exp, its counterpart .if-no-exp: swap these two lines,
    and publish them, before the first experiment is turned on. */
 html:not(.exp) [data-exp]:not([data-variant="control"]) { display: none !important; }
@@ -167,22 +194,24 @@ html:not(.exp) [data-exp]:not([data-variant="control"]) { display: none !importa
 /* .if-no-exp { display: none !important; } */
 
 /* ---------- Plan pickers (home pricing and checkout) ---------- */
-/* The period: a segmented control in a well. */
-.seg, .period { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 12px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); margin: 0 0 14px; }
-.seg label, .period label { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 46px; padding: 4px 8px; border-radius: 9px; cursor: pointer; font-weight: 550; font-size: 15px; line-height: 1.2; color: var(--text-2); transition: color 0.3s, background-color 0.3s; }
+/* The period: a segmented control in a well; the raised thumb slides on the spring (::before). */
+.seg, .period { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 4px; border-radius: 16px; background: var(--well); box-shadow: inset 0 0 0 1px var(--line); margin: 0 0 14px; }
+.seg::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 12px; background: var(--raised);
+  box-shadow: var(--edge), 0 0 0 1px var(--line), 0 4px 10px -4px rgb(58 42 20 / 0.35); transition: transform 0.45s var(--spring); }
+.seg:has(label:nth-of-type(2) :checked)::before { transform: translateX(100%); }
+.seg label, .period label { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 8px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 15px; line-height: 1.2; color: var(--text-2); transition: color 0.3s; }
 .seg label:has(:checked), .period label:has(:checked) { color: var(--text); }
-.seg label:has(:checked) { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2), 0 6px 16px -8px rgb(0 0 0 / 0.35); }
-.seg small { font-size: 12px; font-weight: 450; color: var(--text-3); }
+.seg small, .period small { font-size: 12px; font-weight: 650; color: var(--red); }
 .seg input, .period input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .seg:has(:focus-visible), .period:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
-/* Plan rows; the chosen one is ringed in red. */
+/* Plan rows are option rows (066): panel, edge highlight, hairline ring; the chosen one gets the wash, a red ring and a red soft shadow. */
 fieldset.plans { display: grid; gap: 10px; margin-bottom: 20px; }
-.plan { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; padding: 16px 18px; border-radius: 14px; cursor: pointer;
-  background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); transition: box-shadow 0.35s var(--ease), background-color 0.35s; }
-.plan:hover { background: var(--fill-2); }
-.plan input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-3); transition: box-shadow 0.35s var(--ease); }
-.plan input:checked { box-shadow: inset 0 0 0 6px var(--red-btn); }
-.plan:has(:checked) { background: color-mix(in srgb, var(--red-btn) 6%, var(--fill)); box-shadow: inset 0 0 0 1.5px var(--red-btn); }
+.plan { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 14px; padding: 16px 18px; border-radius: 20px; cursor: pointer;
+  background: var(--panel); box-shadow: var(--edge), 0 0 0 1px var(--line), 0 8px 18px -14px rgb(58 42 20 / 0.6); transition: box-shadow 0.25s, transform 0.2s var(--spring), background-color 0.25s; }
+.plan:active { transform: scale(0.985); }
+.plan input { appearance: none; -webkit-appearance: none; width: 22px; height: 22px; margin: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: box-shadow 0.3s var(--spring); }
+.plan input:checked { box-shadow: inset 0 0 0 7px var(--red-fill); }
+.plan:has(:checked) { background: linear-gradient(var(--wash), var(--wash)), var(--panel); box-shadow: var(--edge), 0 0 0 2px var(--red-fill), 0 16px 30px -18px rgb(214 42 65 / 0.8); }
 .plan:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
 .plan input:focus-visible { outline: none; }
 /* The period switch, without script: .m shows monthly figures, .y yearly ones. */
@@ -209,3 +238,15 @@ fieldset.plans { display: grid; gap: 10px; margin-bottom: 20px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* Blog index: each post is a quiet option row (066 look), the arrow nudges on hover. */
+.post { display: block; margin: 0 0 10px; padding: 16px 44px 16px 18px; border-radius: 18px; background: var(--panel); box-shadow: var(--edge), inset 0 0 0 1px var(--line-2); text-decoration: none; color: inherit; position: relative; transition: box-shadow .2s, transform .35s var(--spring); }
+.post h3 { margin: 0 0 4px; font-size: 17px; }
+.post p { margin: 0; color: var(--text-2); font-size: 15px; }
+.post::after { content: "→"; position: absolute; right: 18px; top: 16px; color: var(--text-3); transition: transform .35s var(--spring), color .2s; }
+.post:hover { box-shadow: var(--edge), inset 0 0 0 1px var(--line-3), var(--lift); }
+.post:hover::after { transform: translateX(3px); color: var(--red); }
+.post:active { transform: scale(.985); }
+.post:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+/* Comparison tables: our column reads as the selected option (066 wash). */
+.page col.us { background: var(--wash); }

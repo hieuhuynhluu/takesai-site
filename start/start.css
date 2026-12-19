@@ -1,4 +1,4 @@
-/* The web onboarding (spec 018): one narrow column, one screen at a time, one red action a screen.
+/* The web onboarding (spec 018; since 2026-12-15 the web half of spec 066): one narrow column, one screen at a time, one lit pill a screen.
    Tokens, buttons, the segmented control and the paper receipt come from ../style.css; this file adds only the flow. */
 [hidden] { display: none !important; }
 .start { caret-color: var(--red); accent-color: var(--red-btn); }
@@ -12,24 +12,33 @@
   display: grid; grid-template-columns: 44px 1fr 44px; grid-template-rows: 44px 4px; row-gap: 6px; align-items: center;
   padding: 4px max(20px, calc((100% - 440px) / 2)) 8px; background: var(--nav-bg);
   -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); }
-.s-back { grid-area: 1 / 1; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -18px; padding: 0; border: 0; border-radius: 50%;
-  background: transparent; color: var(--text); cursor: pointer; transition: background-color 0.25s; }
+.s-back { grid-area: 1 / 1; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -6px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--panel); box-shadow: var(--edge), 0 0 0 1px var(--line), 0 6px 16px -10px rgb(58 42 20 / 0.5); color: var(--text); cursor: pointer; transition: background-color 0.25s; }
 @media (hover: hover) { .s-back:hover { background: var(--fill-2); } } /* a touch leaves :hover on, and the arrow kept its grey disc */
 .s-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .s-bar .brand { grid-area: 1 / 2; justify-self: center; }
 .s-bar .brand img { height: 18px; }
 .s-rail { grid-area: 2 / 1 / 3 / -1; display: flex; gap: 4px; }
 /* The steps still to come at 3:1 against the bar (critique 2026-11-23: 1.18:1). */
-.s-rail i { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text) 45%, transparent); transition: background-color 0.5s var(--ease); }
-.s-rail i.on { background: var(--text); }
-.s-rail i.now { background: var(--red-btn); }
+/* Each part fills from the left (founder, 16 Dec: "the progress bar to fill in fluidly"), and empties the same way on
+   Back; the current part's red end fades in over the fill and out again when it is done. */
+.s-rail i { position: relative; flex: 1; height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--text) 45%, transparent);
+  transition: box-shadow 0.5s var(--ease); }
+.s-rail i::before, .s-rail i::after { content: ""; position: absolute; inset: 0; transform: scaleX(0); transform-origin: left; transition: transform 0.6s var(--ease), opacity 0.5s var(--ease); }
+.s-rail i::before { background: var(--text); }
+.s-rail i::after { background: linear-gradient(90deg, transparent, var(--red-fill)); opacity: 0; }
+.s-rail i.on::before, .s-rail i.now::before, .s-rail i.now::after { transform: none; }
+.s-rail i.now::after { opacity: 1; }
+.s-rail i.now { box-shadow: 0 0 10px rgb(214 42 65 / 0.55); }
+@media (prefers-reduced-motion: reduce) { .s-rail i::before, .s-rail i::after { transition: none; } }
 /* Step 8's way past the free cut, where a phone puts it: top right, in place of the count. */
 .s-skip { grid-area: 1 / 3; justify-self: end; display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: var(--text-2); }
 .s-count { grid-area: 1 / 3; justify-self: end; font: 500 12px/1 var(--mono); letter-spacing: 0.04em; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- A screen ---------- */
-/* A reload on a later step: nothing shows until flow.js puts that step up (index.html marks it before first paint). */
+/* A reload on a later step: nothing shows until flow.js?v=44b95171 puts that step up (index.html marks it before first paint). */
 .s-wait .s-main, .s-wait .s-bar { visibility: hidden; }
+.s-main { position: relative; } /* the step leaving fades out over the one coming in */
 .s-step { display: flex; flex-direction: column; max-width: 480px; min-height: calc(100dvh - var(--s-bar-h)); margin: 0 auto; padding: 20px 20px 0; }
 .s-view { display: flex; flex-direction: column; flex: 1; }
 .s-body { flex: 1 0 auto; padding-bottom: 20px; }
@@ -42,15 +51,17 @@
 /* Its ground is frosted paper as wide as the screen, fading in from the top, so what scrolls under it (the receipt is
    lighter than the page) never meets an edge; a band as wide as the column showed its sides and top (2026-12-01). */
 .s-foot::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; pointer-events: none;
-  background: rgb(236 233 226 / 0.86); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  background: rgb(241 239 233 / 0.86); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
   -webkit-mask: linear-gradient(to bottom, transparent, #000 36px); mask: linear-gradient(to bottom, transparent, #000 36px); }
 .s-foot .btn { width: 100%; white-space: normal; }
 @media (min-width: 700px) and (min-height: 760px) {
   .s-step { min-height: 0; padding-top: 72px; padding-bottom: 96px; }
-  .s-foot { position: relative; padding-top: 20px; } /* in flow, as static, but still the frosted ground's box */
+  .s-foot { position: relative; padding-top: 20px; } /* in flow: nothing scrolls under it */
+  .s-foot::before { content: none; } /* no frosted band, whose flat edge cut across the button's glow (founder, 16 Dec: "sloppy") */
   .s-main { min-height: calc(100dvh - var(--s-bar-h)); } /* the site footer starts below the first screen */
   /* The player is the one tall screen: its button stays in view beside the video, timeline and receipt. */
   .s-view[data-view="player"] .s-foot { position: sticky; }
+  .s-view[data-view="player"] .s-foot::before { content: ""; }
 }
 /* A short phone (an iPhone SE held upright): the target keeps its receipt's total above the button by dropping the
    supporting lines, as the app's screen does. */
@@ -64,48 +75,17 @@
 @media (prefers-reduced-motion: no-preference) {
   /* backwards, not both: an animation left filling keeps its layer in Safari for good, and that layer cuts the
      receipts' drop-shadows off at the body's edges (grey blocks beside the paper on an iPhone). */
-  .s-step.enter .s-body, .s-step.enter .s-foot { animation: s-in 0.5s var(--ease) backwards; }
+  /* A soft cross-fade (founder, 16 Dec: "less flashy and a little bit more smooth"): the step before fades out in
+     place while the new one drifts in from 10px, a beat later, instead of a cut to an empty screen and a long slide. */
+  .s-step.enter .s-body, .s-step.enter .s-foot { animation: s-in 0.46s 0.06s var(--ease) backwards; }
   .s-step.enter.back .s-body { animation-name: s-in-back; }
   .s-step.enter .s-foot { animation-name: s-fade; }
+  .s-step.leave[hidden] { display: flex !important; position: absolute; top: 0; left: 0; right: 0; pointer-events: none; animation: s-out 0.22s ease-out forwards; }
 }
-@keyframes s-in { from { opacity: 0; transform: translateX(28px); } }
-@keyframes s-in-back { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes s-in { from { opacity: 0; transform: translateX(10px); } }
+@keyframes s-in-back { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes s-out { to { opacity: 0; } }
 @keyframes s-fade { from { opacity: 0; } }
-
-/* ---------- Choices: a tap answers ---------- */
-.s-opts { display: grid; gap: 10px; margin-top: 28px; }
-.s-opt { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 0 18px; border: 0; border-radius: 18px; cursor: pointer;
-  font: 550 17px/1.25 var(--sans); letter-spacing: -0.01em; text-align: left; color: var(--text);
-  background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow);
-  transition: transform 0.4s var(--ease), box-shadow 0.35s var(--ease), background-color 0.35s; }
-.s-opt svg { flex: none; width: 22px; height: 22px; fill: none; stroke: var(--text-2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s; }
-.s-opt::after { content: ""; flex: none; width: 20px; height: 20px; margin-left: auto; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line-3); transition: box-shadow 0.35s var(--ease); }
-@media (hover: hover) { .s-opt:hover { background: var(--panel-3); } }
-.s-opt:active { transform: scale(0.985); }
-.s-opt[aria-pressed="true"] { background: color-mix(in srgb, var(--red-btn) 7%, var(--panel)); box-shadow: inset 0 0 0 1.5px var(--red-btn), var(--shadow); }
-.s-opt[aria-pressed="true"] svg { stroke: var(--red); }
-.s-opt[aria-pressed="true"]::after { box-shadow: inset 0 0 0 6px var(--red-btn); }
-
-/* ---------- Sliders: the figure is the answer ---------- */
-.s-slide { margin-top: 40px; }
-.s-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 22px; font-size: 19px; line-height: 1.2; color: var(--text-2); }
-.s-fig b { font: 600 clamp(4.25rem, 23vw, 5.75rem)/0.86 var(--mono); letter-spacing: -0.04em; color: var(--text); font-variant-numeric: tabular-nums; }
-.s-fig small { flex-basis: 100%; font: 500 13px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); min-height: 13px; }
-.s-compact { margin-top: 24px; }
-.s-compact .s-fig { margin-bottom: 14px; }
-.s-compact .s-fig b { font-size: clamp(3rem, 16vw, 3.75rem); }
-.s-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; --p: 50%; touch-action: pan-y; }
-.s-range::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--red-btn) var(--p), var(--well) var(--p)); }
-.s-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -11px; border: 0; border-radius: 50%; background: #fff;
-  box-shadow: 0 0 0 1px rgb(14 14 16 / 0.1), 0 6px 14px -4px rgb(14 14 16 / 0.4); transition: transform 0.3s var(--ease); }
-.s-range:active::-webkit-slider-thumb { transform: scale(1.12); }
-.s-range::-moz-range-track { height: 8px; border-radius: 4px; background: var(--well); }
-.s-range::-moz-range-progress { height: 8px; border-radius: 4px; background: var(--red-btn); }
-.s-range::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgb(14 14 16 / 0.1), 0 6px 14px -4px rgb(14 14 16 / 0.4); }
-.s-range:focus-visible { outline: none; }
-.s-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--text); outline-offset: 3px; }
-.s-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--text); outline-offset: 3px; }
-.s-ends { display: flex; justify-content: space-between; gap: 12px; margin: 4px 0 0; font: 500 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); }
 
 /* ---------- Receipts in the flow ---------- */
 .s-step .r-wrap { margin-top: 22px; }
@@ -135,7 +115,7 @@
 
 /* ---------- The clock: the year as a receipt (critique 2026-11-23, founder: "Year as a receipt strip") ---------- */
 /* 365 day marks: the days editing takes in cut red; the days TakesAI gives back are struck through, row by row, and
-   only the days TakesAI still takes stay solid (maths.js yearMarks). Paper, as every receipt. */
+   only the days TakesAI still takes stay solid (maths.js?v=e9199e85 yearMarks). Paper, as every receipt. */
 .s-centre .s-body { text-align: center; }
 .s-year-wrap { width: min(340px, 100%); margin: 24px auto 22px; text-align: left; }
 .s-step .s-year-wrap { margin-top: 24px; }
@@ -143,7 +123,7 @@
 .s-year .head { padding-bottom: 8px; border-bottom: 1.5px dashed var(--ink); font-weight: 700; }
 .s-year .foot { margin-top: 2px; padding-top: 8px; border-top: 1.5px dashed var(--ink); }
 .s-year .foot span:last-child { color: var(--cut); font-weight: 700; } /* the solid red marks */
-/* The year feeds down out of the head's rule like paper (flow.js clock(), the Web Animations API), so it is clipped there. */
+/* The year feeds down out of the head's rule like paper (flow.js?v=44b95171 clock(), the Web Animations API), so it is clipped there. */
 .s-year .s-feed { max-width: 280px; margin: 14px auto 12px; overflow: hidden; }
 .s-year svg { display: block; width: 100%; }
 .s-year .days { fill: rgb(21 21 21 / 0.14); }
@@ -157,173 +137,184 @@
 .s-keep strong { font-weight: 700; white-space: nowrap; }
 .s-note.s-price { margin-top: 12px; font-size: 15px; color: var(--text-2); text-wrap: balance; }
 
+.s-step h1 { font-size: clamp(1.9rem, 7.8vw, 2.5rem); font-weight: 620; letter-spacing: -0.035em; line-height: 1.08; }
 
-/* ---------- The first cut ---------- */
-.s-how { list-style: none; margin: 28px 0 0; padding: 0; counter-reset: how; display: grid; gap: 18px; }
-.s-how li { counter-increment: how; position: relative; margin: 0; padding-left: 46px; display: grid; gap: 2px; }
-.s-how li::before { content: counter(how); position: absolute; left: 0; top: 1px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); font: 600 13px/1 var(--mono); color: var(--text-2); }
-.s-how b { font-weight: 550; font-size: 17px; letter-spacing: -0.01em; color: var(--text); }
-.s-how span { font-size: 15px; line-height: 1.45; color: var(--text-2); }
-/* Drag and drop (founder, 2026-11-20). A phone can't drag, so the drop area's look is for a mouse on a window big
-   enough that the buttons sit under the content; a drop works on any computer, shown by the veil. */
-.s-drop { display: contents; }
-.s-drop-t { display: none; }
-@media (hover: hover) and (pointer: fine) and (min-width: 700px) and (min-height: 760px) {
-  .s-drop { display: grid; justify-items: center; gap: 14px; padding: 24px 20px 20px; border-radius: 24px; border: 1.5px dashed var(--line-3); background: var(--fill); }
-  .s-drop-t { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 15px; color: var(--text-2); }
-  .s-drop-t svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-}
-.s-veil { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; pointer-events: none;
-  background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.s-veil::before { content: ""; position: absolute; inset: 16px; border-radius: 28px; border: 2px dashed var(--red-btn); }
-.s-veil p { margin: 0; font-weight: 600; font-size: clamp(1.75rem, 4vw, 2.25rem); line-height: 1.1; letter-spacing: -0.035em; color: var(--text); }
-.s-fine { margin: 4px 0 0; font-size: 13px; line-height: 1.5; text-align: center; color: var(--text-3); text-wrap: balance; }
-.s-fine a { color: var(--text-2); }
-/* The other ways on, under a state's buttons: plain links, each a full touch target. */
-.s-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; margin: 0; }
-.s-links a, .s-links button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: 400 15px/1.3 var(--sans); color: var(--text-2);
-  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line-3); }
-.s-links a:hover, .s-links button:hover { text-decoration-color: currentColor; }
-.s-own { margin-top: 18px; }
-.s-plan { margin: 0; font-size: 15px; text-align: center; color: var(--text-2); }
-.s-plan b { font-weight: 600; color: var(--text); }
+/* ---------- 066: option rows (questions 3, 4, 8 and 9) ---------- */
+.o-opts { display: grid; gap: 10px; margin-top: 24px; }
+.o-opt { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 62px; padding: 11px 16px 11px 12px; border: 0; border-radius: 20px; cursor: pointer;
+  text-align: left; color: var(--text); font-family: var(--sans); background: var(--panel); box-shadow: var(--edge), 0 0 0 1px var(--line), 0 8px 18px -14px rgb(58 42 20 / 0.6);
+  transition: transform 0.2s var(--spring), box-shadow 0.25s, background-color 0.25s; }
+.o-opts.plain .o-opt { min-height: 56px; padding-left: 18px; }
+.o-opt:active { transform: scale(0.98); }
+.o-tile { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: var(--text-2); background: var(--well); box-shadow: inset 0 0 0 1px var(--line); transition: color 0.25s, background-color 0.25s; }
+.o-ot { flex: 1; }
+.o-ot b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3; color: var(--text); }
+.o-ot small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--text-2); }
+.o-chk { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; box-shadow: inset 0 0 0 1.5px var(--line-2); transition: all 0.3s var(--spring); }
+.o-chk svg { opacity: 0; transform: scale(0.4); transition: all 0.35s var(--spring); }
+.o-opt[aria-pressed="true"] { background: linear-gradient(var(--wash), var(--wash)), var(--panel); box-shadow: var(--edge), 0 0 0 1.5px var(--red-fill), 0 12px 26px -16px rgb(214 42 65 / 0.7); }
+.o-opt[aria-pressed="true"] .o-tile { color: var(--red); background: var(--wash); }
+/* A platform's own mark fills its tile, as in the app (option-row.tsx); copies of app/assets/brands. */
+.o-tile.mark { overflow: hidden; background: none; box-shadow: inset 0 0 0 1px var(--line); }
+.o-tile.mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.o-opt[aria-pressed="true"] .o-tile.mark { background: none; }
+.o-opt[aria-pressed="true"] .o-chk { background: linear-gradient(180deg, #EC4A60, #C42139); box-shadow: 0 4px 10px -3px rgb(214 42 65 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.o-opt[aria-pressed="true"] .o-chk svg { opacity: 1; transform: none; }
+.o-opt:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+@media (hover: hover) { .o-opt:hover { background-color: var(--panel-2); } }
 
-/* Reading, sending, cutting: one bar that never goes back, and the engine's own steps. */
-/* ---------- The cutting screen, after the app's (CuttingScreen.tsx, CutAnimation.tsx): cutting/stage.js ----------
-   The picture is one canvas (cutting/draw.js). The sizes here are the app's own (app/src/ui/tokens.ts), because the
-   picture is laid out around them: a row of the receipt is 26 points, its padding 22, its total 34. */
-.c-body { display: flex; flex-direction: column; padding-bottom: 0; }
-/* Two lines' room for the line under the mark, whatever it says: the picture must not move when it changes at ready. */
-.c-sub { display: grid; align-content: center; min-height: 40px; margin: 4px 0 0; padding: 0 4px; text-align: center; font-size: 15px; line-height: 20px; color: var(--text-2); text-wrap: balance; }
-.c-sub .turnstile { display: block; margin-top: 10px; }
-/* Edge to edge, as on the phone: the rollout runs the screen's whole width. Above the tip card, which the receipt prints over. */
-.c-stage { position: relative; z-index: 1; flex: 1 1 auto; min-height: 240px; margin: 0 -20px; }
-.c-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The visitor's video, which the frames are taken from: in the page so the browser decodes it, never seen. */
-.c-source { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; z-index: -1; }
-.c-foot, .c-said, .c-slip { position: absolute; top: 0; will-change: transform; }
-.c-foot { left: 20px; right: 20px; pointer-events: none; }
-.c-line { display: flex; align-items: flex-end; gap: 12px; }
-.c-label { flex: 1; min-width: 0; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -0.2px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c-pct { font: 600 22px/26px var(--mono); letter-spacing: -0.5px; color: var(--text); font-variant-numeric: tabular-nums; }
-.c-detail { position: absolute; left: 0; right: 0; top: 38px; display: flex; align-items: baseline; gap: 12px; font-size: 13px; line-height: 18px; color: var(--text-2); }
-.c-detail span:first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.c-stepof { font-family: var(--mono); color: var(--text-3); }
-.c-said { left: 20px; right: 20px; margin: 0; font-size: 13px; line-height: 18px; color: var(--text); pointer-events: none; }
-.c-saying { display: block; overflow: hidden; }
-.c-saying span { display: block; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The receipt (app/src/ui/receipt/strip.tsx): a slot, the paper feeding down from it, a torn edge. */
-.c-slip { left: 16px; right: 16px; }
-.c-feed { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-.c-feed::-webkit-scrollbar { display: none; }
-.c-slip::before, .c-slip::after { content: ""; position: absolute; left: -8px; right: -8px; height: 28px; pointer-events: none; z-index: 2; }
-.c-slip::before { top: 0; background: linear-gradient(var(--bg), transparent); opacity: var(--above, 0); }
-.c-slip::after { bottom: 0; background: linear-gradient(transparent, var(--bg)); opacity: var(--below, 0); }
-.c-slot { position: relative; z-index: 1; display: block; height: 6px; border-radius: 3px; background: var(--ink); }
-.c-paper { margin: -3px 6px 0; padding: 22px; background: var(--paper); color: var(--ink); box-shadow: 0 2px 10px rgb(0 0 0 / 0.12); border-inline: 0.5px solid rgb(21 21 21 / 0.14); }
-.c-tear { display: block; margin: 0 6px; fill: var(--paper); }
-.c-row { display: flex; align-items: flex-start; gap: 12px; height: var(--rh, 26px); padding: 4px 0; overflow: hidden; font: 500 13px/18px var(--mono); letter-spacing: 0.2px; text-transform: uppercase; white-space: nowrap; }
-.c-row span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.c-row.cut { color: var(--cut); }
-.c-row.struck span:last-child { text-decoration: line-through; text-decoration-color: var(--cut); }
-.c-row.rule { --rh: 18px; padding: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 10px) 0 50% / 100% 2px no-repeat; }
-.c-row.total { --rh: 34px; padding: 0; align-items: flex-end; }
-.c-row.total span:first-child { padding-bottom: 4px; font-weight: 700; }
-.c-row.total span:last-child { font: 800 28px/34px var(--mono); letter-spacing: -0.4px; }
-/* The tip card (Tips.tsx): the arrows either side of the title, the tip under it on the same centre line. */
-.c-tips { padding: 0 0 24px; transition: opacity 0.25s; }
-.c-card { padding-bottom: 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--panel); box-shadow: var(--shadow); overflow: hidden; }
-.c-tip-head { display: flex; align-items: center; }
-.c-arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--text-2); cursor: pointer; }
-.c-arrow:active { opacity: 0.5; }
-.c-arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.c-tip-n { flex: 1; text-align: center; font: 13px/18px var(--mono); color: var(--text-2); }
-.c-tip-cell { display: grid; margin: 0 16px; }
-.c-tip-cell > *, .c-tip-sizer > * { grid-area: 1 / 1; }
-.c-tip-sizer { display: grid; visibility: hidden; }
-.c-tip, .c-tip-sizer span { margin: 0; text-align: center; font-size: 16px; line-height: 21px; letter-spacing: -0.05px; }
-.c-tip { align-self: center; color: var(--text); }
-/* Stop, and at ready the one main action in its place, so nothing on the screen moves. */
-.c-actions { justify-items: center; }
-.c-actions .btn { width: auto; min-width: 120px; min-height: 50px; padding: 0 24px; }
-/* The ready moment: the tips fade and the receipt prints over their slot. */
-.is-ready .c-tips { opacity: 0; pointer-events: none; }
+/* ---------- 066: the wake slider. A native range for keys and screen readers, over ticks that light up to the answer. ---------- */
+.o-slider { margin: 32px 0 0; padding: 28px 22px 22px; border-radius: 28px; background: linear-gradient(180deg, #FFFEFB, var(--panel)); box-shadow: var(--edge), 0 0 0 1px var(--line), var(--lift); }
+.o-val { display: flex; align-items: baseline; justify-content: center; gap: 10px; margin: 0; min-height: 84px; }
+.o-val b { font: 600 clamp(3.75rem, 19vw, 4.75rem)/84px var(--mono); letter-spacing: -0.06em; color: var(--text); font-variant-numeric: tabular-nums; }
+.o-val > span { font-size: 19px; color: var(--text-2); letter-spacing: -0.01em; }
+.o-wake { position: relative; display: flex; align-items: center; justify-content: space-between; height: 72px; margin-top: 18px; }
+.o-wake b { width: 3px; height: 22px; border-radius: 2px; background: rgb(21 19 15 / 0.18); transition: height 0.35s var(--spring), background-color 0.2s, box-shadow 0.2s; }
+.o-wake b.major { height: 30px; }
+.o-wake b.on { background: var(--text); }
+.o-wake b.at { height: 56px; background: var(--red-fill); box-shadow: 0 0 12px rgb(214 42 65 / 0.6); }
+.o-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: grab; touch-action: pan-y; }
+.o-range:active { cursor: grabbing; }
+.o-wake:has(.o-range:focus-visible) { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 10px; }
+.o-ends { display: flex; justify-content: space-between; margin: 14px 0 0; font: 500 12px/1.3 var(--mono); letter-spacing: 0.02em; color: var(--text-3); }
+
+/* ---------- 066 screen 10: the inbox. The campaigns they are on drift round a red inbox; the ones they have room for fly out of it. ---------- */
+/* Screen 11 in depth (066, App shell mock hifi-inbox-heavy/depth.html): four planes, back to front. flow.js?v=44b95171 tilts them. */
+.o-sky { position: relative; height: 400px; margin: 0 -24px 4px; perspective: 900px; transform-style: preserve-3d; }
+.o-plane { position: absolute; inset: 0; transform-style: preserve-3d; }
+.o-plane.p-back { z-index: 3; } .o-plane.p-focal { z-index: 5; transform-style: flat; } .o-plane.p-front { z-index: 6; }
+/* The scene's one light, on the floor behind everything: never painted over an icon. */
+.o-glow { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.o-glow i { position: absolute; left: 50%; top: 50%; border-radius: 50%; }
+.o-glow .bloom { width: 460px; height: 460px; margin: -230px 0 0 -230px; background: radial-gradient(closest-side, rgb(214 42 65 / 0.26), rgb(214 42 65 / 0.08) 55%, transparent); }
+.o-glow .core { width: 230px; height: 230px; margin: -90px 0 0 -115px; background: radial-gradient(closest-side, rgb(255 70 92 / 0.55), rgb(214 42 65 / 0.18) 60%, transparent); filter: blur(6px); }
+.o-glow .reflect { width: 112px; height: 40px; margin: 120px 0 0 -56px; border-radius: 50%; background: radial-gradient(closest-side, rgb(214 42 65 / 0.45), transparent); filter: blur(8px); opacity: 0.9; }
+.o-enamel { position: absolute; left: 50%; top: 50%; z-index: 2; display: grid; place-items: center; width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 32px; color: #fff;
+  background: radial-gradient(120% 90% at 30% 15%, #FF7A8A 0%, #E0354D 38%, #B01A30 75%, #8A1022 100%);
+  box-shadow: inset 0 2px 1px rgb(255 255 255 / 0.45), inset 0 -6px 12px rgb(80 0 15 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.45), 0 14px 22px -12px rgb(0 0 0 / 0.7); }
+.o-enamel::before { content: ""; position: absolute; top: 7px; left: 12px; right: 12px; height: 38px; border-radius: 24px 24px 50% 50%; background: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0)); }
+.o-enamel .g { position: absolute; inset: 0; display: grid; place-items: center; }
+.o-enamel svg { position: relative; filter: drop-shadow(0 2px 2px rgb(80 0 15 / 0.5)); }
+.o-enamel .g-check { opacity: 0; transform: scale(0.4); }
+.o-enamel.clear .g-inbox { opacity: 0; } .o-enamel.clear .g-check { opacity: 1; transform: none; }
+.o-badge { position: absolute; z-index: 6; top: -12px; right: -14px; display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 19px;
+  color: var(--red-fill); background: #fff; font: 800 19px/1 var(--sans); box-shadow: 0 1px 1px rgb(0 0 0 / 0.3), 0 8px 18px -4px rgb(0 0 0 / 0.5); }
+.o-enamel.clear .o-badge { display: none; }
+/* A campaign: the app's icon for it (M-155). Position on .o-t3 (the fly-out animates it), float and depth on .bob. */
+.o-t3 { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 12px; opacity: 0; }
+.o-t3.on, .o-t3.done { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--r)); }
+.o-t3.on { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.92); }
+.o-t3 .bob { --d: 1; position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: inherit; 
+  box-shadow: 0 0.5px 1px rgb(0 0 0 / 0.5),
+    calc(var(--sx, 0) * var(--d) * 1px) calc((7px + var(--sy, 0) * 1px) * var(--d)) calc(12px * var(--d)) calc(-5px * var(--d)) rgb(0 0 0 / 0.62),
+    calc(var(--sx, 0) * var(--d) * 2px) calc((18px + var(--sy, 0) * 2px) * var(--d)) calc(26px * var(--d)) calc(-12px * var(--d)) rgb(0 0 0 / 0.5); }
+.o-t3 .bob img { display: block; width: 100%; height: 100%; border-radius: inherit; }
+.p-front .bob { --d: 1.25; }
+.p-back .bob { --d: 0.7; filter: brightness(0.95) saturate(0.97); }
+.o-t3 .gloss, .o-t3 .rim { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.o-t3 .gloss { background: linear-gradient(172deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 38%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), inset 0 0 0 0.5px rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.25); }
+.o-t3 .rim { mix-blend-mode: screen; opacity: 0.8; background: linear-gradient(var(--rim), rgb(255 60 82 / 0) 52%, rgb(255 60 82 / 0.5)); }
+.p-front .rim { opacity: 0.5; }
+.o-t3 .plus { position: absolute; z-index: 2; top: -6px; right: -6px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 800 13px/1 var(--sans); color: var(--red-fill); background: #fff; box-shadow: 0 4px 10px rgb(0 0 0 / 0.35); }
+.o-t3.count .bob { color: #fff; background: radial-gradient(120% 90% at 30% 15%, #FF7A8A, #E0354D 45%, #B01A30); font: 700 16px/1 var(--mono); letter-spacing: -0.02em; }
+.o-t3.count .rim { display: none; }
+/* The counts roll with site.js rollText (the app's numericText); tabular, so a digit never changes the width. */
+.o-roll { font-variant-numeric: tabular-nums; }
+@media (max-width: 400px) { .o-sky { height: 380px; transform: scale(0.94); } }
+.o-legend { display: flex; justify-content: center; gap: 22px; margin: 0 0 14px; font-size: 13.5px; color: var(--text-2); }
+.o-legend > span { display: flex; align-items: center; gap: 7px; }
+.o-legend b { font: 700 13.5px var(--mono); color: var(--text); }
+.o-legend i { width: 9px; height: 9px; border-radius: 3px; background: var(--text-2); }
+.o-legend i.r { background: var(--red-fill); box-shadow: 0 0 8px rgb(214 42 65 / 0.8); }
+.o-inbox .s-body h1 { margin-top: 0; }
+.o-inbox .s-lead:empty { display: none; } /* no room freed: the promise alone */
+
+/* ---------- 066 paywall: one dusk sky (style.css .dusk), the lit pill with its sheen ---------- */
+.o-pw .s-foot::before { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.o-pw.s-step { max-width: none; }
+.o-pw > .s-body, .o-pw > .s-foot { width: 100%; max-width: 480px; margin-left: auto; margin-right: auto; }
+.o-pw > .s-foot { padding-left: 0; padding-right: 0; }
+/* The app's own dusk sky (superwall paper-sky-light.jpg): paper, a red horizon about 70% down, paper again. */
+.o-pw.dusk::before { background: url(../assets/paywall-sky.webp?v=b3b6d74a) 0 0 / 100% 100% no-repeat; }
+.o-pw.dusk::after { content: none; } /* the picture has its paper grain */
+[data-step="try"] h1 { margin-top: 24px; font-size: clamp(2.5rem, 11vw, 2.9rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1; }
+/* Batch (founder, 2026-12-17; batch.js?v=ffbb6ffd), the home page's 12 phones in place of the one: full bleed across the step, each
+   phone's width (--cw) from that width, so the box is known before anything loads. At rest (Reduce Motion, off screen)
+   the still ribbon, every take edited, the middle one in focus. Apple's iPhone 16 Pro frame: cutout 1606 x 3494 at
+   (97, 93) of 1800 x 3680; the screen casts the shadow, under the frame's black. */
+/* As the app's .bat (theme.css): the box between the headline and the button, the ribbon centred in it, each phone 23% of
+   the width or less on a short screen. 254px is the rest of a phone's screen: the step's top, the headline, the gap and
+   the button. */
+.o-bat { display: flex; align-items: center; height: clamp(250px, calc(100dvh - var(--s-bar-h) - 254px), 470px); margin: 30px -20px 0; container-type: size; }
+.bdeck { --cw: clamp(64px, min(23cqw, (100cqh - 74px) / 2.7), 124px); width: 100%; position: relative; height: calc(var(--cw) * 2.7 + 74px); overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.bd-cards { position: absolute; inset: 0 0 40px; margin: 0; padding: 0; list-style: none; perspective: 1300px; } /* flat: z-index orders the phones */
+.bc { position: absolute; left: 50%; bottom: 0; z-index: calc(20 - var(--d) * var(--d)); width: var(--cw); margin-left: calc(var(--cw) / -2); aspect-ratio: 1800 / 3680; transform-origin: 50% 100%;
+  transform: translateX(calc(var(--d) * (var(--cw) + 10px) + clamp(-1, var(--d), 1) * var(--cw) * 0.18)) translateY(calc(max(0, 1 - var(--d) * var(--d)) * -10px)) translateZ(calc(var(--d) * var(--d) * -7px))
+    rotateY(calc(clamp(-3, var(--d), 3) * -11deg)) scale(calc(1 + 0.32 * max(0, 1 - var(--d) * var(--d)))); }
+.bc::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: url(../assets/iphone-16-pro.webp?v=0aaa2876) 0 0 / 100% 100% no-repeat; }
+.bc-s { position: absolute; left: 5.389%; top: 2.527%; width: 89.222%; height: 94.946%; overflow: hidden; border-radius: 15.44% / 7.1%; background: #111;
+  box-shadow: 0 16px 24px -8px rgb(58 42 20 / 0.36), 0 2px 5px rgb(58 42 20 / 0.22); transition: box-shadow 0.5s var(--ease); }
+.bc.focus .bc-s { box-shadow: 0 30px 40px -14px rgb(58 42 20 / 0.44), 0 4px 10px rgb(58 42 20 / 0.24); } /* the one in focus stands up off the page */
+.bc-s img, .bc-s video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.bc-s .e { clip-path: inset(0); }
+.bc-s video { opacity: 0; transition: opacity 0.35s; } .bc-s video.on { opacity: 1; }
+.bc-s .cut { position: absolute; left: -6%; right: -6%; top: 0; height: 2px; margin-top: -1px; background: var(--cut); opacity: 0; box-shadow: 0 0 10px 2px rgb(220 40 60 / 0.55), 0 0 2px rgb(255 255 255 / 0.9) inset; }
+.bd-k { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; display: flex; justify-content: center; align-items: baseline; gap: 7px;
+  font: 600 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+.bd-k b { display: inline-block; min-width: 2ch; font: 600 15px/1 var(--mono); letter-spacing: 0; color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+.bd-k .done { color: var(--cut); }
+.bd-k .raw, .bdeck.raw .bd-k .done { display: none; } .bdeck.raw .bd-k .raw { display: inline; }
 @media (prefers-reduced-motion: no-preference) {
-  .c-label.in { animation: s-fade 0.2s 0.06s backwards; }
-  .c-tip.in { animation: s-fade 0.2s backwards; }
-  .c-row.print { animation: c-print 0.18s var(--ease) backwards; }
-  .is-ready .c-sub, .is-ready .c-actions .btn { animation: s-fade 0.22s var(--ease) backwards; }
+  .o-sheen::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -90px; width: 70px; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.38), transparent); transform: skewX(-18deg); animation: o-sheen 4.2s var(--ease) infinite 1s; }
 }
-@keyframes c-print { from { height: 0; padding-block: 0; opacity: 0; transform: translateY(-25px); } }
+@keyframes o-sheen { 0% { left: -90px; } 38%, 100% { left: 120%; } }
+/* Paywall 2: a lock screen on the dusk gradient, the email as an iOS notification in frosted material. */
+.o-lock { position: relative; height: 380px; margin: 26px 0 0; overflow: hidden; border-radius: 34px; box-shadow: 0 0 0 1px var(--line), 0 30px 50px -26px rgb(58 42 20 / 0.45); }
+.o-wall { position: absolute; inset: 0; background: linear-gradient(180deg, #F7F3EC 0%, #F3E7DC 30%, #EFD2C4 52%, #E8A898 72%, #DB6F62 90%, #D45A4C 100%); }
+.o-clock { position: relative; margin: 0; padding-top: 34px; text-align: center; color: rgb(21 20 16 / 0.86); }
+.o-clock span { font: 600 15px var(--sans); }
+.o-clock b { display: block; margin-top: 4px; font: 640 72px/1 var(--sans); letter-spacing: -0.035em; color: inherit; }
+.o-toasts { position: absolute; left: 12px; right: 12px; bottom: 22px; display: grid; gap: 8px; }
+.o-toast { display: flex; gap: 11px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: 22px; color: #111; background: rgb(250 250 248 / 0.62);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
+.o-toast > span:nth-child(2) { flex: 1; font-size: 14px; line-height: 1.3; }
+.o-toast b { display: block; font-weight: 650; }
+.o-toast small { font-size: 13.5px; color: #333; }
+.o-toast em { font-style: normal; font-size: 12px; color: #555; }
+.o-app { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 9px; color: #fff; background: linear-gradient(180deg, #F0506A, #B31A31); }
+.o-app.mail { background: #fff; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); } /* the email lands in the mail app: its own icon, shown, never named (founder, 16 Dec; M-150) */
+@media (prefers-reduced-motion: no-preference) { .s-step.enter .o-toast { animation: o-land 0.9s var(--spring) backwards 0.5s; } }
+@keyframes o-land { from { transform: translateY(-60px) scale(0.9); opacity: 0; } }
+/* Paywall 3: the timeline. */
+.o-tl { list-style: none; margin: 30px 0 0; padding: 0 4px; }
+.o-tl li { position: relative; display: flex; gap: 16px; margin: 0; padding-bottom: 30px; }
+.o-tl li:last-child { padding-bottom: 0; }
+.o-tl li::before { content: ""; position: absolute; left: 19px; top: 42px; bottom: -2px; width: 6px; border-radius: 3px; background: var(--well); }
+.o-tl li:last-child::before { display: none; }
+.o-tl li.done::before { background: linear-gradient(180deg, #E0354D, #D62A41); }
+.o-tl li.now::before { background: linear-gradient(180deg, #D62A41, rgb(214 42 65 / 0)); }
+.o-node { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--text-2); background: var(--panel); box-shadow: var(--edge), 0 0 0 1px var(--line-2); }
+.o-tl .done .o-node, .o-tl .now .o-node { color: #fff; background: radial-gradient(120% 100% at 30% 15%, #FF6B7D, #D62A41 50%, #A9172D); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4), 0 10px 20px -8px rgb(214 42 65 / 0.85); }
+.o-tl b { display: block; margin-top: 2px; font-size: 18px; font-weight: 620; letter-spacing: -0.02em; color: var(--text); }
+.o-tl small { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.35; color: var(--text-2); }
+.o-tl .done b { color: var(--text-2); text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--red); }
 
-/* ---------- The player: one take, before and after its cut ---------- */
-.s-view[data-view="player"] h1 { font-size: clamp(1.625rem, 6.8vw, 2.25rem); }
-.p { margin-top: 16px; }
-.p-frame { position: relative; --ar: 0.5625; width: min(100%, calc(clamp(200px, 100dvh - 440px, 460px) * var(--ar))); aspect-ratio: var(--ar); margin: 0 auto; border-radius: 20px; overflow: hidden; background: #000;
-  box-shadow: 0 0 0 1px var(--line-2), var(--shadow-lg); cursor: pointer; }
-.p-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.p-frame video.off { visibility: hidden; } /* the example's take while its cut file is on show, or the other way round */
-/* Captions in the app's default look, to the frame's scale (app/src/features/editor/captions/presets.ts): 3.4% of the
-   frame's height, the heaviest weight, an outline 0.16 of the size with half of it under the letters, centred 78% of the
-   way down, at most 84% of the width. Never under 10px, so a small frame on a phone can still be read. */
-.p-frame { container-type: inline-size; }
-.p-cap { position: absolute; left: 8%; right: 8%; top: 78%; translate: 0 -50%; margin: 0; text-align: center; pointer-events: none;
-  font: 900 max(10px, calc(3.4cqw / var(--ar))) / 1.2 var(--sans); letter-spacing: -0.01em; color: #fff; -webkit-text-stroke: 0.16em #151515; paint-order: stroke fill; }
-.p-cap .on { color: #FF5A6A; }
-.p-tc { position: absolute; left: 10px; bottom: 10px; padding: 5px 8px; border-radius: 8px; background: rgb(10 10 11 / 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  font: 500 12px/1 var(--mono); color: #F4F4F0; font-variant-numeric: tabular-nums; pointer-events: none; }
-.p-snd { position: absolute; right: 10px; top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px 0 10px; border: 0; border-radius: 999px; cursor: pointer;
-  background: rgb(10 10 11 / 0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font: 550 13px/1 var(--sans); color: #F4F4F0; }
-.p-snd svg, .p-play svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.p-snd .on, .p-snd[aria-pressed="true"] .off { display: none; }
-.p-snd[aria-pressed="true"] .on { display: block; }
-.p-snd:focus-visible, .p-play:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.p-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: rgb(10 10 11 / 0.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.4s var(--ease); }
-.p-play svg { width: 24px; height: 24px; fill: currentColor; stroke: none; margin-left: 3px; }
-.p.paused .p-play { opacity: 1; pointer-events: auto; }
-.p-mode { margin: 14px 0 0; }
-.p-mode label { flex-direction: row; gap: 8px; }
-.p-mode b { font: 500 13px/1 var(--mono); color: var(--text-3); font-variant-numeric: tabular-nums; }
-.p-mode label:has(:checked) b { color: var(--text-2); }
-/* The timeline: the take's loudness, kept parts in ink and cut parts in red. A cut part closes up in After. */
-.p-track { position: relative; display: flex; height: 36px; margin: 14px 0 0; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; } /* a sideways drag scrubs, an upward one scrolls */
-.p-track::before { content: ""; position: absolute; inset: -6px 0; } /* a 48-point target for a finger, inside the gaps above (14) and below (22) */
-.p-part { flex: var(--g) 1 0px; min-width: 0; display: flex; align-items: center; gap: 1px; margin-right: 1px; padding: 0; border: 0; border-radius: 6px; background: var(--fill); overflow: hidden; cursor: pointer;
-  transition: flex-grow 0.9s var(--ease), margin 0.9s var(--ease), opacity 0.6s var(--ease), background-color 0.4s; }
-.p-part:last-of-type { margin-right: 0; }
-.p-part i { flex: 1; min-width: 1px; height: var(--a); border-radius: 1px; background: var(--bar); transition: background-color 0.4s; }
-.p-part.x { background: color-mix(in srgb, var(--red) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 45%, transparent); }
-.p-part.x i { background: var(--red); }
-.p-part.x.back { background: var(--fill-2); box-shadow: inset 0 0 0 1px var(--line-3); }
-.p-part.x.back i { background: var(--bar); }
-.p-part.gone { flex-grow: 0.0001; margin-right: 0; opacity: 0; pointer-events: none; }
-.p-part.hot { box-shadow: inset 0 0 0 1.5px var(--text); }
-.p-head { position: absolute; top: -4px; bottom: -4px; left: 0; width: 2px; border-radius: 1px; background: var(--text); pointer-events: none; will-change: transform; }
-/* The receipt: each removed line is the button that brings its parts back (After) or plays them (Before). */
-.p-receipt li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; white-space: nowrap; }
-.p-receipt .head { padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1.5px dashed var(--ink); font-weight: 700; }
-.p-receipt li.x { display: block; padding: 0; }
-.p-receipt .total { font-size: 18px; }
-.p-row { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto 22px; align-items: center; gap: 8px; width: calc(100% + 8px); min-height: 30px; margin: 0 -4px; padding: 1px 4px; border-radius: 4px; cursor: pointer; }
-@media (hover: hover) { .p-row:hover { background: rgb(21 21 21 / 0.07); } }
-.p-row:focus-visible { outline: 2px solid var(--cut); outline-offset: 0; }
-@media (pointer: coarse) { .p-row { min-height: 44px; } }
-.p-row svg { width: 15px; height: 15px; justify-self: center; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.p-row .redo, .p-row .play, .restored .p-row .undo { display: none; }
-.restored .p-row .redo { display: block; }
-.before .p-row .undo, .before .p-row .redo { display: none; }
-.before .p-row .play { display: block; }
-.restored .p-row .l, .restored .p-row .v { text-decoration: line-through; text-decoration-thickness: 1.5px; opacity: 0.5; }
-.p-receipt li.hot { background: rgb(184 29 50 / 0.1); box-shadow: -6px 0 0 rgb(184 29 50 / 0.1), 6px 0 0 rgb(184 29 50 / 0.1); }
-.p-hint { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; font-size: 14px; color: var(--text-2); }
-.p-hint svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-@media (max-width: 359px) {
-  .s-receipt .total { font-size: 14.5px; }
-  .s-step { padding-left: 16px; padding-right: 16px; }
-  .s-foot { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
-  .c-stage { margin: 0 -16px; }
-  .s-bar { padding-left: 16px; padding-right: 16px; }
-  .s-opt { min-height: 60px; padding: 0 14px; gap: 12px; font-size: 16px; }
-}
+/* ---------- 066 paywall 3: the plans rise as a sheet of the same paper, over the timeline ---------- */
+.o-dim { position: fixed; inset: 0; z-index: 70; background: rgb(21 19 15 / 0.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.o-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-width: 520px; max-height: calc(100dvh - 24px); margin: 0 auto; overflow-y: auto; overscroll-behavior: contain;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom)); border-radius: 36px 36px 0 0; background: var(--bg); isolation: isolate;
+  box-shadow: inset 0 1px 0 var(--line-2), 0 -30px 60px -20px rgb(58 42 20 / 0.6); }
+/* The paper scrolls with the sheet's content (local): the bare paper colour at 66% over the multiplied tile is the 34% texture. */
+.o-sheet { background: linear-gradient(rgb(241 239 233 / 0.66), rgb(241 239 233 / 0.66)), var(--paper-tex), var(--bg); background-blend-mode: normal, multiply, normal; background-attachment: local; }
+@media (prefers-reduced-motion: no-preference) { .o-sheet:not([hidden]) { animation: o-rise 0.7s var(--ease) backwards; } .o-dim:not([hidden]) { animation: s-fade 0.4s; } }
+@keyframes o-rise { from { transform: translateY(100%); } }
+.o-grab { width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 3px; background: var(--line-2); }
+.o-x { position: absolute; top: 14px; right: 16px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; color: var(--text-2); background: var(--well); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
+.o-sheet h2 { margin: 0 0 16px; padding: 0 6px; font-size: 26px; font-weight: 640; letter-spacing: -0.035em; }
+.o-sheet .fine { margin-top: 18px; font-size: 13px; }
+.o-sheet .order .btn { min-height: 60px; font-size: 17px; }
+@media (min-width: 700px) { .o-sheet { bottom: 50%; transform: translateY(50%); border-radius: 32px; max-height: calc(100dvh - 48px); }
+  @keyframes o-rise { from { transform: translateY(calc(50% + 60px)); opacity: 0; } } }
+html.o-locked { overflow: hidden; }

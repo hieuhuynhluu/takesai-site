@@ -1,8 +1,15 @@
 # TakesAI
 
-> TakesAI is a phone app that cuts a creator's raw talking-head takes into a clean video. It removes retakes (keeping the best take of each line), ums and fillers, stutters, false starts and dead air, adds word-by-word captions, and lists every cut on a receipt where any cut comes back with a tap.
+> TakesAI is a phone app that turns a creator's raw takes plus a campaign's assets into a finished canvas UGC video. It cuts the retakes, ums and dead air, adds word-by-word captions, and lays out the video from the campaign: the app's screen recording beside the creator, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to.
 
-TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film many talking videos on their phone and want to post more without editing by hand.
+TakesAI is made for canvas UGC creators: creators who post many short videos about apps and brands for campaigns that pay per video. It edits three formats: illustrated yapping (talking with the app's recording and overlays on screen), hook + demo (a hook, then a screen demo cut to its steps) and green screen list (a list, with you over a picture for each item). With one example video, every edit follows a set format.
+
+## Canvas UGC
+
+- Add your campaign once: screen recordings, pictures and the App Store link go in a folder, and every video for that campaign uses them.
+- Match your format: show one example video, a campaign's set format or the one a brief asks for, and every edit follows its captions, titles, overlays, zooms, sounds and pacing.
+- Upload your raw takes. Most videos are ready in about 2 to 5 minutes, on TakesAI's own timeline, where any overlay, label or text can be moved or deleted.
+- More: [The canvas UGC editor](https://takesai.app/canvas-ugc/)
 
 ## How it works
 
@@ -17,13 +24,14 @@ TakesAI is made for short-form UGC creators and TikTok Shop affiliates who film 
 - Video: English or Spanish speech, up to 20 minutes.
 - Plans: Starter $29.99 a month (30 advanced edits and 150 basic cuts), Pro $89.99 a month (100 advanced edits, unlimited basic cuts, batching), Ultimate $199.99 a month (240 advanced edits, unlimited basic cuts, batching). Yearly plans cost 20% less: $287.99, $863.99 and $1,919.99 a year. A top-up adds 20 advanced edits for $19.99.
 - Free trial: 3 days, or longer with a creator's code, then the plan's price unless you cancel. One free trial per person.
-- Edits: a basic cut takes out the pauses, ums and bad takes and adds captions. An advanced edit also makes the video in the campaign's format: its text and pictures, app screens and demos, and pacing. One advanced edit is used for each video edited that way, and a video that fails gives it back. Unused edits don't roll over; top-up edits never expire.
+- Edits: a basic cut takes out the pauses, ums and bad takes and adds captions. An advanced edit also makes the video in the campaign's format: its text and overlays, app screens and demos, and pacing. One advanced edit is used for each video edited that way, and a video that fails gives it back. Unused edits don't roll over; top-up edits never expire.
 - Privacy: to make a cut, the app sends the video's sound and a list of frame times, which are deleted from TakesAI's servers 7 days after the cut is ready. TakesAI does not sell data or use your sound, transcripts or cuts to train AI models.
 - Made by Hieu Luu (sole proprietor). Contact: support@takesai.app.
 
 ## Pages
 
-- [Home](https://takesai.app/): what TakesAI does, a real take and its cut, pricing and questions
+- [Home](https://takesai.app/): what TakesAI does, a real take and its finished video, pricing and questions
+- [The canvas UGC editor](https://takesai.app/canvas-ugc/): what canvas UGC is, its three formats, and how TakesAI edits each step
 - [Blog](https://takesai.app/blog/): how to cut talking videos, and comparisons with other apps
 - [How to remove ums, pauses and retakes on your phone](https://takesai.app/blog/remove-ums-pauses-retakes-on-your-phone/)
 - [An app that cuts out your retakes and keeps the best take](https://takesai.app/blog/app-that-cuts-out-retakes/)
