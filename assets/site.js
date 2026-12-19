@@ -39,10 +39,13 @@
     pairs.forEach(function (pr) {
       if (pr[0] === pr[1]) { el.append(pr[1]); return; }
       var cell = document.createElement('span'), inn = document.createElement('span');
-      cell.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;position:relative;display:inline-block;vertical-align:top;white-space:pre'; inn.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;display:block;white-space:pre'; inn.textContent = pr[1];
+      // The rolling texts are as wide as their own letters, not the cell (whose width eases over), with 0.15em of room each
+      // side for the blur: WebKit clips a filtered box's paint to the box, and the new digits were cut on the right while the
+      // cell grew (founder, 19 Dec: "they are clipped on the right and after a second, the clipping disappears").
+      cell.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;position:relative;display:inline-block;vertical-align:top;white-space:pre'; inn.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0 -0.15em;padding:0 0.15em;display:block;width:max-content;white-space:pre'; inn.textContent = pr[1];
       cell.append(inn); inn.animate([move(d), still], { duration: ms, easing: ease });
       if (pr[0]) {
-        var out = document.createElement('span'); out.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0;position:absolute;left:0;top:0;white-space:pre'; out.textContent = pr[0];
+        var out = document.createElement('span'); out.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0 -0.15em;padding:0 0.15em;position:absolute;left:0;top:0;white-space:pre'; out.textContent = pr[0];
         cell.append(out); out.animate([still, move(-d)], { duration: ms, easing: ease, fill: 'forwards' });
       }
       grow.push([cell, inn, out]);
@@ -51,9 +54,11 @@
     el.append(to.slice(to.length - s));
     // A change of length eases the width over, so the text round it slides instead of jumping. Narrower: the old width
     // holds until the old text has all but gone (40% in, at this ease), so it never shows past a pill round it ("20+" to "19").
+    // Wider: it opens in half the roll, ahead of the new text, so the new text never lies over the words beside it.
     grow.forEach(function (g) {
-      var w0 = g[2] ? g[2].getBoundingClientRect().width : 0, w1 = g[1].getBoundingClientRect().width;
-      if (Math.abs(w0 - w1) > 0.5) g[0].animate(w1 < w0 ? [{ width: w0 + 'px' }, { width: w0 + 'px', offset: 0.4, easing: ease }, { width: w1 + 'px' }] : [{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: w1 < w0 ? ms * 1.4 : ms, easing: w1 < w0 ? 'linear' : ease });
+      var pad = 2 * parseFloat(getComputedStyle(g[1]).paddingLeft) || 0; // the blur's room is not the text's width
+      var w0 = g[2] ? g[2].getBoundingClientRect().width - pad : 0, w1 = g[1].getBoundingClientRect().width - pad;
+      if (Math.abs(w0 - w1) > 0.5) g[0].animate(w1 < w0 ? [{ width: w0 + 'px' }, { width: w0 + 'px', offset: 0.4, easing: ease }, { width: w1 + 'px' }] : [{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: w1 < w0 ? ms * 1.4 : ms * 0.55, easing: w1 < w0 ? 'linear' : ease });
     });
     el._roll = setTimeout(function () { el.textContent = to; }, ms + 30);
   };

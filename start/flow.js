@@ -135,11 +135,14 @@ function slider(prefix, stops, field, value) {
     wake.prepend(...marks);
   }
   const ticks = [...wake.querySelectorAll('b')];
-  let was = +r.value;
+  let was = +r.value, first = true;
   const paint = () => {
     const s = stops[+r.value], at = +r.value * (TICKS + 1), up = +r.value >= was; was = +r.value;
-    // Rolls as the app's numbers do, the way the slider moved ("1 hour" to "45 min" is down though 45 > 1).
-    roll$(prefix + '-n', s.number, up); roll$(prefix + '-u', s.unit, up);
+    // Rolls as the app's numbers do, the way the slider moved ("1 hour" to "45 min" is down though 45 > 1). The first
+    // paint sets the answer plainly: the step opens on its default or saved answer, never rolling to it from the
+    // page's placeholder (founder, 19 Dec: "it spawns with slider one 1 campaign and then goes to 3").
+    if (first) { first = false; for (const [id, t] of [[prefix + '-n', s.number], [prefix + '-u', s.unit]]) { const el = $(id); clearTimeout(el._roll); clearTimeout(el._wait); el._next = null; el.textContent = el._to = String(t); } }
+    else { roll$(prefix + '-n', s.number, up); roll$(prefix + '-u', s.unit, up); }
     r.setAttribute('aria-valuetext', `${s.spoken ?? s.number} ${s.spokenUnit ?? s.unit}`);
     ticks.forEach((t, k) => { t.classList.toggle('on', k < at); t.classList.toggle('at', k === at); });
   };
@@ -276,15 +279,12 @@ const RENDER = {
   },
 
   // Paywall 3 is the plans page (PM-27): the checkout form with the plan these answers point to picked (unless a link
-  // or the home page chose one), marked Best for you, and the line under the headline naming it (PM-30).
+  // or the home page chose one), marked Best for you; no line under the headline (founder, 19 Dec).
   plans() {
     const form = $('checkout'), best = plan();
     if (!HERE.get('plan')) form.elements.plan.value = best;
     form.querySelectorAll('.plan .best').forEach((b) => b.remove());
     form.querySelector(`[name="plan"][value="${best}"]`).closest('label').querySelector('.name').insertAdjacentHTML('beforeend', ' <span class="best">Best for you</span>'); // inside the name: the card is a grid
-    // Set as the page opens; rolls only when it changes after that (the period or an answer), as the app's line does.
-    const sub = $('plans-sub'), line = m.plansLine(m.savings(perDay(), counted()).videosPerMonth, best);
-    if (!sub.dataset.shown || !window.rollText) { sub.textContent = line; sub.dataset.shown = '1'; } else window.rollText(sub, line);
     measureFeats();
     form.dispatchEvent(new Event('change')); // checkout.js re-renders the total and the button for the plan
     track('start_checkout_opened', { plan: form.elements.plan.value });

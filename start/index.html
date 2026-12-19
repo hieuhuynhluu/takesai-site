@@ -22,16 +22,18 @@
 <link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=96ad520d">
 <link rel="stylesheet" href="../checkout/checkout.css?v=9af1e0e1">
-<link rel="stylesheet" href="start.css?v=b4fa3e58">
+<link rel="stylesheet" href="start.css?v=66508fec">
 <script src="../assets/exp.js?v=593f455e"></script>
 <script>
-  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=130393d9 puts that step up.
-  if (location.hash && location.hash !== '#campaigns') document.documentElement.classList.add('s-wait');
+  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=7eca6a03 puts that step up.
+  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=7eca6a03 too, so it never shows 3 first.
+  var saved; try { saved = JSON.parse(sessionStorage.getItem('takesai.start') || 'null'); } catch (e) {}
+  if ((location.hash && location.hash !== '#campaigns') || (saved && saved.campaigns != null && saved.campaigns !== 3)) document.documentElement.classList.add('s-wait');
 </script>
-<script src="../assets/site.js?v=0ef5eb2e" defer></script>
+<script src="../assets/site.js?v=71bdb299" defer></script>
 <script src="../checkout/checkout.js?v=71759b00" defer></script>
-<script type="module" src="flow.js?v=130393d9"></script>
-<link rel="modulepreload" href="maths.js?v=26f479ed"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
+<script type="module" src="flow.js?v=7eca6a03"></script>
+<link rel="modulepreload" href="maths.js?v=e9199e85"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
 </head>
 <body class="start">
 
@@ -50,8 +52,9 @@
   <div class="s-body">
     <h1 id="campaigns-h" tabindex="-1">How many campaigns are you on right now?</h1>
     <div class="o-slider">
-      <p class="o-val" aria-hidden="true"><b id="campaigns-n">1</b> <span id="campaigns-u"></span></p>
-      <div class="o-wake" id="campaigns-w"><input class="o-range" id="campaigns-r" type="range" min="0" max="1" step="1" aria-label="Campaigns you are on"></div>
+      <!-- Drawn at the default, 3 (maths.js?v=e9199e85 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=7eca6a03 runs, question 1 is already on screen (founder, 19 Dec). -->
+      <p class="o-val" aria-hidden="true"><b id="campaigns-n">3</b> <span id="campaigns-u">campaigns</span></p>
+      <div class="o-wake" id="campaigns-w"><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major at"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><input class="o-range" id="campaigns-r" type="range" min="0" max="6" step="1" value="2" aria-label="Campaigns you are on" aria-valuetext="3 campaigns"></div>
       <p class="o-ends" aria-hidden="true"><span>1</span><span>7 or more</span></p>
     </div>
   </div>
@@ -137,7 +140,7 @@
 <!-- Screen 11 (066, the founder's pick 2026-12-16; App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): back to front, a red
      light on the floor, the campaigns they are on (inner ring), the inbox, then the ones they have room for spiral out to the
      front (outer ring; a "+N" tile past ten). The badge counts down as the legend counts up; past 20 both say "20+" (OB-48).
-     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=130393d9 inbox() builds and runs it. -->
+     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=7eca6a03 inbox() builds and runs it. -->
 <section class="s-step s-centre o-inbox" data-step="inbox" aria-labelledby="inbox-h" hidden>
   <div class="s-body">
     <div class="o-sky" id="inbox-sky" aria-hidden="true">
@@ -177,7 +180,6 @@
 <section class="s-step o-pw o-plans checkout" data-step="plans" aria-labelledby="plans-h" hidden>
   <div class="s-body">
     <h1 id="plans-h" tabindex="-1">Editing done for every campaign</h1>
-    <p class="s-lead" id="plans-sub">Pro covers your month: 100 advanced edits.</p>
   <form id="checkout" class="picker" aria-labelledby="plans-h">
   <!-- Black Friday (spec 012): shown by checkout.js only while SALE is on and inside the sale's times. -->
   <p class="sale-note" id="sale-note" hidden><strong>Black Friday: 50% off your first year</strong> on yearly plans. <span id="countdown" role="timer"></span></p>
@@ -193,19 +195,19 @@
     <legend class="vh">Plan</legend>
     <label class="plan"><input type="radio" name="plan" value="starter">
       <b class="name">Starter</b>
-      <span class="price"><span class="m"><b>$29.99</b> <small>a month</small></span><span class="y"><b>$287.99</b> <small>a year, $23.99 a month</small></span></span>
+      <span class="price"><span class="m"><b>$29.99</b><i>/mo</i></span><span class="y"><b>$287.99</b><i>/yr</i><small>$23.99 a month</small></span></span>
       <span class="what">30 advanced edits a month</span>
       <ul class="feat"><li>150 basic cuts a month</li><li class="no">No batching</li></ul>
     </label>
     <label class="plan"><input type="radio" name="plan" value="pro" checked>
       <b class="name">Pro</b>
-      <span class="price"><span class="m"><b>$89.99</b> <small>a month</small></span><span class="y"><b>$863.99</b> <small>a year, $71.99 a month</small></span></span>
+      <span class="price"><span class="m"><b>$89.99</b><i>/mo</i></span><span class="y"><b>$863.99</b><i>/yr</i><small>$71.99 a month</small></span></span>
       <span class="what">100 advanced edits a month</span>
       <ul class="feat"><li>Unlimited basic cuts</li><li>Batching</li></ul>
     </label>
     <label class="plan"><input type="radio" name="plan" value="ultimate">
       <b class="name">Ultimate</b>
-      <span class="price"><span class="m"><b>$199.99</b> <small>a month</small></span><span class="y"><b>$1,919.99</b> <small>a year, $159.99 a month</small></span></span>
+      <span class="price"><span class="m"><b>$199.99</b><i>/mo</i></span><span class="y"><b>$1,919.99</b><i>/yr</i><small>$159.99 a month</small></span></span>
       <span class="what">240 advanced edits a month</span>
       <ul class="feat"><li>Unlimited basic cuts</li><li>Batching</li></ul>
     </label>
@@ -233,13 +235,16 @@
       <li class="total due" id="due" aria-live="polite"><strong id="due-now">$0 today.</strong> <span id="due-then"></span></li>
     </ul></div>
 
+  </div>
+  <!-- The button floats at the bottom of the screen, always in view, with the renewal box over it, as in the app (founder, 19 Dec: "make the CTA floating and sticky at the bottom so it's always visible"). It stays inside the form so the box still gates the button. -->
+  <div class="pw-foot">
+    <div class="msg" id="msg" role="alert"></div>
     <label class="consent" id="consent" hidden><input type="checkbox" name="renews" required> I understand my plan renews automatically until I cancel.</label>
     <button class="btn btn-cut" id="start" type="submit" data-track="checkout_start" disabled hidden>Start free trial</button>
     <div class="soon" id="soon" hidden>
       <p>Web checkout opens soon.</p>
       <a class="btn btn-cut" href="../beta/" data-track="download">Get the TakesAI beta</a>
     </div>
-    <div class="msg" id="msg" role="alert"></div>
   </div>
 
   <noscript>

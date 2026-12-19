@@ -21,18 +21,30 @@
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=96ad520d">
-<link rel="stylesheet" href="assets/home.css?v=1f242b44">
+<link rel="stylesheet" href="assets/home.css?v=8bb551bf">
 <script src="assets/exp.js?v=593f455e"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
   var d = document.documentElement, go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('ready'); }); }); };
   d.classList.add('js');
-  if (window.WebGLRenderingContext) d.classList.add('w3'); // the ring's flat phones wait for the 3D ones (home.js)
+  if (window.WebGLRenderingContext) { // the ring's flat phones wait for the 3D ones (home.js)
+    d.classList.add('w3');
+    // The 3D phones' code and model fetched from the start, behind the page's own files (founder, 19 Dec: "Is there ANY way
+    // to make it load faster"): on a phone's line they had waited for the page's load and come in at about 9 s.
+    // With them the clips' first frames, which the 3D screens show until each clip plays (ring3d.src.js).
+    var c = 'assets/canvas/ring-', st = ['gsl', 'iy', 'hd'].reduce(function (a, k) { return a.concat([[c + k + '-before.jpg', 'image'], [c + k + '-after.jpg', 'image']]); }, []);
+    [['assets/ring3d.js?v=7f2efadf'], ['assets/phone.glb', 'fetch']].concat(st).forEach(function (x) {
+      var l = document.createElement('link'); l.rel = x[1] ? 'preload' : 'modulepreload'; l.href = x[0]; l.fetchPriority = 'low';
+      if (x[1]) l.as = x[1];
+      if (x[1] === 'fetch') l.crossOrigin = 'anonymous'; // as three.js's loader fetches it, so the copy is used
+      document.head.appendChild(l);
+    });
+  }
   Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
 })();
 </script>
-<script src="assets/site.js?v=0ef5eb2e" defer></script>
-<script src="assets/home.js?v=4a9e7215" defer></script>
+<script src="assets/site.js?v=71bdb299" defer></script>
+<script src="assets/home.js?v=2a29b1ed" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -294,25 +306,16 @@
 </section>
 
 <!-- The ring (hero direction C, founder 16 Dec: "I also like C for the hero so build that to full fidelity"; board in
-     docs/marketing/site-066/premium/hero-board/). Four phones on one turning ring, as on the app's welcome screen. The front
-     one is the founder's take about Compound, their own app: the take as TakesAI cut it (before) and the finished video
-     (after), one clock, the after drawn right of a seam the visitor drags or flicks (it glides to the edge). The other three
-     are the app's own format examples (app/assets/formats, app/src/features/style/chat/formats.ts: names and lines as the
-     app shows them). Without script: the front phone shows both halves at the seam's middle and the ring stands still.
-     Stand-in until the reshoot (docs/marketing/website-reshoot-list.md). -->
+     docs/marketing/site-066/premium/hero-board/). Three phones on one turning ring, as on the app's welcome screen, each
+     a before and after on one clock, the after drawn right of a seam the visitor drags or flicks (it glides to the edge):
+     the app's format examples Green screen list and Illustrated yapping (app/assets/formats), and Hook + demo, the
+     founder's raw reaction and demo of TakesAI against its cut (copy-v1, M-173; tools/ring3d/hook-demo-clips.py).
+     Without script: the front phone shows both halves at the seam's middle and the ring stands still. -->
 <section class="ring-sec" id="demo" aria-labelledby="demo-h">
   <h2 id="demo-h" class="sr">Campaign videos edited by TakesAI</h2>
   <div class="ring" id="ring" role="group" aria-roledescription="carousel" aria-label="Campaign videos">
     <i class="ring-glow" aria-hidden="true"></i>
-    <figure class="rc" data-s="0" data-name="A real one: your take, then the cut"><div class="dev"><div class="bezel"><span class="scr wipe" id="wipe">
-      <video id="ba-before" src="assets/canvas/hero-before.mp4?v=689abf2c" data-flat-poster="assets/canvas/hero-before.webp?v=28190ad9" muted playsinline loop preload="metadata" aria-label="Before: the take"></video>
-      <video id="ba-after" class="after" src="assets/canvas/hero-after.mp4?v=1191e50b" data-flat-poster="assets/canvas/hero-after.webp?v=8e9b9206" muted playsinline loop preload="metadata" aria-label="After: the finished video"></video>
-      <span class="chip l" aria-hidden="true">Raw take</span><span class="chip r" aria-hidden="true">The cut</span>
-      <span class="seam" aria-hidden="true"><i></i></span>
-      <input class="seam-in" id="seam" type="range" min="0" max="100" step="1" value="50" aria-label="Compare the raw take and the cut: slide right to see more of the raw take" aria-valuetext="Half and half">
-      <button class="snd" id="ba-snd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
-    </span><i class="isl"></i></div></div></figure>
-    <figure class="rc" data-s="1" data-name="Green screen list"><div class="dev"><div class="bezel"><span class="scr wipe">
+    <figure class="rc" data-s="0" data-name="Green screen list"><div class="dev"><div class="bezel"><span class="scr wipe">
       <video src="assets/canvas/ring-gsl-before.mp4?v=fb299f6e" data-flat-poster="assets/canvas/ring-gsl-before.jpg?v=1371ba5e" muted playsinline loop preload="none" aria-label="Before: the take"></video>
       <video class="after" src="assets/canvas/ring-gsl-after.mp4?v=b4d981a2" data-flat-poster="assets/canvas/ring-gsl-after.jpg?v=7e605b8d" muted playsinline loop preload="none" aria-label="After: the finished video"></video>
       <span class="chip l" aria-hidden="true">Raw take</span><span class="chip r" aria-hidden="true">The cut</span>
@@ -320,7 +323,7 @@
       <input class="seam-in" type="range" min="0" max="100" step="1" value="50" aria-label="Compare the raw take and the cut: slide right to see more of the raw take" aria-valuetext="Half and half">
       <button class="snd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
     </span><i class="isl"></i></div></div></figure>
-    <figure class="rc" data-s="2" data-name="Illustrated yapping"><div class="dev"><div class="bezel"><span class="scr wipe">
+    <figure class="rc" data-s="1" data-name="Illustrated yapping"><div class="dev"><div class="bezel"><span class="scr wipe">
       <video src="assets/canvas/ring-iy-before.mp4?v=ad9987cd" data-flat-poster="assets/canvas/ring-iy-before.jpg?v=588fb263" muted playsinline loop preload="none" aria-label="Before: the take"></video>
       <video class="after" src="assets/canvas/ring-iy-after.mp4?v=0d5bf5c4" data-flat-poster="assets/canvas/ring-iy-after.jpg?v=048e8ecc" muted playsinline loop preload="none" aria-label="After: the finished video"></video>
       <span class="chip l" aria-hidden="true">Raw take</span><span class="chip r" aria-hidden="true">The cut</span>
@@ -328,9 +331,17 @@
       <input class="seam-in" type="range" min="0" max="100" step="1" value="50" aria-label="Compare the raw take and the cut: slide right to see more of the raw take" aria-valuetext="Half and half">
       <button class="snd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
     </span><i class="isl"></i></div></div></figure>
+    <figure class="rc" data-s="1" data-name="Hook + demo"><div class="dev"><div class="bezel"><span class="scr wipe">
+      <video src="assets/canvas/ring-hd-before.mp4?v=f630069d" data-flat-poster="assets/canvas/ring-hd-before.jpg?v=be6565d5" muted playsinline loop preload="none" aria-label="Before: the raw take and demo"></video>
+      <video class="after" src="assets/canvas/ring-hd-after.mp4?v=c32c4a1d" data-flat-poster="assets/canvas/ring-hd-after.jpg?v=5f32c3df" muted playsinline loop preload="none" aria-label="After: the finished video"></video>
+      <span class="chip l" aria-hidden="true">Raw take</span><span class="chip r" aria-hidden="true">The cut</span>
+      <span class="seam" aria-hidden="true"><i></i></span>
+      <input class="seam-in" type="range" min="0" max="100" step="1" value="50" aria-label="Compare the raw take and the cut: slide right to see more of the raw take" aria-valuetext="Half and half">
+      <button class="snd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
+    </span><i class="isl"></i></div></div></figure>
   </div>
   <div class="ring-cap">
-    <p class="fname" id="ring-name" aria-live="polite">A real one: your take, then the cut</p>
+    <p class="fname" id="ring-name" aria-live="polite">Green screen list</p>
     <div class="pager" id="pager" role="group" aria-label="Choose a video"></div>
   </div>
 </section>
@@ -369,7 +380,7 @@
           </span>
           <span class="hw-row2">
             <i class="ic" style="--k:3;--r:-14deg"><img src="assets/canvas/how-ecogpt-icon.webp?v=bff2b7ee" alt="" loading="lazy"></i>
-            <i class="ac" style="--k:4;--r:-4deg"><img src="assets/canvas/how-ecogpt-icon.webp?v=bff2b7ee" alt="" loading="lazy"><span><b>EcoGPT</b><small>Productivity</small><small class="rt"><s style="--v:0.956">★★★★★</s> 4.8 (14.8K)</small></span><em>GET</em></i>
+            <i class="ac" style="--k:4;--r:-4deg"><img src="assets/canvas/how-ecogpt-icon.webp?v=bff2b7ee" alt="" loading="lazy"><span><b>EcoGPT</b><small>Productivity</small><small class="rt"><s style="--v:0.956">★★★★★</s> 4.8 (15K)</small></span><em>GET</em></i>
           </span>
         </span>
         </span>

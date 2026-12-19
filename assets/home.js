@@ -242,12 +242,18 @@
     b.addEventListener('click', function () { turn(i); hold(); }); pager.appendChild(b); return b;
   });
   // Every phone plays while the ring is in view (founder, 16 Dec), not only the front one.
-  // From the page's load on (index.html has no autoplay on them): 3.4 MB of clips fetched with the page held its words
-  // back on a phone's line (Lighthouse, mobile). Their posters are their first frames, so nothing changes on screen.
-  var loaded = document.readyState === 'complete';
-  if (!loaded) addEventListener('load', function () { loaded = true; playFront(); }, { once: true });
+  // Once the ring shows (flat below), after the page's first paint (index.html has no autoplay on them): clips fetched with
+  // the page held its words back on a phone's line (Lighthouse, mobile), and fetched before the 3D phones they held those
+  // back (founder, 19 Dec: "Is there ANY way to make it load faster"). Until a clip plays, its screen shows its first frame.
+  var loaded = false, painted = function (f) { requestAnimationFrame(function () { setTimeout(f, 0); }); };
+  // The front phone's two clips first; the side ones once it can play, so the line goes to the clip in view (once warm,
+  // every clip plays, as before).
+  var warm = false;
   function playFront() {
-    cards.forEach(function (c) { c.querySelectorAll('video').forEach(function (v) { if (seen && !reduce && loaded && !document.hidden) go(v); else v.pause(); }); });
+    var fv = [].slice.call(cards[cur].querySelectorAll('video'));
+    if (!warm && fv.every(function (v) { return v.readyState >= 3; })) warm = true;
+    if (!warm && loaded) fv.forEach(function (v) { v.addEventListener('canplay', playFront, { once: true }); });
+    cards.forEach(function (c, i) { c.querySelectorAll('video').forEach(function (v) { if (seen && !reduce && loaded && !document.hidden && (warm || i === cur)) go(v); else v.pause(); }); });
   }
   // The app's ring (WelcomeRing.tsx, ring.ts; founder, 16 Dec: "like the app where it rotates behind each other"):
   // three phones on one circle. `pos` is the ring's place in phones; each phone's place comes from its angle on the
@@ -266,20 +272,30 @@
   // line, then the flat frame.
   // The ring's posters (index.html data-flat-poster) only for the flat phones: the 3D ones draw the clips' own frames, and
   // six posters fetched with the page held its words back on a phone's line (Lighthouse, mobile).
+  // The entrance (founder, 19 Dec: "They blink in and then float up a bit"): each phone fades in as it rises, the front
+  // one first and the sides 70 ms after, the flat phones and the 3D ones alike (ring3d.js reads the rise from _pose).
+  // Its clock moves by frames, at most 34 ms a frame: the first frames after the 3D phones show can be slow (the clips'
+  // first uploads), and a wall clock jumped those, so the phones popped in.
+  var inT0 = 0, inT = 0, IN_MS = 560, IN_FADE = 520, IN_STEP = 70, IN_RISE = 20;
+  var entering = function () { return inT0 && inT < IN_MS + 2 * IN_STEP; };
   var flat = function () {
     if (!ring.classList.contains('d3')) ring.querySelectorAll('video[data-flat-poster]').forEach(function (v) { v.poster = v.dataset.flatPoster; });
+    if (!inT0) { inT0 = performance.now(); ring.classList.add('in'); render(); run(); } // the entrance, before the ring is unhidden: its first frame is at 0
     document.documentElement.classList.remove('w3');
+    if (!loaded) painted(function () { loaded = true; playFront(); tick(); if (seen) sweep(cards[cur]); }); // the turns and the seam's sweep start as it shows, not while it waits unseen
   };
   if (!ring3d || !window.WebGLRenderingContext) flat(); else {
     setTimeout(flat, 8000);
-    // After the page's first paint and load, when the main thread is free: three.js and the model held the hero's
+    // After the page's first paint, when the main thread is free: three.js and the model held the hero's
     // words back by seconds on a phone (Lighthouse, mobile).
     var go3d = function () { import(ring3d).then(function (m) { return m.start(ring, cards, new URL('phone.glb', ring3d).href); }).then(flat, flat); };
     var idle = function () { (window.requestIdleCallback || setTimeout)(go3d, { timeout: 600 }); };
-    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+    painted(idle); // its code and model are already on the way (index.html's head)
   }
   function render() {
-    var u = unit(), G = 85 * u, P0 = 900 * u;
+    var u = unit(), G = 85 * u, P0 = 900 * u, cv = ring.querySelector('canvas');
+    // The 3D phones' canvas fades on the same clock while the entrance runs; after it, home.css's rule holds it at 1.
+    if (cv) { var on3 = entering() && ring.classList.contains('d3'); cv.style.transition = on3 ? 'none' : ''; cv.style.opacity = on3 ? (0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, inT / IN_FADE))).toFixed(3) : ''; }
     // The app's glow (WelcomeRing styles.glow), in front of the side and back phones and behind the front one: z-index
     // 2 between their ranks, and for WebKit's depth sort half a radius back, between the front (0) and the sides.
     glow.style.transform = 'perspective(' + P0.toFixed(0) + 'px) translateZ(' + (-G).toFixed(2) + 'px) scale(' + ((P0 + G) / P0).toFixed(4) + ')';
@@ -291,13 +307,15 @@
       // perspective takes off, so it looks the same as the app. WebKit sorts 3D layers by depth and can ignore z-index:
       // with no depth a side phone's turned plane crossed the front one and showed through its screen (founder, 16 Dec).
       var P = 900 * u, z = (co - 1) * 170 * u, k = (P - z) / P;
+      var ip = inT0 ? Math.min(1, Math.max(0, (inT - Math.min(2, Math.round(mine)) * IN_STEP) / IN_MS)) : 1, fp = inT0 ? Math.min(1, Math.max(0, (inT - Math.min(2, Math.round(mine)) * IN_STEP) / IN_FADE)) : 1;
+      var Y = reduce ? 0 : IN_RISE * Math.pow(1 - ip, 3), A = 0.5 - 0.5 * Math.cos(Math.PI * fp); // the rise eases out; the fade eases in and out, so no frame jumps
       // The turn: 32 deg a place, as the app, then back to face on at the back of the ring (o = 1.5), so a phone crossing
       // it never flips from one side's angle to the other's (founder, 16 Dec: "a continuous path"); smooth at o = 1.
       var t = Math.max(0, Math.abs(o) - 1) / 0.5, rot = t ? -Math.sign(o) * (32 + 16 * t - 48 * t * t) : -o * 32;
-      c.style.transform = 'perspective(' + P.toFixed(0) + 'px) translate3d(' + (Math.sin(th) * 170 * u * k).toFixed(2) + 'px,0,' + z.toFixed(2) + 'px) scale(' + ((0.68 + 0.32 * (co + 0.5) / 1.5) * k).toFixed(4) + ') rotateY(' + rot.toFixed(2) + 'deg)';
+      c.style.transform = 'perspective(' + P.toFixed(0) + 'px) translate3d(' + (Math.sin(th) * 170 * u * k).toFixed(2) + 'px,' + (Y * k).toFixed(2) + 'px,' + z.toFixed(2) + 'px) scale(' + ((0.68 + 0.32 * (co + 0.5) / 1.5) * k).toFixed(4) + ') rotateY(' + rot.toFixed(2) + 'deg)';
       c.style.filter = 'brightness(' + (1 - 0.45 * (1 - light)).toFixed(3) + ') saturate(' + (1 - 0.35 * (1 - light)).toFixed(3) + ')';
-      c._pose = { X: Math.sin(th) * 170 * u, z: z, k: k, S: 0.68 + 0.32 * (co + 0.5) / 1.5, rot: rot, light: 1 - 0.45 * (1 - light) };
-      c.style.opacity = op.toFixed(3); c.style.setProperty('--f', Math.max(0, 1 - Math.abs(o) * 2.5).toFixed(3)); c.style.zIndex = behind === n - 1 ? 3 : 1; // the front phone over the glow (2), every other phone under it c.style.pointerEvents = op < 0.05 ? 'none' : '';
+      c._pose = { X: Math.sin(th) * 170 * u, z: z, k: k, S: 0.68 + 0.32 * (co + 0.5) / 1.5, rot: rot, light: 1 - 0.45 * (1 - light), Y: Y };
+      c.style.opacity = (op * A).toFixed(3); c.style.setProperty('--f', Math.max(0, 1 - Math.abs(o) * 2.5).toFixed(3)); c.style.zIndex = behind === n - 1 ? 3 : 1; // the front phone over the glow (2), every other phone under it c.style.pointerEvents = op < 0.05 ? 'none' : '';
     });
   }
   function face(force) { // the phone at the ring's place comes to the front
@@ -310,16 +328,17 @@
   }
   function frame(t) {
     var dt = last ? Math.min(64, t - last) : 16; last = t;
+    if (entering()) inT += Math.min(34, dt);
     if (!sw || !sw.on) { pos += (target - pos) * (1 - Math.pow(0.88, dt / (1000 / 60))); if (Math.abs(target - pos) < 0.001) pos = target; }
     render(); face();
-    raf = (sw && sw.on) || pos !== target ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+    raf = (sw && sw.on) || pos !== target || entering() ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
   }
-  function run() { if (reduce && !(sw && sw.on)) { pos = target; render(); face(); return; } if (!raf) raf = requestAnimationFrame(frame); }
+  function run() { if (reduce && !(sw && sw.on) && !entering()) { pos = target; render(); face(); return; } if (!raf) raf = requestAnimationFrame(frame); }
   function turn(i) { var at = Math.round(pos); target = at + offsetOf(mod(i, n), at); run(); }
   // The pager (founder, 16 Dec: "both pills fill up at once"): only the current pill fills, over the 7 s to the next
   // turn; the one before is a dot at once. Paused (a pointer on the ring, focus) or taken over, the pill shows full.
   function tick() {
-    clearInterval(auto); auto = 0; if (seen && !held && !reduce && !document.hidden) auto = setInterval(function () { turn(cur + 1); }, 7000);
+    clearInterval(auto); auto = 0; if (seen && loaded && !held && !reduce && !document.hidden) auto = setInterval(function () { turn(cur + 1); }, 7000);
     dots.forEach(function (d, i) { var f = d.firstChild; f.classList.remove('run'); if (i === cur && auto) { void f.offsetWidth; f.classList.add('run'); } });
   }
   function hold() { held = true; tick(); } // once the visitor picks, the ring stays where they put it
@@ -404,7 +423,7 @@
     // The authored moment: the first time a phone is in front and in view, its seam sweeps from the take to the cut.
     wipe.sweep = function () { if (wipe.swept || reduce) return; wipe.swept = true; setTimeout(function () { if (!drag) glide(0, 1600); }, 700); };
   }
-  function sweep(card) { var wp = card.querySelector('.wipe'); if (wp && wp.sweep && !document.hidden) wp.sweep(); }
+  function sweep(card) { var wp = card.querySelector('.wipe'); if (loaded && wp && wp.sweep && !document.hidden) wp.sweep(); }
   cards.forEach(function (c) { var wp = c.querySelector('.wipe'); if (wp) wiper(wp); });
   render(); face(true);
   new IntersectionObserver(function (es, o) { if (!es[0].isIntersecting) return; o.disconnect(); sweep(cards[cur]); }, { threshold: 0.5 }).observe(ring);
