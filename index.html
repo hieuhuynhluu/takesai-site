@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=ea5c9814">
-<link rel="stylesheet" href="assets/home.css?v=a36af127">
+<link rel="stylesheet" href="assets/home.css?v=99c3126f">
 <script src="assets/exp.js?v=593f455e"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
@@ -44,7 +44,7 @@
 })();
 </script>
 <script src="assets/site.js?v=b27423f9" defer></script>
-<script src="assets/home.js?v=aa072cc5" defer></script>
+<script src="assets/home.js?v=0a79915a" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -364,18 +364,18 @@
 <section class="sec" id="how" aria-labelledby="how-h">
   <div class="sec-head" data-r><h2 id="how-h">Here’s how it works</h2></div>
   <!-- Each step is a working piece of the app's own UI, no phone and no finished video (the next section has both;
-       agreed with the features session, 16 Dec). 1: the folder's "Add from a link" sheet (library/LinkSheet.tsx);
+       agreed with the features session, 16 Dec). 1: the folder's "Find the app" sheet (library/LinkSheet.tsx, spec 113), a
+       search that really asks the App Store from the visitor's browser;
        2: the Send step's Format group (batch/send/SendStep.tsx) and the + menu's "Copy a video"; 3: the pushes from
        worker/cutengine/push.py folding into the batch one. The markup is each piece's end state; home.js plays it. -->
   <ol class="cards3">
-    <li class="card3 spot" data-r><span class="n">1</span><h3>Add your app once</h3><p>Paste its App Store or Google Play link. The icon, screenshots and app card go in a folder for every video.</p>
-      <figure class="hw hw-link" data-s="saved" aria-label="EcoGPT added from its App Store link: its icon, screenshots and app card, saved in the EcoGPT folder">
-        <span class="hw-sheet" aria-hidden="true">
-          <span class="hw-sh">Add from a link</span>
-          <span class="hw-in"><span class="hw-url">apps.apple.com/app/ecogpt</span><i class="hw-caret"></i></span>
-          <span class="hw-card"><img src="assets/canvas/how-ecogpt-icon.webp?v=bff2b7ee" alt="" width="40" height="40" loading="lazy"><span><b class="nm">EcoGPT</b><small class="st">App Store</small></span></span>
-          <span class="hw-foot">Adds its icon, screenshots and an app card.</span>
-          <span class="hw-add"><span class="a1">Add</span><i class="sp"></i><span class="a2"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg>Added</span></span>
+    <li class="card3 spot" data-r><span class="n">1</span><h3>Add your app once</h3><p>Search for it, or type its website. The icon, screenshots and app card go in a folder for every video.</p>
+      <figure class="hw hw-link" data-s="saved" aria-label="Find your app: EcoGPT's icon, screenshots and app card, saved in the EcoGPT folder">
+        <span class="hw-sheet">
+          <span class="hw-sh" aria-hidden="true">Find the app</span>
+          <label class="hw-in"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><input class="hw-q" type="search" placeholder="Search apps or type a website" aria-label="Search the App Store or type a website" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"><i class="sp" aria-hidden="true"></i></label>
+          <span class="hw-list"><span class="hw-hint">Apps from the App Store, or a website for a web app.</span></span>
+          <span class="vh" role="status"></span>
         </span>
         <span class="hw-folder" aria-hidden="true">
           <span class="hw-fh"><b>EcoGPT</b><small class="ct">5 assets</small></span>
@@ -386,10 +386,11 @@
           </span>
           <span class="hw-row2">
             <i class="ic" style="--k:3;--r:-14deg"><img src="assets/canvas/how-ecogpt-icon.webp?v=bff2b7ee" alt="" loading="lazy"></i>
-            <i class="ac" style="--k:4;--r:-4deg"><img src="assets/canvas/how-ecogpt-icon.webp?v=bff2b7ee" alt="" loading="lazy"><span><b>EcoGPT</b><small>Productivity</small><small class="rt"><s style="--v:0.956">★★★★★</s> 4.8 (15K)</small></span><em>GET</em></i>
+            <i class="ac" style="--k:4;--r:-4deg"><img src="assets/canvas/how-ecogpt-icon.webp?v=bff2b7ee" alt="" loading="lazy"><span><b>EcoGPT</b><small class="gn">Productivity</small><small class="rt"><s style="--v:0.956">★★★★★</s> <span>4.8 (15K)</span></small></span><em>GET</em></i>
           </span>
+          <span class="hw-web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg><small></small></span>
         </span>
-        </span>
+        <button class="hw-try t" type="button">Try your app</button><a class="hw-try g not-app" href="start/?src=home" data-track="quiz_start">Get the app</a>
         <button class="hw-re" type="button" aria-label="Play step 1 again">Replay</button>
       </figure></li>
     <li class="card3 spot" data-r style="--d:.08s"><span class="n">2</span><h3>Send your raw takes</h3><p>Flubs and several takes are fine. Pick a format, or match the one you were given from any video.</p>

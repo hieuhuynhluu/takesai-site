@@ -498,7 +498,7 @@
      so with reduced motion or no script each step already shows what it does. ---------- */
   (function () {
     var how = $('how');
-    if (!how || reduce) return;
+    if (!how) return;
     var later = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
     // Scramble text (dqnamo's Scramble Text), kept quiet: letters settle left to right with only a short edge of dim
     // letters ahead of them (WIN), changing every other frame; used once, on the app's name when it's found.
@@ -530,32 +530,123 @@
       var go = function () { var id = ++n; fig.classList.remove('end'); step(li, ms); run(function () { return id === n; }).then(function () { if (id === n) { fig.classList.add('end'); done(li); } }); };
       var seen = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { seen.disconnect(); go(); } }, { threshold: 0.6 });
       seen.observe(fig);
-      var re = fig.querySelector('.hw-re'); if (re) re.addEventListener('click', go);
+      var re = fig.querySelector('.hw-re'); if (re) re.addEventListener('click', function () { if (!fig.classList.contains('mine')) go(); });
     }
 
-    // 1: LinkSheet's own steps and words: typed, Add pressed (spinner), looked up (shimmer), found, then the pictures fly into the folder.
-    var link = how.querySelector('.hw-link'), url = link.querySelector('.hw-url'), full = url.textContent,
-      foot = link.querySelector('.hw-foot'), nm = link.querySelector('.nm'), st = link.querySelector('.st'), ct = link.querySelector('.ct');
-    var IDLE = 'An App Store, Google Play or website link.', FOUND = foot.textContent;
-    link.dataset.s = 'type'; url.textContent = ''; foot.textContent = IDLE;
-    play(link, async function (alive) {
-      link.dataset.s = 'type'; url.textContent = ''; foot.textContent = IDLE; nm.textContent = ''; st.textContent = ''; ct.textContent = '0 assets';
-      await later(350);
-      for (var i = 1; i <= full.length; i++) { if (!alive()) return; url.textContent = full.slice(0, i); await later(i < 14 ? 36 : 20); }
-      await later(300); if (!alive()) return;
-      link.dataset.s = 'look'; swap(foot, 'Looking up apps.apple.com…');
-      await later(1200); if (!alive()) return;
-      link.dataset.s = 'found';
-      scramble(nm, 'EcoGPT', 420); st.textContent = 'App Store'; swap(foot, FOUND);
-      await later(1100); if (!alive()) return;
-      link.dataset.s = 'press'; await later(170); if (!alive()) return;
-      link.dataset.s = 'saving'; swap(foot, 'Saving to EcoGPT…');
-      await later(950); if (!alive()) return;
-      link.dataset.s = 'saved'; swap(foot, FOUND);
-      await later(380);
-      for (var k = 1; k <= 5; k++) { if (!alive()) return; ct.textContent = k + (k === 1 ? ' asset' : ' assets'); await later(85); }
-      await later(500);
-    }, 7900);
+    // 1: LinkSheet's search (spec 113), in its words. The visitor's browser asks Apple's App Store search itself (it
+    // answers any site: access-control-allow-origin *); nothing goes to our server and nothing is kept. Picking an
+    // app flies its own icon, screenshots and app card into its folder at once. The demo plays it once with EcoGPT,
+    // from the page's own pictures, so it never waits on the network.
+    var link = how.querySelector('.hw-link'), q = link.querySelector('.hw-q'), list = link.querySelector('.hw-list'), say = link.querySelector('.vh'),
+      folder = link.querySelector('.hw-folder'), ct = folder.querySelector('.ct'), shots = [].slice.call(folder.querySelectorAll('.hw-shots i')),
+      icons = [].slice.call(folder.querySelectorAll('.hw-row2 img')), names = [].slice.call(folder.querySelectorAll('.hw-fh b, .ac b')),
+      gn = folder.querySelector('.gn'), rt = folder.querySelector('.rt'), web = folder.querySelector('.hw-web small');
+    var HINT = list.innerHTML, ECO = { name: 'EcoGPT', dev: 'EcoGPT Inc', genre: 'Productivity', rating: 4.78, count: 15091, icon: icons[0].getAttribute('src'),
+      shots: shots.map(function (i) { return i.firstChild.getAttribute('src'); }) };
+    var COUNTRY = ((/-([a-z]{2})$/i.exec(navigator.language || '') || [])[1] || 'us').toLowerCase(), SEARCH_MS = 200, MIN = 2, LIMIT = 5;
+    var cache = {}, asked = 0, timer = 0, rows = [], demo = 0;
+    var count = function (n) { return n >= 1e6 ? +(n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : '' + n; };
+    var host = function (t) { return t.replace(/^https?:\/\//i, '').split(/[/?#]/)[0]; };
+    // what the app calls an address: a pasted store link, or text that is a website (no spaces, a dot and an ending)
+    var address = function (t) { return /apps\.apple\.com|play\.google\.com/i.test(t) ? 'store' : /^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)*\.[a-z]{2,}(\/\S*)?$/i.test(t) ? 'web' : ''; };
+    var GLOBE = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg>';
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function row(a, onPick) {
+      var b = el('button', 'hw-row'); b.type = 'button';
+      if (a.icon) { var im = el('img'); im.src = a.icon; im.alt = ''; b.appendChild(im); } else { var g = el('span', 'ph'); g.innerHTML = GLOBE; b.appendChild(g); }
+      var t = el('span'); t.appendChild(el('b', '', a.name)); t.appendChild(el('small', '', a.dev));
+      if (a.count) t.appendChild(el('small', '', '★ ' + a.rating.toFixed(1) + ' · ' + count(a.count)));
+      b.appendChild(t);
+      b.setAttribute('aria-label', [a.name, a.dev, a.count ? a.rating.toFixed(1) + ' stars, ' + a.count + ' ratings' : ''].filter(Boolean).join(', '));
+      b.addEventListener('click', function () { b.classList.add('on'); onPick(); });
+      return b;
+    }
+    function put(kids) { list.textContent = ''; kids.forEach(function (k) { list.appendChild(k); }); }
+    function msg(b, s) { var m = el('span', 'hw-msg'); m.appendChild(el('b', '', b)); m.appendChild(el('small', '', s)); return m; }
+    function shim() { var r = el('span', 'hw-row sh'); r.innerHTML = '<span class="ph"></span><span><i style="width:62%"></i><i style="width:38%"></i></span>'; return r; }
+    function fromApple(x) {
+      var sh = (x.screenshotUrls && x.screenshotUrls.length ? x.screenshotUrls : x.ipadScreenshotUrls || []).slice(0, 3);
+      return { name: x.trackName, dev: x.artistName, genre: x.primaryGenreName || 'App Store', rating: x.averageUserRating || 0, count: x.userRatingCount || 0, icon: x.artworkUrl512 || x.artworkUrl100, rowIcon: x.artworkUrl100, shots: sh };
+    }
+    // Apple's answer for t (search, or lookup for a store link's id); null when it didn't answer (offline, or its limit of about 20 a minute)
+    function ask(url) { return fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (j) { return (j.results || []).filter(function (x) { return x.kind === 'software' || x.trackName; }).map(fromApple); }).catch(function () { return null; }); }
+    // the folder takes the picked app's own pictures, and flies them in from the sheet
+    function fly(a, note) {
+      demo++; clearTimeout(timer); link.classList.remove('busy');
+      names.forEach(function (n) { n.textContent = a.name; });
+      folder.classList.toggle('web', !!note); web.textContent = note || '';
+      var n = 0;
+      if (!note) {
+        shots.forEach(function (i, k) { var src = a.shots[k] || ''; i.hidden = !src; if (src) { i.firstChild.src = src; n++; } });
+        icons.forEach(function (im) { im.src = a.icon; }); n += 2;
+        gn.textContent = a.genre; rt.hidden = !a.count;
+        if (a.count) { rt.firstChild.style.setProperty('--v', (a.rating / 5).toFixed(3)); rt.lastChild.textContent = a.rating.toFixed(1) + ' (' + count(a.count) + ')'; }
+      }
+      link.dataset.s = 'saved';
+      ct.textContent = note ? 'In the app' : '0 assets';
+      say.textContent = note ? a.name + '. ' + note : a.name + ' added: its icon, screenshots and app card.';
+      var my = demo;
+      (function roll(k) { if (note || my !== demo || k > n) return; ct.textContent = k + (k === 1 ? ' asset' : ' assets'); setTimeout(function () { roll(k + 1); }, 70); })(1);
+    }
+    var re = link.querySelector('.hw-re');
+    function adopt(a, note) { link.classList.add('mine'); re.textContent = 'Try another'; re.removeAttribute('aria-label'); fly(a, note); }
+    function render(t) {
+      clearTimeout(timer); asked++; link.classList.remove('busy');
+      var kind = address(t), top = null;
+      if (kind) {
+        var play = /play\.google/i.test(t), name = host(t);
+        top = row({ name: kind === 'web' ? 'Use this website' : 'Use this link', dev: kind === 'web' ? name : play ? 'Google Play' : 'App Store' }, function () {
+          var id = /id(\d+)/.exec(t);
+          if (kind === 'web') adopt({ name: name }, 'In the app, TakesAI adds the site’s icon, a picture and page screenshots.');
+          else if (play || !id) adopt({ name: name }, 'In the app, TakesAI reads its store page and adds its icon, screenshots and app card.');
+          else { link.classList.add('busy'); ask('https://itunes.apple.com/lookup?id=' + id[1] + '&country=' + COUNTRY).then(function (r) {
+            link.classList.remove('busy');
+            if (r && r[0]) adopt(r[0]); else put([top, msg('Couldn’t reach the App Store', 'Check your connection. Or type a website, or paste a store link.')]); }); }
+        });
+        return put([top]);
+      }
+      if (t.length < MIN) { list.innerHTML = HINT; rows = []; return; }
+      var done = function (r) {
+        if (r === null) { rows = []; say.textContent = 'Couldn’t reach the App Store'; return put([msg('Couldn’t reach the App Store', 'Check your connection. Or type a website, or paste a store link.')]); }
+        rows = r;
+        say.textContent = r.length ? r.length + (r.length === 1 ? ' app' : ' apps') : 'No App Store apps';
+        if (!r.length) return put([msg('No App Store apps match “' + t + '”', 'For a web app, type its website. For a Google Play app, paste its link.')]);
+        put(r.map(function (a) { return row({ name: a.name, dev: a.dev, rating: a.rating, count: a.count, icon: a.rowIcon }, function () { adopt(a); }); }));
+      };
+      if (cache[t]) return done(cache[t]);
+      if (!list.querySelector('.hw-row:not(.sh)')) put([shim(), shim(), shim()]); // first search; after that, the rows stay while it looks
+      link.classList.add('busy');
+      var id = ++asked;
+      timer = setTimeout(function () {
+        ask('https://itunes.apple.com/search?term=' + encodeURIComponent(t) + '&entity=software&country=' + COUNTRY + '&limit=' + LIMIT).then(function (r) {
+          if (id !== asked) return; // a newer search replaced it
+          link.classList.remove('busy'); if (r) cache[t] = r; done(r);
+        });
+      }, SEARCH_MS);
+    }
+    function open(focus) { demo++; link.dataset.s = 'idle'; q.value = ''; list.innerHTML = HINT; rows = []; if (focus) q.focus({ preventScroll: true }); }
+    q.addEventListener('input', function () { demo++; link.classList.remove('end'); render(q.value.trim()); });
+    q.addEventListener('focus', function () { if (link.dataset.s === 'play') { open(false); } });
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var first = list.querySelector('.hw-row:not(.sh)'); if (first) first.click(); } });
+    link.querySelector('.hw-try.t').addEventListener('click', function () { open(true); });
+    re.addEventListener('click', function () { if (link.classList.contains('mine')) open(true); });
+    if (!reduce) play(link, async function (alive) {
+      var my = ++demo, on = function () { return alive() && my === demo; };
+      link.classList.remove('mine'); re.textContent = 'Replay'; re.setAttribute('aria-label', 'Play step 1 again'); link.dataset.s = 'play'; q.value = ''; list.innerHTML = HINT;
+      await later(250);
+      for (var i = 1; i <= 6; i++) { if (!on()) return; q.value = 'ecogpt'.slice(0, i); await later(55); }
+      if (!on()) return; put([shim(), shim(), shim()]); link.classList.add('busy');
+      await later(420); if (!on()) return;
+      link.classList.remove('busy');
+      put([row({ name: ECO.name, dev: ECO.dev, rating: ECO.rating, count: ECO.count, icon: ECO.icon }, function () {})]);
+      await later(650); if (!on()) return;
+      list.firstChild.classList.add('on');
+      await later(140); if (!on()) return;
+      fly(ECO);
+      await later(900);
+    }, 2600);
+    else link.classList.add('end'); // no demo: Try your app shows under the finished folder
+    if (reduce) return; // steps 2 and 3 only play; their markup already shows the end
 
     // 2: the formats take turns on the take until a visitor picks one; "Copy a video" reads a reference once and adds Your format.
     var fmt = how.querySelector('.hw-fmt'), opts = [].slice.call(fmt.querySelectorAll('.hw-opts button')), mine = fmt.querySelector('[data-k="mine"]'),
