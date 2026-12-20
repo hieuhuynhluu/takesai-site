@@ -1,6 +1,6 @@
 # TakesAI
 
-> TakesAI is a phone app that turns a creator's raw takes plus a campaign's assets into a finished canvas UGC video. It cuts the retakes, ums and dead air, adds word-by-word captions, and lays out the video from the campaign: the app's screen recording beside the creator, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to.
+> TakesAI is a phone app that turns a creator's raw takes plus a campaign's assets into a finished canvas UGC video. It cuts the retakes, ums and dead air, adds captions, and lays out the video from the campaign: the app's screen recording beside the creator, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to.
 
 TakesAI is made for canvas UGC creators: creators who post many short videos about apps and brands for campaigns that pay per video. It edits three formats: illustrated yapping (talking with the app's recording and overlays on screen), hook + demo (a hook, then a screen demo cut to its steps) and green screen list (a list, with you over a picture for each item). With one example video, every edit follows a set format.
 
@@ -14,7 +14,7 @@ TakesAI is made for canvas UGC creators: creators who post many short videos abo
 ## How it works
 
 - Upload your raw takes and get a clean cut back. You can leave the app; a notification says when the cut is ready.
-- The cut comes back with word-by-word captions and a receipt that lists each cut (dead air, ums, stutters, false starts, earlier takes) and how long it was. Tap any line on the receipt and that part comes back.
+- The cut comes back with captions and a receipt that lists each cut (dead air, ums, stutters, false starts, earlier takes) and how long it was. Tap any line on the receipt and that part comes back.
 - A built-in editor trims, splits and moves clips and adds text, overlays, sound and a voiceover. Save to Photos, or share to TikTok or Instagram.
 - Pro and Ultimate cut up to 20 videos at once.
 

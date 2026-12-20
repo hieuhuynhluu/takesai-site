@@ -76,14 +76,14 @@
    "@id": "https://takesai.app/#app",
    "name": "TakesAI",
    "url": "https://takesai.app/",
-   "description": "TakesAI is the video editor for canvas UGC creators. Upload your raw takes and get your campaign videos back edited: the retakes, ums and dead air cut, word-by-word captions on, and the app's screen recording, an overlay for each point, numbered labels, the App Store card and a hook title placed on the right words. Illustrated yapping, hook + demo and green screen list videos, in English and Spanish.",
+   "description": "TakesAI is the video editor for canvas UGC creators. Upload your raw takes and get your campaign videos back edited: the retakes, ums and dead air cut, captions on, and the app's screen recording, an overlay for each point, numbered labels, the App Store card and a hook title placed on the right words. Illustrated yapping, hook + demo and green screen list videos, in English and Spanish.",
    "operatingSystem": "iOS, Android",
    "applicationCategory": "MultimediaApplication",
    "publisher": {
     "@id": "https://takesai.app/#org"
    },
    "image": "https://takesai.app/assets/canvas/hero-after.webp",
-   "featureList": ["Hook title", "An overlay for each point", "Numbered labels", "The app's recording", "Captions, word by word", "Matched to your format", "Hook + demo, cut down", "Batch: a day's takes"],
+   "featureList": ["Hook title", "An overlay for each point", "Numbered labels", "The app's recording", "Captions", "Matched to your format", "Hook + demo, cut down", "Batch: a day's takes"],
    "offers": [
     {
      "@type": "Offer",
@@ -160,7 +160,7 @@
      "name": "What does TakesAI do to my takes?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "It cuts the retakes, ums and dead air and adds word-by-word captions. Then it lays out the video from your campaign: the app’s screen recording beside you, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to."
+      "text": "It cuts the retakes, ums and dead air and adds captions. Then it lays out the video from your campaign: the app’s screen recording beside you, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to."
      }
     },
     {
@@ -439,7 +439,7 @@
           <li role="presentation"><button type="button" role="tab" id="ft-l-pics" aria-controls="ft-p-lay" aria-selected="false" data-pane="lay" data-t="18.3-20 7.9-18.3"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">An overlay for each point</span><span class="dots" aria-hidden="true"></span><span class="v">0:08</span></button></li>
           <li role="presentation"><button type="button" role="tab" id="ft-l-labels" aria-controls="ft-p-lay" aria-selected="false" data-pane="lay" data-t="7.9-20"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">Numbered labels</span><span class="dots" aria-hidden="true"></span><span class="v">0:08</span></button></li>
           <li role="presentation"><button type="button" role="tab" id="ft-l-rec" aria-controls="ft-p-lay" aria-selected="false" data-pane="lay" data-t="20.17-29.7"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">The app’s recording</span><span class="dots" aria-hidden="true"></span><span class="v">0:20</span></button></li>
-          <li role="presentation"><button type="button" role="tab" id="ft-l-caps" aria-controls="ft-p-caps" aria-selected="false" data-pane="caps"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">Captions, word by word</span><span class="dots" aria-hidden="true"></span><span class="v">EN · ES</span></button></li>
+          <li role="presentation"><button type="button" role="tab" id="ft-l-caps" aria-controls="ft-p-caps" aria-selected="false" data-pane="caps"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">Captions</span><span class="dots" aria-hidden="true"></span><span class="v">EN · ES</span></button></li>
           <li role="presentation"><button type="button" role="tab" id="ft-l-fmt" aria-controls="ft-p-fmt" aria-selected="false" data-pane="fmt"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">Matched to your format</span><span class="dots" aria-hidden="true"></span><span class="v">1 example</span></button></li>
           <li role="presentation"><button type="button" role="tab" id="ft-l-hd" aria-controls="ft-p-hd" aria-selected="false" data-pane="hd"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">Hook + demo, cut down</span><span class="dots" aria-hidden="true"></span><span class="v">0:58 → 0:24</span></button></li>
           <li role="presentation"><button type="button" role="tab" id="ft-l-bat" aria-controls="ft-p-bat" aria-selected="false" data-pane="bat"><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg><span class="nm">Batch: a day’s takes</span><span class="dots" aria-hidden="true"></span><span class="v">12 → 12</span></button></li>
@@ -459,11 +459,11 @@
       </div>
       <div class="ft-pane viz" id="ft-p-caps" role="tabpanel" aria-labelledby="ft-l-caps" hidden>
         <div class="ft-capw"><div class="cap-frame" id="capframe" data-style="classic">
-          <video id="capvid" src="assets/canvas/caps.mp4?v=c57bcd9a" data-poster="assets/canvas/caps.webp?v=72e2e1d0" muted loop playsinline preload="none" aria-label="A take playing with word-by-word captions. Tap to pause."></video>
+          <video id="capvid" src="assets/canvas/caps.mp4?v=c57bcd9a" data-poster="assets/canvas/caps.webp?v=72e2e1d0" muted loop playsinline preload="none" aria-label="A take playing with captions. Tap to pause."></video>
           <p class="words" id="capwords" aria-hidden="true"></p>
           <button class="snd" id="capsnd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
         </div></div>
-        <div class="ft-say"><h3>Captions</h3><p>Word by word, English or Spanish, in the app’s styles.</p><div class="styles" role="radiogroup" aria-label="Caption style">
+        <div class="ft-say"><h3>Captions</h3><p>English or Spanish, in the app’s styles.</p><div class="styles" role="radiogroup" aria-label="Caption style">
           <button type="button" role="radio" aria-checked="true" data-style="classic">TikTok Classic</button><button type="button" role="radio" aria-checked="false" data-style="highlight">Highlight</button><button type="button" role="radio" aria-checked="false" data-style="yellow">Yellow word</button><button type="button" role="radio" aria-checked="false" data-style="box">Box</button><button type="button" role="radio" aria-checked="false" data-style="receipt">Receipt</button>
         </div></div>
       </div>
@@ -584,7 +584,7 @@
     <div class="faq" data-r style="--d:.06s">
       <details><summary>What is a canvas UGC video?</summary><p>A short video about one app or brand, posted to a fresh account made for it. The creator usually talks to camera, with the app’s screen recording and overlays on screen. The networks that run these campaigns pay per video, and many count a video only once it’s approved or passes a view count.</p></details>
       <details><summary>What is TakesAI?</summary><p>A phone app for canvas UGC creators. It turns your raw takes and a campaign’s assets into a finished canvas UGC video. It runs on iPhone, and on Android in a Google Play test.</p></details>
-      <details><summary>What does TakesAI do to my takes?</summary><p>It cuts the retakes, ums and dead air and adds word-by-word captions. Then it lays out the video from your campaign: the app’s screen recording beside you, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to.</p></details>
+      <details><summary>What does TakesAI do to my takes?</summary><p>It cuts the retakes, ums and dead air and adds captions. Then it lays out the video from your campaign: the app’s screen recording beside you, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to.</p></details>
       <details><summary>Do edits cut out the dead space?</summary><p>Yes. A basic cut takes out the dead space, the fillers and the mistakes. An advanced edit does all that, then edits the video to your format on top.</p></details>
       <details><summary>Do I still need another editor?</summary><p>For canvas UGC, no. The finished video lands on TakesAI’s own timeline, where you can move or delete any overlay, label or text and change the captions. Then save it to Photos, or share it to TikTok or Instagram.</p></details>
       <details><summary>Does it work in Spanish?</summary><p>Yes. TakesAI cuts and captions takes in English, in Spanish, or both in one take. The app’s own screens are in English.</p></details>
