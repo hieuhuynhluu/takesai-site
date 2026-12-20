@@ -641,7 +641,6 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
 .final h2 { margin: 0; font-size: clamp(2.5rem, 7vw, 5.5rem); font-weight: 720; line-height: 0.98; letter-spacing: -0.04em; }
 .final h2 span { color: var(--text-3); }
 .final .btn { margin-top: 40px; }
-.final .meta { margin: 16px 0 0; }
 
 @media (max-width: 560px) {
   body { font-size: 16px; }
