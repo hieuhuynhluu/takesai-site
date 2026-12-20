@@ -6,6 +6,7 @@
   // Numbers change as the app's do (app/src/ui/rolling-number.tsx, SwiftUI's numericText: a 0.32 s spring with no
   // bounce): what changed leaves half a line, blurred and fading, as the new text arrives; up when the value grows.
   // The start and end the two texts share stay put; a same-length change rolls character by character.
+  var growQ = [];
   window.rollText = function (el, to, up) {
     to = String(to);
     var from = el._to != null ? el._to : el.textContent;
@@ -35,7 +36,6 @@
     el.textContent = to.slice(0, p);
     // Top-aligned, so a cell never makes its line taller (at line-height 1 a baseline inline-block does, and the text
     // lifts while it rolls). The cells inherit everything inline, so a page rule for spans (.o-val span is the unit's size) never reaches them.
-    var grow = [];
     pairs.forEach(function (pr) {
       if (pr[0] === pr[1]) { el.append(pr[1]); return; }
       var cell = document.createElement('span'), inn = document.createElement('span');
@@ -48,20 +48,88 @@
         var out = document.createElement('span'); out.style.cssText = 'font:inherit;letter-spacing:inherit;color:inherit;margin:0 -0.15em;padding:0 0.15em;position:absolute;left:0;top:0;white-space:pre'; out.textContent = pr[0];
         cell.append(out); out.animate([still, move(-d)], { duration: ms, easing: ease, fill: 'forwards' });
       }
-      grow.push([cell, inn, out]);
+      growQ.push([cell, inn, out]);
       el.append(cell);
     });
     el.append(to.slice(to.length - s));
     // A change of length eases the width over, so the text round it slides instead of jumping. Narrower: the old width
     // holds until the old text has all but gone (40% in, at this ease), so it never shows past a pill round it ("20+" to "19").
     // Wider: it opens in half the roll, ahead of the new text, so the new text never lies over the words beside it.
-    grow.forEach(function (g) {
+    // Measured once for every roll started in this task (three prices on one tap), after all their writes: one layout.
+    if (!growQ.on && (growQ.on = true)) queueMicrotask(function () { growQ.on = false; var q = growQ.splice(0); q.map(function (g) {
       var pad = 2 * parseFloat(getComputedStyle(g[1]).paddingLeft) || 0; // the blur's room is not the text's width
-      var w0 = g[2] ? g[2].getBoundingClientRect().width - pad : 0, w1 = g[1].getBoundingClientRect().width - pad;
-      if (Math.abs(w0 - w1) > 0.5) g[0].animate(w1 < w0 ? [{ width: w0 + 'px' }, { width: w0 + 'px', offset: 0.4, easing: ease }, { width: w1 + 'px' }] : [{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: w1 < w0 ? ms * 1.4 : ms * 0.55, easing: w1 < w0 ? 'linear' : ease });
+      return [g, g[2] ? g[2].getBoundingClientRect().width - pad : 0, g[1].getBoundingClientRect().width - pad];
+    }).forEach(function (m) { var g = m[0], w0 = m[1], w1 = m[2];
+      if (Math.abs(w0 - w1) > 0.5) g[0].animate(w1 < w0 ? [{ width: w0 + 'px' }, { width: w0 + 'px', offset: 0.4, easing: ease }, { width: w1 + 'px' }] : [{ width: w0 + 'px' }, { width: w1 + 'px' }], { duration: w1 < w0 ? ms * 1.4 : ms * 0.55, easing: w1 < w0 ? 'linear' : ease }); });
     });
     el._roll = setTimeout(function () { el.textContent = to; }, ms + 30);
   };
+  // "What's an advanced edit?" (the quiz's plans page and the home page's pricing): a popup, a native modal dialog, so
+  // focus stays inside it; Got it, Escape or a tap outside closes it and focus goes back to the link. Its last row says
+  // the picked plan's month (Starter 150 basic cuts; Pro 100 and Ultimate 240 advanced edits).
+  var ADV = { starter: ['150', '30'], pro: ['Unlimited', '100'], ultimate: ['Unlimited', '240'] };
+  document.addEventListener('DOMContentLoaded', function () {
+    var adv = document.getElementById('adv-sheet');
+    if (!adv || !adv.showModal) return;
+    var clips = adv.querySelectorAll('video'), opener = null;
+    document.querySelectorAll('[data-adv-open]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        var pick = link.form && link.form.elements.plan, n = ADV[(pick && pick.value) || 'pro'] || ADV.pro;
+        document.getElementById('adv-basic-n').textContent = n[0]; document.getElementById('adv-adv-n').textContent = n[1];
+        opener = link; adv.showModal();
+        var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        clips.forEach(function (v) { v.currentTime = 0; if (!still) v.play().catch(function () {}); });
+      });
+    });
+    adv.querySelectorAll('[data-adv-close]').forEach(function (b) { b.addEventListener('click', function () { adv.close(); }); });
+    adv.addEventListener('click', function (e) { if (e.target === adv) adv.close(); }); // the backdrop
+    // Tab and Shift-Tab go round inside the popup, never out to the browser's own controls.
+    adv.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = [].filter.call(adv.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (el) { return !el.disabled && el.offsetParent; });
+      if (!f.length) return;
+      // Moved here on every Tab: Safari skips buttons on Tab by default, which let focus out of the popup.
+      var i = f.indexOf(document.activeElement); e.preventDefault();
+      f[i < 0 ? (e.shiftKey ? f.length - 1 : 0) : (i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    });
+    adv.addEventListener('close', function () { clips.forEach(function (v) { v.pause(); }); if (opener) opener.focus({ focusVisible: false }); });
+  });
+  // Plan cards (the quiz's plans page and the home page's pricing, style.css .pcards). Monthly and yearly: each price
+  // rolls from the other period's (rollText, the app's numericText) on a copy over the shown price, so the stacked prices
+  // keep the column's width; every price is measured before anything is written, so a tap costs one layout (the lag the
+  // founder felt, 19 Dec). The picked card opens its lines to their real height, so the card opening grows as the one
+  // closing shrinks and nothing under them moves (founder, 16 Dec); they ease only once measured with the fonts in.
+  function rollPrices(form, yearly) {
+    if (!window.rollText || matchMedia('(prefers-reduced-motion: reduce)').matches || form.matches('.sale-on, .free-on')) return;
+    [].map.call(form.querySelectorAll('.pcards .plan .price'), function (p) {
+      var old = p.querySelector('.roll'); if (old) old.remove();
+      var price = p.querySelector(yearly ? '.y b' : '.m b');
+      return [p, price, price.getBoundingClientRect(), p.getBoundingClientRect()];
+    }).forEach(function (c) {
+      var p = c[0], price = c[1], at = c[2], box = c[3], small = price.parentElement.querySelector('small');
+      var roll = document.createElement('span'); roll.className = 'roll'; roll.setAttribute('aria-hidden', 'true');
+      roll.textContent = p.querySelector(yearly ? '.m b' : '.y b').textContent;
+      p.append(roll); price.style.opacity = '0';
+      // Its line is the price's own glyph box, so the digits sit exactly where the price's do.
+      roll.style.top = (at.top - box.top) + 'px'; roll.style.right = (box.right - at.right) + 'px'; roll.style.lineHeight = at.height + 'px';
+      window.rollText(roll, price.textContent, yearly);
+      if (small) small.animate([{ opacity: 0, filter: 'blur(2px)' }, { opacity: 1, filter: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' });
+      clearTimeout(p._roll); p._roll = setTimeout(function () { roll.remove(); price.style.opacity = ''; }, 360);
+    });
+  }
+  window.measureFeats = function () {}; // the quiz calls it again as its plans step opens: hidden, every list measures 0
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.pcards').forEach(function (cards) {
+      var form = cards.closest('form');
+      if (form) form.addEventListener('change', function (e) { if (e.target.name === 'period') rollPrices(form, e.target.value === 'yearly'); });
+    });
+    var feats = document.querySelectorAll('.pcards .feat');
+    if (!feats.length) return;
+    var measure = function () { feats.forEach(function (f) { f.style.setProperty('--feat-h', f.scrollHeight - parseFloat(getComputedStyle(f).paddingTop) + 11 + 'px'); }); }; // + its 10px padding and 1px rule
+    window.measureFeats = measure; measure(); addEventListener('resize', measure);
+    var set = function () { measure(); requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.add('feat-set'); }); }); };
+    if (document.fonts) document.fonts.ready.then(set); else set();
+  });
   var META_PIXEL_ID = '4650942875177564'; // Meta dataset "takesai.app" in the Takesai business portfolio
   var TIKTOK_PIXEL_ID = 'DBSNPP3C77UCDH70LT8G'; // TikTok pixel "takesai.app" (TakesAI Business Center; AAM and enhanced postback off)
   var TOLT_PUBLIC_KEY = 'pk_CUrZedEBgvsoNZcikqPqnYPs';

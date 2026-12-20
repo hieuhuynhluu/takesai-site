@@ -20,8 +20,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=96ad520d">
-<link rel="stylesheet" href="assets/home.css?v=8bb551bf">
+<link rel="stylesheet" href="style.css?v=22363107">
+<link rel="stylesheet" href="assets/home.css?v=69237f6b">
 <script src="assets/exp.js?v=593f455e"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
@@ -43,8 +43,8 @@
   Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
 })();
 </script>
-<script src="assets/site.js?v=71bdb299" defer></script>
-<script src="assets/home.js?v=2a29b1ed" defer></script>
+<script src="assets/site.js?v=ec03cbd6" defer></script>
+<script src="assets/home.js?v=5a080418" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -165,6 +165,14 @@
     },
     {
      "@type": "Question",
+     "name": "Do edits cut out the dead space?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. A basic cut takes out the dead space, the fillers and the mistakes. An advanced edit does all that, then edits the video to your format on top."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "Do I still need another editor?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -281,7 +289,7 @@
     <nav class="nav-links" aria-label="Main">
       <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="canvas-ugc/">Canvas UGC</a><a class="not-app" href="earn/">Earn</a><a href="support/">Support</a>
     </nav>
-    <a class="btn btn-quiet btn-sm not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI</a>
+    <a class="btn btn-red btn-sm nav-cta not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI</a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><i></i><i></i></button>
   </div>
 </header>
@@ -296,12 +304,10 @@
        Control and test from the canvas storyboard (docs/business-plan-2026-12/website-storyboard.md, section 1). -->
   <h1 data-exp="home-headline" data-variant="control"><span class="line"><span>Editing done for</span></span> <span class="line"><span>every campaign</span></span></h1>
   <h1 data-exp="home-headline" data-variant="test"><span class="line"><span>The AI editor</span></span><span class="line"><span>for canvas UGC</span></span></h1>
-  <p class="sub">Campaign videos edited in your format</p>
-  <div class="act"><!-- the button and its price on one row; stacked on a phone (hero board c-ring.html .act) -->
+  <div class="act"><!-- the one button, no line under it or the headline (founder, 19 Dec: "drop the small text under the header and also the small text under the CTA", so the ring lands above the fold) -->
     <div class="ctas">
-      <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start">Start your 3-day trial</a>
+      <a class="btn btn-red btn-lg not-app" href="start/?src=home" data-track="quiz_start">Start free trial</a>
     </div>
-    <p class="meta not-app">Then from $29.99 a month. Cancel anytime.</p>
   </div>
 </section>
 
@@ -502,41 +508,58 @@
   <div class="price-card" data-r>
     <h2 id="price-h">Try any plan free</h2>
     <form class="picker" id="picker" action="checkout/" method="get">
+      <!-- Compact, about one phone screen (founder, 19 Dec: "make the pricing more compact"): one row of answers, one
+           toggle, one line per plan with its price a month, one short list for the picked plan, one button. -->
       <div class="pick">
         <p class="q" id="q">How many videos do you post a day?</p>
         <div class="chips" role="group" aria-labelledby="q">
-          <button type="button" data-plan="starter" aria-pressed="false">Less than 1 a day</button>
+          <button type="button" data-plan="starter" aria-pressed="false">Less than 1</button>
           <button type="button" data-plan="pro" aria-pressed="true">1 to 3</button>
           <button type="button" data-plan="ultimate" aria-pressed="false">4 or more</button>
         </div>
-        <fieldset class="period">
+        <fieldset class="seg">
           <legend class="sr">Billing period</legend>
-          <span class="thumb" aria-hidden="true"></span>
           <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
-          <label><input type="radio" name="period" value="yearly">Yearly <span class="save"><span aria-hidden="true">−20%</span><span class="sr">, 20% less</span></span></label>
+          <label><input type="radio" name="period" value="yearly">Yearly <small>−20%</small></label>
         </fieldset>
-        <fieldset class="plans">
+        <!-- Paywall 3's cards (start/index.html, style.css?v=22363107 .pcards), shared: change both together. -->
+        <fieldset class="plans pcards">
           <legend class="sr">Plan</legend>
-          <label class="plan"><input type="radio" name="plan" value="starter"><span><span class="nm">Starter</span><span class="ed">30 advanced edits a month</span></span><span class="pr" data-m="29.99" data-y="287.99"><span class="v">$29.99</span><small>a month</small></span></label>
-          <label class="plan"><input type="radio" name="plan" value="pro" checked><span><span class="nm">Pro</span><span class="ed">100 advanced edits a month</span></span><span class="pr" data-m="89.99" data-y="863.99"><span class="v">$89.99</span><small>a month</small></span></label>
-          <label class="plan"><input type="radio" name="plan" value="ultimate"><span><span class="nm">Ultimate</span><span class="ed">240 advanced edits a month</span></span><span class="pr" data-m="199.99" data-y="1919.99"><span class="v">$199.99</span><small>a month</small></span></label>
+          <label class="plan"><input type="radio" name="plan" value="starter">
+            <b class="name">Starter</b>
+            <span class="price"><span class="m"><b>$29.99</b><i>/mo</i></span><span class="y"><b>$287.99</b><i>/yr</i><small>$23.99 a month</small></span></span>
+            <span class="what">30 advanced edits a month</span>
+            <ul class="feat"><li>150 basic cuts a month</li><li class="no">No batching</li></ul>
+          </label>
+          <label class="plan"><input type="radio" name="plan" value="pro" checked>
+            <b class="name">Pro</b>
+            <span class="price"><span class="m"><b>$89.99</b><i>/mo</i></span><span class="y"><b>$863.99</b><i>/yr</i><small>$71.99 a month</small></span></span>
+            <span class="what">100 advanced edits a month</span>
+            <ul class="feat"><li>Unlimited basic cuts</li><li>Batching</li></ul>
+          </label>
+          <label class="plan"><input type="radio" name="plan" value="ultimate">
+            <b class="name">Ultimate</b>
+            <span class="price"><span class="m"><b>$199.99</b><i>/mo</i></span><span class="y"><b>$1,919.99</b><i>/yr</i><small>$159.99 a month</small></span></span>
+            <span class="what">240 advanced edits a month</span>
+            <ul class="feat"><li>Unlimited basic cuts</li><li>Batching</li></ul>
+          </label>
         </fieldset>
+        <button type="button" class="adv-link" data-adv-open>What’s an advanced edit?</button>
       </div>
       <div class="buy">
-        <h3 class="incl-h">What you get with <span id="incl-name">Pro</span></h3>
+        <h3 class="incl-h"><span id="incl-name">Pro</span> includes</h3>
         <ul class="incl" id="incl"><li>100 advanced edits a month</li><li>Unlimited basic cuts</li><li>Batching</li></ul>
         <div class="not-app">
-          <div class="r-wrap due-wrap"><ul class="receipt due-r" aria-label="What you pay">
-            <li><span>Due today</span><span>$0.00</span></li>
-            <li class="total"><span id="due-when">After the trial</span><span id="due-p">$89.99/mo</span></li>
-          </ul></div>
-          <p class="due-note">Plus any tax. Cancel before then and pay nothing.</p>
           <button class="btn btn-red btn-lg" type="submit">Start your 3-day trial</button>
-          <a class="code" href="checkout/">Got a creator's code? It goes in at checkout.</a>
+          <p class="due-note" id="due-note" aria-live="polite">$0 today, then $89.99 a month plus any tax. Cancel before then and pay nothing.</p>
+          <a class="code" href="checkout/">Got a creator’s code? Add it at checkout.</a>
         </div>
         <p class="only-app">Subscribe in the app.</p>
         <p class="fine">One free trial per person. <a href="terms/">Terms</a></p>
       </div>
+      <!-- The quiz paywall's explainer (start/index.html), the same words and clips: a popup at every size, closed by Got it,
+           Escape or a tap outside (founder, 19 Dec). site.js opens it and sets its last row to the picked plan. -->
+      <dialog class="adv-sheet" id="adv-sheet" aria-labelledby="adv-h"><div class="adv-scroll"><h2 id="adv-h" tabindex="-1" autofocus>What’s an advanced edit?</h2><p class="asub">A basic cut plus additional edits based on your format.</p><div class="clips"><figure><div class="vid"><video src="assets/canvas/adv-basic.mp4?v=517534b0" poster="assets/canvas/adv-basic.jpg?v=6ba40e06" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Basic cut</b><span>Clean and captioned</span></figcaption></figure><figure class="a"><div class="vid"><video src="assets/formats/illustrated-yapping.mp4?v=0774e6fa" poster="assets/formats/illustrated-yapping.webp?v=07bfdc08" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Advanced edit</b><span>In your campaign’s formats</span></figcaption></figure></div><table class="cmp"><colgroup><col><col class="c"><col class="c2"></colgroup><thead><tr><td></td><th scope="col">Basic cut</th><th scope="col" class="a">Advanced edit</th></tr></thead><tbody><tr><th scope="row">Pauses, ums and retakes out</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Word-by-word captions</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Your campaign’s formats</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">App screens and demos</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Image overlays</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr></tbody><tfoot><tr><th scope="row">Each month</th><td id="adv-basic-n">Unlimited</td><td class="a" id="adv-adv-n">100</td></tr></tfoot></table></div><div class="adv-foot"><button type="button" class="got" data-adv-close>Got it</button></div></dialog>
     </form>
   </div>
 </section>
@@ -562,6 +585,7 @@
       <details><summary>What is a canvas UGC video?</summary><p>A short video about one app or brand, posted to a fresh account made for it. The creator usually talks to camera, with the app’s screen recording and overlays on screen. The networks that run these campaigns pay per video, and many count a video only once it’s approved or passes a view count.</p></details>
       <details><summary>What is TakesAI?</summary><p>A phone app for canvas UGC creators. It turns your raw takes and a campaign’s assets into a finished canvas UGC video. It runs on iPhone, and on Android in a Google Play test.</p></details>
       <details><summary>What does TakesAI do to my takes?</summary><p>It cuts the retakes, ums and dead air and adds word-by-word captions. Then it lays out the video from your campaign: the app’s screen recording beside you, an overlay for each point, numbered labels, the App Store card and a hook title, each on the words it belongs to.</p></details>
+      <details><summary>Do edits cut out the dead space?</summary><p>Yes. A basic cut takes out the dead space, the fillers and the mistakes. An advanced edit does all that, then edits the video to your format on top.</p></details>
       <details><summary>Do I still need another editor?</summary><p>For canvas UGC, no. The finished video lands on TakesAI’s own timeline, where you can move or delete any overlay, label or text and change the captions. Then save it to Photos, or share it to TikTok or Instagram.</p></details>
       <details><summary>Does it work in Spanish?</summary><p>Yes. TakesAI cuts and captions takes in English, in Spanish, or both in one take. The app’s own screens are in English.</p></details>
       <details><summary>Can I film in the app or upload my own takes?</summary><p>Either. Film right in the app, with the green screen and the teleprompter if you want them, or upload the takes you already have on your phone.</p></details>

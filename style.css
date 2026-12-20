@@ -199,7 +199,8 @@ html:not(.exp) [data-exp]:not([data-variant="control"]) { display: none !importa
 .seg::before { content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 12px; background: var(--raised);
   box-shadow: var(--edge), 0 0 0 1px var(--line), 0 4px 10px -4px rgb(58 42 20 / 0.35); transition: transform 0.45s var(--spring); }
 .seg:has(label:nth-of-type(2) :checked)::before { transform: translateX(100%); }
-.seg label, .period label { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 8px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 15px; line-height: 1.2; color: var(--text-2); transition: color 0.3s; }
+.seg label, .period label { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 8px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 15px; line-height: 1.2; color: var(--text-2); touch-action: manipulation; }
+/* No colour fade and no double-tap wait: the picked label turns on the frame of the tap (founder, 19 Dec: "there is latency when clicking between monthyl and yearly"). */
 .seg label:has(:checked), .period label:has(:checked) { color: var(--text); }
 .seg small, .period small { font-size: 12px; font-weight: 650; color: var(--red); }
 .seg input, .period input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
@@ -250,3 +251,122 @@ fieldset.plans { display: grid; gap: 10px; margin-bottom: 20px; }
 .post:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 /* Comparison tables: our column reads as the selected option (066 wash). */
 .page col.us { background: var(--wash); }
+
+/* A plan's "Best for you" chip (the quiz's plans page and the home page). */
+.plan .best { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 4px 9px 4px 7px; border-radius: 999px; vertical-align: 2px;
+  font-size: 11.5px; font-weight: 650; line-height: 1; letter-spacing: 0.01em; color: #fff; text-shadow: 0 1px 1px rgb(90 0 15 / 0.35); white-space: nowrap;
+  background: linear-gradient(180deg, #F0506A 0%, #D62A41 55%, #B31A31 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.42), inset 0 -1px 0 rgb(0 0 0 / 0.16), 0 1px 2px rgb(120 10 25 / 0.3), 0 6px 12px -6px rgb(214 42 65 / 0.75); }
+/* A lit chip like the button it leads to, with a spark (founder, 16 Dec: the flat tag looked "lazy"). */
+.plan .best::before { content: ""; flex: none; width: 10px; height: 10px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0c.4 2.6 1.4 3.6 5 5-3.6 1.4-4.6 2.4-5 5-.4-2.6-1.4-3.6-5-5 3.6-1.4 4.6-2.4 5-5z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.plan .best[hidden] { display: none; }
+
+/* "What's an advanced edit?" (the quiz's plans page and the home page's pricing): a popup at every size, never a phone
+   sheet (founder, 19 Dec: "it shouldn't be a sheet, it should just be a popup component with got it"). A native modal
+   dialog: focus stays inside, Escape and a tap outside close it, and site.js returns focus to the link. */
+.adv-link { display: inline-block; margin: 4px 0 14px; padding: 10px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--red); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
+.adv-link:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; border-radius: 4px; }
+.adv-sheet { box-sizing: border-box; position: fixed; inset: 0; width: calc(100% - 32px); max-width: 560px; height: fit-content; max-height: min(760px, calc(100dvh - 32px)); margin: auto; padding: 24px 0 0; border: 0;
+  border-radius: 24px; background: var(--panel); color: var(--text); flex-direction: column; overflow: hidden;
+  box-shadow: var(--edge), 0 0 0 1px var(--line), 0 40px 80px -30px rgb(21 19 15 / 0.55), 0 12px 24px -12px rgb(21 19 15 / 0.2); }
+.adv-sheet[open] { display: flex; }
+.adv-sheet::backdrop { background: rgb(21 19 15 / 0.45); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .adv-sheet[open] { animation: adv-in 0.36s var(--ease); } .adv-sheet[open]::backdrop { animation: adv-fade 0.3s ease; }
+}
+@keyframes adv-in { from { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(4px); } } @keyframes adv-fade { from { opacity: 0; } }
+.adv-scroll { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 8px; }
+.adv-sheet h2 { margin: 0; padding: 0 4px; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+.adv-sheet h2:focus { outline: none; } /* where the dialog puts focus as it opens */
+.asub { margin: 6px 4px 0; color: var(--text-2); font-size: 15px; line-height: 1.4; text-wrap: balance; }
+.clips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.clips figure { display: flex; flex-direction: column; gap: 9px; margin: 0; }
+.clips .vid { position: relative; height: min(300px, 36svh); max-width: 100%; aspect-ratio: 1800 / 3680; margin: 0 auto; filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.28)); }
+/* Apple's iPhone 16 Pro frame over each clip, as on every phone of the site (founder, 16 Dec: "use actual phone frame assets") */
+.clips .vid::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: url(assets/iphone-16-pro.webp?v=0aaa2876) 0 0 / 100% 100% no-repeat; }
+.clips .a .vid { filter: drop-shadow(0 12px 18px rgb(214 42 65 / 0.42)); }
+.clips video { position: absolute; left: 5.389%; top: 2.527%; width: 89.222%; height: 94.946%; border-radius: 15.44% / 7.1%; object-fit: cover; background: #000; }
+.clips figcaption { display: grid; gap: 1px; padding: 0 2px; }
+.clips figcaption b { color: var(--text); font-size: 14px; font-weight: 640; letter-spacing: -0.01em; }
+.clips figcaption span { color: var(--text-2); font-size: 12.5px; }
+.clips .a figcaption b { color: var(--red); }
+/* Red only in the advanced column. */
+.cmp { width: 100%; margin-top: 20px; border-collapse: separate; border-spacing: 0; font-size: 13.5px; table-layout: fixed; }
+.cmp col.c { width: 78px; } .cmp col.c2 { width: 94px; }
+.cmp thead th { padding: 10px 4px 9px; color: var(--text-2); font-size: 12px; font-weight: 620; letter-spacing: 0.01em; text-align: center; vertical-align: bottom; white-space: nowrap; }
+.cmp thead th.a { border-radius: 12px 12px 0 0; color: var(--red); }
+.cmp tbody th, .cmp tfoot th { border-top: 1px solid var(--line); padding: 11px 8px 11px 4px; color: var(--text); font-weight: 500; line-height: 1.3; text-align: left; }
+.cmp td { border-top: 1px solid var(--line); padding: 11px 4px; color: var(--text); text-align: center; }
+.cmp td svg { color: var(--text-2); vertical-align: middle; } .cmp td.a svg { color: var(--red); }
+.cmp .a { background: var(--wash); }
+.cmp .no { color: var(--text-3); font-size: 15px; }
+.cmp tfoot th, .cmp tfoot td { font-variant-numeric: tabular-nums; font-weight: 650; }
+.cmp tfoot td.a { border-radius: 0 0 12px 12px; color: var(--red); }
+.adv-foot { flex: none; border-top: 1px solid var(--line); padding: 12px 20px 16px; }
+.got { width: 100%; height: 52px; border: 0; border-radius: 26px; background: var(--raised); box-shadow: var(--edge), 0 0 0 1px var(--line-2); color: var(--text); font: inherit; font-size: 16px; font-weight: 620; cursor: pointer; transition: transform 0.2s var(--spring); }
+.got:active { transform: scale(0.98); }
+@media (max-height: 700px) { .clips .vid { max-height: 220px; } .cmp { font-size: 13px; } }
+.got:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+@media (min-width: 640px) {
+  .adv-sheet { padding-top: 28px; } .adv-scroll { padding: 0 28px 12px; }
+  .adv-foot { display: flex; justify-content: flex-end; padding: 14px 28px 20px; }
+  .got { width: auto; height: 44px; padding: 0 26px; border-radius: 22px; font-size: 15px; }
+  .clips .vid { max-height: 240px; } /* the whole table stays in view */
+}
+
+/* ---------- Plan cards: the quiz's plans page (paywall 3) and the home page's pricing share them (founder, 19 Dec: "make
+   the pricing cards on the main page like the paywall"). The picked card opens its two lines; Monthly/Yearly rolls the
+   prices (site.js). ---------- */
+.pcards .plan { grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; column-gap: 12px; padding: 16px 16px 16px 18px; }
+.pcards .plan input { grid-area: 1 / 1; align-self: start; margin-top: 3px; }
+.pcards .plan .name { grid-area: 1 / 2; display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; font-size: 18px; white-space: nowrap; }
+.pcards .plan .best { margin-left: 0; }
+.pcards .plan .what { grid-area: 2 / 2; margin-top: 2px; font-size: 14.5px; line-height: 20px; white-space: nowrap; }
+.pcards .plan .price { grid-area: 1 / 3 / span 2; justify-self: end; white-space: nowrap; }
+.pcards .plan .price b, .pcards .plan .price .roll { font: 640 21px/28px var(--sans); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pcards .plan .price i { margin-left: 2px; font-style: normal; font-size: 13px; font-weight: 500; color: var(--text-3); }
+.pcards .plan .price small { margin-top: 2px; font-size: 14px; line-height: 20px; color: var(--text-3); }
+/* What checkout.css gives the quiz's cards, so the home page's match without loading it. */
+.pcards .plan .name { color: var(--text); font-weight: 600; }
+.pcards .plan .price { text-align: right; font-variant-numeric: tabular-nums; }
+.pcards .plan .price b { color: var(--text); }
+.pcards .plan .price small { display: block; }
+.pcards .plan .what { color: var(--text-3); }
+/* Nothing runs under the price (founder, 19 Dec: "fix this where the text overlaps": "240 advanced edits a month" ran into
+   "$159.99 a month"): the price column keeps its width and the 12px gap, and the name row and the plan's line wrap. */
+.pcards .plan .name { flex-wrap: wrap; height: auto; min-height: 28px; row-gap: 2px; }
+.pcards .plan .what { white-space: normal; text-wrap: pretty; }
+/* The narrowest phones (320): a smaller price, badge and line, so the plan's line takes two lines at most. */
+@media (max-width: 360px) { .pcards .plan { column-gap: 8px; padding-left: 12px; padding-right: 12px; } .pcards .plan .name { font-size: 16px; gap: 5px; }
+  .pcards .plan .price b, .pcards .plan .price .roll { font-size: 17px; } .pcards .plan .price i { font-size: 11px; } .pcards .plan .price small { font-size: 12px; }
+  .pcards .plan .what { font-size: 13px; line-height: 18px; } .pcards .plan .best { gap: 3px; padding: 3px 6px 3px 5px; font-size: 10.5px; } .pcards .plan .best::before { width: 8px; height: 8px; } }
+@media (max-width: 400px) { .pcards .plan { column-gap: 10px; padding-left: 14px; padding-right: 14px; } .pcards .plan .name { font-size: 17px; gap: 6px; }
+  .pcards .plan .price b, .pcards .plan .price .roll { font-size: 19px; } .pcards .plan .price i { font-size: 12px; }
+  .pcards .plan .best { gap: 3px; padding: 3px 7px 3px 6px; font-size: 11px; } .pcards .plan .what { font-size: 14px; } .pcards .plan .price small { font-size: 13px; } }
+@media (max-width: 380px) { .pcards .plan .what { font-size: 13.5px; } .pcards .plan .price b, .pcards .plan .price .roll { font-size: 18px; } }
+/* The picked plan opens its two lines (PM-29): Starter 150 basic cuts and no batching; Pro and Ultimate unlimited basic cuts and batching. */
+/* The chosen card grows to show its lines (founder, 16 Dec: "the cards should morph to show the extra words"): height,
+   rule and lines ease in together, and out on the card left behind. --feat-h is the lines' real height (checkout.js),
+   so the card opening grows exactly as the one closing shrinks and nothing under them moves (founder, 16 Dec). */
+.plan .feat { grid-column: 2 / -1; display: grid; gap: 6px; max-height: 0; margin: 0; padding: 0; overflow: hidden; visibility: hidden; opacity: 0; list-style: none;
+  border-top: 1px solid transparent; font-size: 15px; color: var(--text); }
+.plan:has(input:checked) .feat { max-height: var(--feat-h, 6em); margin-top: 10px; padding-top: 10px; visibility: visible; opacity: 1; border-top-color: var(--line); }
+/* Only once the lines are measured (checkout.js .feat-set): before that a card grew from its first guess to its real
+   height as the page loaded, and everything under it jittered (founder, 16 Dec: "jittery and laggy as the components load in"). */
+.feat-set .plan .feat { transition: max-height 0.42s var(--ease), margin 0.42s var(--ease), padding 0.42s var(--ease), border-color 0.3s, opacity 0.2s, visibility 0s 0.42s; }
+.feat-set .plan:has(input:checked) .feat { transition: max-height 0.42s var(--ease), margin 0.42s var(--ease), padding 0.42s var(--ease), border-color 0.3s, opacity 0.3s 0.12s, visibility 0s; }
+/* Monthly and yearly: the prices roll as the app's do (site.js rollPrices); this is the rolling copy over the price. */
+.plan .price { position: relative; display: grid; }
+/* Monthly and yearly sit in one cell, the hidden one only invisible, so the column always holds the wider and nothing
+   reflows when the period flips (a snap the founder saw as jitter, 16 Dec). */
+.plan .price > .m, .plan .price > .y { display: block !important; grid-area: 1 / 1; }
+.picker .plan .price > .y, .picker:has([name="period"][value="yearly"]:checked) .plan .price > .m { visibility: hidden; }
+.picker:has([name="period"][value="yearly"]:checked) .plan .price > .y { visibility: visible; }
+.plan .price .roll { position: absolute; top: 0; right: 0; display: flex; font: 600 22px/1 var(--mono); letter-spacing: -0.03em; color: var(--text); white-space: pre; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .plan .feat { transition: none; } }
+.plan .feat li { display: flex; gap: 10px; align-items: baseline; }
+.plan .feat li::before { content: "\2713"; flex: none; width: 1em; font-weight: 700; color: var(--red); }
+.plan .feat li.no { color: var(--text-2); }
+.plan .feat li.no::before { content: "\2013"; color: var(--text-3); }

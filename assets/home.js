@@ -14,6 +14,8 @@
   // Phone menu.
   var mb = $('menu-btn');
   mb.addEventListener('click', function () { var open = root.classList.toggle('menu-open'); mb.setAttribute('aria-expanded', open); });
+  // Esc closes the menu and hands focus back to the bars (founder, 19 Dec: on phones "Get TakesAI" lives in this menu).
+  addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { root.classList.remove('menu-open'); mb.setAttribute('aria-expanded', false); mb.focus(); } });
   $('sheet').addEventListener('click', function (e) { if (e.target.closest('a')) { root.classList.remove('menu-open'); mb.setAttribute('aria-expanded', false); } });
 
   // Scroll reveal.
@@ -461,25 +463,25 @@
   var EDITS = { starter: '30 advanced edits a month', pro: '100 advanced edits a month', ultimate: '240 advanced edits a month' };
   var NAMES = { starter: 'Starter', pro: 'Pro', ultimate: 'Ultimate' };
   var check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>', cross = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 5 6 6M11 5l-6 6"/></svg>';
-  // The prices roll as the app's do (site.js rollText); they used to count frame by frame, the width changing as they went.
-  var tween = function (el, to) { window.rollText ? window.rollText(el, '$' + to.toFixed(2)) : (el.textContent = '$' + to.toFixed(2)); };
-  var lastPlan = 'pro', lastPeriod = 'monthly';
+  // The cards are paywall 3's (style.css .pcards): site.js rolls their prices and opens the picked one's lines. The answer
+  // pills pick the plan and mark it Best for you; a tap on another card moves only the pick.
+  var lastPlan = 'pro', rec = 'pro';
   function sync(first) {
-    var plan = form.elements.plan.value, period = form.elements.period.value, yearly = period === 'yearly';
-    document.querySelectorAll('.chips button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.plan === plan); });
-    if (period !== lastPeriod || first) document.querySelectorAll('.plan .pr').forEach(function (p) {
-      var v = p.querySelector('.v'); first ? (v.textContent = '$' + p.dataset[yearly ? 'y' : 'm']) : tween(v, parseFloat(p.dataset[yearly ? 'y' : 'm'])); p.querySelector('small').textContent = yearly ? 'a year' : 'a month'; });
+    var plan = form.elements.plan.value, yearly = form.elements.period.value === 'yearly';
+    document.querySelectorAll('.chips button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.plan === rec); });
+    form.querySelectorAll('.plan .best').forEach(function (b) { b.remove(); });
+    form.querySelector('[name="plan"][value="' + rec + '"]').closest('.plan').querySelector('.name').insertAdjacentHTML('beforeend', ' <span class="best">Best for you</span>');
     if (plan !== lastPlan || first) {
       $('incl-name').textContent = NAMES[plan];
       var rows = [[EDITS[plan], 1]].concat(FEATS[plan]);
       incl.innerHTML = rows.map(function (r, i) { return '<li class="' + (first ? '' : 'in') + (r[1] ? '' : ' no') + '" style="--i:' + i + '">' + (r[1] ? check : cross) + r[0] + (r[1] ? '' : '<span class="sr"> (not included)</span>') + '</li>'; }).join('');
     }
-    var price = form.querySelector('[name="plan"]:checked').closest('.plan').querySelector('.pr').dataset[yearly ? 'y' : 'm'];
+    var price = form.querySelector('[name="plan"]:checked').closest('.plan').querySelector(yearly ? '.y b' : '.m b').textContent;
     var end = new Date(Date.now() + 3 * 864e5).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    $('due-when').textContent = 'From ' + end; $('due-p').textContent = '$' + price + (yearly ? '/yr' : '/mo');
-    lastPlan = plan; lastPeriod = period;
+    $('due-note').textContent = '$0 today, then ' + price + (yearly ? ' a year' : ' a month') + ' from ' + end + ', plus any tax. Cancel before then and pay nothing.';
+    lastPlan = plan;
   }
-  document.querySelector('.chips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { form.elements.plan.value = b.dataset.plan; sync(); } });
+  document.querySelector('.chips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { rec = form.elements.plan.value = b.dataset.plan; sync(); } });
   form.addEventListener('change', function () { sync(); });
   sync(true);
   /* ---------- How it works (#how): the three pieces play from their start once seen. Their markup is the end state,

@@ -27,9 +27,11 @@
 .sheet .btn { margin-top: 24px; font-size: 17px; min-height: 54px; border-bottom: 0; color: #fff; }
 .menu-open .sheet { opacity: 1; visibility: visible; transform: none; transition: opacity 0.35s var(--ease), transform 0.5s var(--ease), visibility 0s; }
 @media (max-width: 820px) { .nav-links { display: none; } .menu-btn { display: block; } .nav-in { gap: 16px; } }
+/* Where the menu shows, "Get TakesAI" lives inside it, so a phone opens on one call to act, "Start free trial" (founder, 19 Dec). */
+@media (max-width: 820px) { .nav .nav-cta { display: none; } .menu-btn { margin-left: auto; } }
 
 /* ---------- Hero ---------- */
-.hero { position: relative; padding: 140px 24px 0; text-align: center; isolation: isolate; }
+.hero { position: relative; padding: 118px 24px 0; text-align: center; isolation: isolate; }
 /* The persuade sky (066, OB-42/43): one dusk gradient with grain behind the hero and the before-and-after phones, its
    horizon behind the phones and falling back to paper under them; the button above sits on light paper, never on rose. */
 .hero::before { content: none; position: absolute; inset: -120px 0 auto; height: clamp(1400px, 150vh, 1900px); z-index: -1; pointer-events: none;
@@ -41,12 +43,9 @@
 .hero h1 .line { display: block; overflow: hidden; padding: 0.04em 0.06em 0.08em; margin: -0.04em -0.06em -0.08em; }
 .hero h1 .line > span { display: block; }
 .hero h1 .dot { color: var(--red); } /* the full stop is cut red */
-.hero .sub { margin: 12px auto 0; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.45; color: var(--text-2); }
-.hero .act { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 22px; } /* the trial button centred, its price under it, at every width (founder, 16 Dec) */
+.hero .act { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; } /* the trial button centred, its price under it, at every width (founder, 16 Dec) */
 .hero .ctas { display: flex; justify-content: center; }
 .hero .btn-lg { padding: 0 34px; font-size: 18px; }
-.hero .meta { margin: 0; font-size: 14px; color: var(--text-2); } /* one block, so on a phone the dot leads the wrapped line */
-.hero .meta i { display: inline-block; width: 7px; height: 7px; margin-right: 9px; vertical-align: 1px; border-radius: 50%; background: var(--red-btn); }
 @media (min-width: 821px) and (max-height: 860px) {
   .hero { padding-top: 92px; }
 }
@@ -55,21 +54,20 @@
    paints (the phones' posters most of all), and fading them in held back Largest Contentful Paint. */
 @media (prefers-reduced-motion: no-preference) {
   .js .hero h1 .line > span { transform: translateY(105%); }
-  .js .hero .ctas, .js .hero .meta { opacity: 0; transform: translateY(14px); }
+  .js .hero .ctas { opacity: 0; transform: translateY(14px); }
   .js .bar i { width: 0; }
 }
 .js.ready .hero h1 .line > span { transform: none; transition: transform 1.1s var(--ease); }
 .js.ready .hero h1 .line:nth-child(2) > span { transition-delay: 0.08s; }
 .js.ready .hero h1 .line:nth-child(3) > span { transition-delay: 0.16s; }
 /* Wide screens: the lines flow two to a row where they fit ("Every campaign / video, edited for you"). */
-.js.ready .hero .ctas, .js.ready .hero .meta { opacity: 1; transform: none; transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
-.js.ready .hero .ctas { transition-delay: 0.35s; } .js.ready .hero .meta { transition-delay: 0.45s; }
+.js.ready .hero .ctas { opacity: 1; transform: none; transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+.js.ready .hero .ctas { transition-delay: 0.35s; }
 
 /* "See a real one": a quiet link down to the real take (storyboard section 1). */
 .hero .see { color: var(--text); font-weight: 550; text-decoration: none; white-space: nowrap; }
 .hero .see svg { display: inline-block; width: 14px; height: 14px; margin-left: 5px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.4s var(--ease); }
 .hero .see:hover svg { transform: translateY(2px); }
-.hero .meta .not-app { margin-right: 6px; }
 
 /* ---------- Before and after: two phones on one clock, the slip between them (storyboard section 2) ---------- */
 /* A phone: Apple's iPhone 16 Pro frame over the real video, never a drawn bezel (founder, 16 Dec: "use actual phone frame
@@ -80,10 +78,12 @@
 .scr::after, .dev::after { content: ""; position: absolute; inset: 0; z-index: 7; pointer-events: none; background: url(iphone-16-pro.webp?v=0aaa2876) 0 0 / 100% 100% no-repeat; }
 .scr video { position: absolute; inset: 2.527% auto auto 5.389%; width: 89.222%; height: 94.946%; border-radius: 15.44% / 7.1%; object-fit: cover; background: #000; }
 /* ---------- The ring (hero C): four phones on one turning ring, the front one live ---------- */
-.ring-sec { position: relative; isolation: isolate; margin-top: clamp(22px, 4vh, 40px); padding: 0 24px; overflow-x: clip; overflow-clip-margin: 0; }
+.ring-sec { position: relative; isolation: isolate; margin-top: clamp(14px, 3svh, 32px); padding: 0 24px; overflow-x: clip; overflow-clip-margin: 0; }
 /* The board's one light: a faint red under the phones on plain paper (c-ring.html .hero background). */
-.ring { --cw: clamp(176px, 16vw, 214px); position: relative; height: calc(var(--cw) * 2.08); max-width: 1100px; margin: 0 auto; touch-action: pan-y; } /* each phone carries the app's perspective (home.js?v=2a29b1ed) */
-.rc { position: absolute; left: 50%; top: 0; width: var(--cw); height: calc(var(--cw) * 2.04); margin: 0 0 0 calc(var(--cw) / -2); cursor: pointer; will-change: transform; } /* home.js?v=2a29b1ed places every phone each frame (the app's ring) */
+/* The front phone always lands above the fold (founder, 19 Dec): its width is capped by the screen's smallest height
+   (svh, Safari's bars counted) less what sits above it (--above) and a little room under it. */
+.ring { --above: 348px; --fit: calc((100svh - var(--above)) / 2.08); --cw: clamp(min(176px, var(--fit)), 16vw, min(214px, var(--fit))); position: relative; height: calc(var(--cw) * 2.08); max-width: 1100px; margin: 0 auto; touch-action: pan-y; } /* each phone carries the app's perspective (home.js?v=5a080418) */
+.rc { position: absolute; left: 50%; top: 0; width: var(--cw); height: calc(var(--cw) * 2.04); margin: 0 0 0 calc(var(--cw) / -2); cursor: pointer; will-change: transform; } /* home.js?v=5a080418 places every phone each frame (the app's ring) */
 .rc[data-s="0"] { z-index: 3; cursor: auto; }
 /* The app's glow (WelcomeRing styles.glow: 460 pt at 40 pt down, for a 206 pt phone): between the front phone and the rest. */
 .ring-glow { position: absolute; z-index: 2; left: 50%; top: calc(var(--cw) * 40 / 206); width: calc(var(--cw) * 460 / 206); height: calc(var(--cw) * 460 / 206); margin-left: calc(var(--cw) * -230 / 206); border-radius: 50%; pointer-events: none;
@@ -104,8 +104,8 @@
 /* The phones in 3D (ring3d.js?v=7f2efadf): the canvas draws them under the DOM phones, which keep only the handle, chips and sound. */
 .ring3d { position: absolute; z-index: 1; left: 0; pointer-events: none; filter: drop-shadow(0 22px 26px rgb(58 42 20 / 0.30)) drop-shadow(0 3px 6px rgb(58 42 20 / 0.18)); }
 .ring.d3 .ring-glow { z-index: 0; }
-.w3 .ring .dev { opacity: 0; } /* waiting for the 3D phones (home.js?v=2a29b1ed): the videos load and play, unseen */
-/* The 3D phones fade in with the entrance (home.js?v=2a29b1ed), easing in and out: the old ease-out reached most of the way in a frame or two and read as a blink. */
+.w3 .ring .dev { opacity: 0; } /* waiting for the 3D phones (home.js?v=5a080418): the videos load and play, unseen */
+/* The 3D phones fade in with the entrance (home.js?v=5a080418), easing in and out: the old ease-out reached most of the way in a frame or two and read as a blink. */
 .ring3d { opacity: 0; transition: opacity 0.52s cubic-bezier(0.37, 0, 0.63, 1); }
 .ring.d3.in .ring3d { opacity: 1; }
 .ring.d3 .dev::after, .ring.d3 .scr::after, .ring.d3 .isl { display: none; }
@@ -118,7 +118,7 @@
 /* The wipe: the take underneath, the finished video drawn right of the seam. --w is the seam, 0 to 100. */
 /* --p is where the line is: at either end it runs on 18px past the screen's edge, under the bezel, so the line and its
    glow are gone and only the handle shows (founder, 16 Dec: "I don't want the white line visible. I just want the button
-   visible"). The handle stops at the edge, half past it. ring3d.js?v=7f2efadf and home.js?v=2a29b1ed's drag use the same 18px. */
+   visible"). The handle stops at the edge, half past it. ring3d.js?v=7f2efadf and home.js?v=5a080418's drag use the same 18px. */
 .wipe { --w: 50; --p: calc(var(--w) / 100 * (100cqw + 36px) - 18px); container-type: inline-size; } /* cqw: the screen's width */
 .wipe .after { clip-path: inset(0 0 0 max(0px, var(--p))); }
 .seam { position: absolute; z-index: 6; top: 0; bottom: 0; left: var(--p); width: 2px; margin-left: -1px; pointer-events: none; }
@@ -144,7 +144,7 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
 .pager { display: flex; gap: 2px; }
 .pager button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .pager button i { position: relative; display: block; overflow: hidden; width: 6px; height: 6px; border-radius: 3px; background: var(--line-3); transition: width 0.42s var(--ease); }
-/* The fill: full on the current pill, or filling over the 7 s to the next turn (.run, home.js?v=2a29b1ed); never on the old one. */
+/* The fill: full on the current pill, or filling over the 7 s to the next turn (.run, home.js?v=5a080418); never on the old one. */
 .pager button i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); transform: scaleX(0); transform-origin: left; }
 .pager button[aria-current="true"] i { width: 22px; }
 .pager button[aria-current="true"] i::after { transform: none; }
@@ -195,7 +195,7 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
 /* Each step's picture sits at the card's foot, so the three line up whatever the text above. */
 .card3 > figure { width: min(90%, 272px); margin: auto auto 0; padding-top: 30px; }
 /* The three pieces (#how, .hw-): bits of the app's own UI (the link sheet, the Send step's formats, the pushes), no phone,
-   played with the site's motion (scramble text, spring flights, rolling counts). The markup is the end state; home.js?v=2a29b1ed
+   played with the site's motion (scramble text, spring flights, rolling counts). The markup is the end state; home.js?v=5a080418
    plays each from its start once it's in view. */
 #how .card3 > figure { width: min(92%, 300px); }
 #how .hw { position: relative; display: block; height: 366px; text-align: left; font-size: 13px; line-height: 1.3; }
@@ -366,7 +366,7 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
   }
 }
 @media (max-width: 900px) {
-  .cards3 { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(84%, 360px); overflow: auto hidden; scroll-snap-type: x mandatory; margin: 0 -24px; padding: 0 24px 6px; scroll-padding: 0 24px; scrollbar-width: none; overscroll-behavior-x: none; } /* home.js?v=2a29b1ed draws the edge stretch, the same on every phone */
+  .cards3 { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(84%, 360px); overflow: auto hidden; scroll-snap-type: x mandatory; margin: 0 -24px; padding: 0 24px 6px; scroll-padding: 0 24px; scrollbar-width: none; overscroll-behavior-x: none; } /* home.js?v=5a080418 draws the edge stretch, the same on every phone */
   .cards3::-webkit-scrollbar { display: none; }
   .card3 { scroll-snap-align: start; }
   #how .card3 + .card3 { box-shadow: none; }
@@ -399,7 +399,7 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
 #features .ft-hd { align-items: center; padding-bottom: 14px; margin-bottom: 8px; border-bottom: 1.5px dashed var(--ink); letter-spacing: 0.08em; }
 #features .ft-hd img { display: block; width: 80px; height: auto; }
 #features .ft-hd span { color: var(--dim); }
-/* The lines; ::before is the ink bar, moved by home.js?v=2a29b1ed through --y and --h. */
+/* The lines; ::before is the ink bar, moved by home.js?v=5a080418 through --y and --h. */
 #features .ft-lines { position: relative; list-style: none; margin: 0 -8px; padding: 0; }
 #features .ft-lines::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: var(--h, 34px); transform: translateY(var(--y, 0)); border-radius: 5px;
   background: var(--ink); box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.5); transition: transform 0.5s var(--ft-ease), height 0.5s var(--ft-ease); }
@@ -447,7 +447,7 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
 #features .ft-capw .cap-frame { flex: 1; min-height: 0; }
 /* Format and Batch: the videos across, the words under. */
 #features #ft-p-fmt, #features #ft-p-bat { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 30px; }
-/* Batch: 12 of the founder's takes. home.js?v=2a29b1ed feeds the raw takes onto a pile, then deals them out into a curved ribbon, each cut to
+/* Batch: 12 of the founder's takes. home.js?v=5a080418 feeds the raw takes onto a pile, then deals them out into a curved ribbon, each cut to
    its finished video on the way; the ribbon then steps along, and the phone in the middle grows and plays its edit (drag it too).
    At rest (no script, Reduce Motion, off screen) it is that ribbon, still, with the middle take in focus. --d: places from it. */
 #features .bdeck { --cw: 118px; --gap: calc(var(--cw) + 16px); position: relative; width: calc(100% + 64px); margin: 0 -32px; max-width: none;
@@ -593,44 +593,41 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
 .styles button, .chips button { height: 34px; padding: 0 13px; border: 0; border-radius: 999px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text-2); font: 500 13.5px/1 var(--sans); cursor: pointer; transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; }
 .styles button:hover, .chips button:hover { color: var(--text); box-shadow: inset 0 0 0 1px var(--line-3); }
 .styles button[aria-checked="true"], .chips button[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: none; }
-/* The looping demos rest while off screen (home.js?v=2a29b1ed marks the visible ones .live). */
+/* The looping demos rest while off screen (home.js?v=5a080418 marks the visible ones .live). */
 .js .viz:not(.live) *, .js .viz:not(.live) *::before, .js .viz:not(.live) *::after { animation-play-state: paused; }
 /* ---------- Pricing ---------- */
-.price-card { position: relative; border-radius: 22px; padding: 64px 56px 52px; background: radial-gradient(70% 60% at 50% 0%, var(--card-hi), transparent 70%), var(--panel); box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-lg); }
-.price-card > h2 { margin: 0; text-align: center; font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; }
-.home .picker { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 48px; align-items: start; }
-.q { text-align: center; font-weight: 550; margin: 0 0 14px; }
-.chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
-.chips button { height: 40px; padding: 0 16px; font-size: 14.5px; }
-.period .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 12px; background: var(--raised); box-shadow: var(--edge), 0 0 0 1px var(--line), 0 4px 10px -4px rgb(58 42 20 / 0.35); transition: transform 0.45s var(--spring); }
-.period:has([value="yearly"]:checked) .thumb { transform: translateX(100%); }
-.period label { flex-direction: row; gap: 8px; }
-.save { padding: 4px 8px; border-radius: 999px; font: 600 11.5px/1 var(--sans); color: #fff; background: var(--red-btn); }
-.home .plan .nm { font-weight: 600; font-size: 17px; }
-.home .plan .ed { display: block; font-size: 14px; color: var(--text-3); margin-top: 2px; }
-.home .plan .pr { min-width: 8ch; text-align: right; font: 600 24px/1 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } /* as wide as the widest price: the column never jumps */
-.home .plan .pr small { display: block; margin-top: 4px; font: 500 12px/1 var(--sans); letter-spacing: 0; color: var(--text-3); }
+.price-card { position: relative; border-radius: 22px; padding: 56px 56px 44px; background: radial-gradient(70% 60% at 50% 0%, var(--card-hi), transparent 70%), var(--panel); box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-lg); }
+.price-card > h2 { margin: 0; text-align: center; font-size: clamp(1.75rem, 4.4vw, 3rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.04; }
+.home .picker { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 40px; align-items: start; }
+.q { text-align: center; font-weight: 550; font-size: clamp(14.5px, 4.1vw, 15.5px); margin: 0 0 10px; }
+/* One row always (founder, 19 Dec: "always fit on one line"): short words, and the pills shrink with the screen. */
+.chips { display: flex; justify-content: center; flex-wrap: nowrap; gap: clamp(6px, 1.8vw, 8px); margin-bottom: 16px; }
+.chips button { flex: 0 1 auto; min-width: 0; height: 38px; padding: 0 clamp(11px, 3.6vw, 16px); font-size: clamp(13px, 3.7vw, 14.5px); white-space: nowrap; touch-action: manipulation; }
+.home .seg { margin: 0 0 14px; }
+.home .pcards { margin-bottom: 2px; }
+/* Desktop shows the picked plan's list beside the cards, so the cards stay closed there (founder, 19 Dec: "on desktop, no
+   need for expanding cards because the bullet list already shows the features"); phones open the picked card instead. */
+@media (min-width: 901px) { .home .pcards .feat { display: none; } }
+@media (max-width: 900px) { .home .buy .incl-h, .home .buy .incl { display: none; } }
+.home .adv-link { margin: 4px 0 0; padding: 8px 0; font-size: 14.5px; }
 .buy { position: sticky; top: 100px; }
-.incl-h { margin: 0 0 18px; font-size: 19px; letter-spacing: -0.02em; }
-.incl { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 12px; }
-.incl li { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 16.5px; }
-.incl li svg { width: 22px; height: 22px; flex: none; padding: 5px; border-radius: 50%; background: var(--text); stroke: var(--bg); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.incl-h { margin: 0 0 10px; font-size: 15px; font-weight: 620; letter-spacing: -0.01em; }
+.incl { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
+.incl li { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 15.5px; }
+.incl li svg { width: 20px; height: 20px; flex: none; padding: 4.5px; border-radius: 50%; background: var(--text); stroke: var(--bg); fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .incl li.no { color: var(--text-3); }
 .incl li.no svg { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-3); stroke: var(--text-3); }
 .incl li.in { animation: inc 0.5s var(--ease) backwards; animation-delay: calc(var(--i) * 0.06s); }
 @keyframes inc { from { opacity: 0; transform: translateX(-8px); } }
-.due-wrap { margin: 0 0 10px; }
-.due-r .total { font-size: 16px; }
-.due-r li { flex-wrap: wrap; column-gap: 12px; } /* if the date and price can't share a line, the price drops below it, right-aligned */
-.due-r li span:last-child { margin-left: auto; }
-.due-note { margin: 0 0 22px; font-size: 14px; color: var(--text-3); }
+.due-note { margin: 10px 0 0; font-size: 13.5px; line-height: 1.45; text-align: center; color: var(--text-3); text-wrap: balance; }
 .buy .btn { width: 100%; }
-.code { display: block; width: max-content; max-width: 100%; margin: 14px auto 0; font-size: 14.5px; color: var(--text); text-underline-offset: 4px; }
-.buy .fine { margin: 26px 0 0; padding-top: 20px; border-top: 1px solid var(--line); text-align: center; font-size: 13.5px; color: var(--text-3); }
+.code { display: block; width: max-content; max-width: 100%; margin: 8px auto 0; font-size: 14px; color: var(--text); text-underline-offset: 4px; }
+.buy .fine { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--text-3); }
 .buy .fine a { color: var(--text-2); }
-@media (max-width: 900px) { .price-card { padding: 48px 20px 36px; border-radius: 18px; } .home .picker { grid-template-columns: minmax(0, 1fr); gap: 36px; } .buy { position: static; } }
-/* The narrowest phones: tighter plan rows, so the prices never push past the card. */
-@media (max-width: 400px) { .price-card { padding: 40px 16px 30px; } .home .plan { padding: 14px; column-gap: 10px; } .home .plan .pr { font-size: 20px; } }
+@media (max-width: 900px) { .price-card { padding: 36px 20px 24px; border-radius: 18px; } .home .picker { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 18px; } .buy { position: static; } }
+/* The narrowest phones: tighter rows and a smaller price, so a row never passes the card. */
+@media (max-width: 400px) { .price-card { padding: 30px 14px 20px; } }
+@media (max-width: 360px) { .price-card { padding-left: 6px; padding-right: 6px; } } /* the plan cards as wide as the quiz's, so a plan's line takes two lines */
 
 /* ---------- Questions ---------- */
 .faq-wrap { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; align-items: start; }
@@ -648,7 +645,7 @@ html:not(.js) .rc:not([data-s="0"]) :is(.seam, .chip, .snd) { opacity: 0; }
 
 @media (max-width: 560px) {
   body { font-size: 16px; }
-  .hero { padding: 116px 20px 0; }
+  .hero { padding: 86px 20px 0; } .ring { --above: 276px; }
   .nav { top: 8px; left: 8px; right: 8px; } .nav-in { height: 54px; padding: 0 7px 0 16px; } .sheet { inset: 70px 0 0; }
   #how, #features { margin: 48px 8px 0; padding: 44px 16px 24px; border-radius: 22px; } #how { --pad: 16px; }
   .ring-sec { padding: 0 8px; }

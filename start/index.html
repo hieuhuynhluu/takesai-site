@@ -20,19 +20,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=96ad520d">
+<link rel="stylesheet" href="../style.css?v=22363107">
 <link rel="stylesheet" href="../checkout/checkout.css?v=9af1e0e1">
-<link rel="stylesheet" href="start.css?v=a3291d9d">
+<link rel="stylesheet" href="start.css?v=8045e018">
 <script src="../assets/exp.js?v=593f455e"></script>
 <script>
-  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=7eca6a03 puts that step up.
-  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=7eca6a03 too, so it never shows 3 first.
+  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=7c064360 puts that step up.
+  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=7c064360 too, so it never shows 3 first.
   var saved; try { saved = JSON.parse(sessionStorage.getItem('takesai.start') || 'null'); } catch (e) {}
   if ((location.hash && location.hash !== '#campaigns') || (saved && saved.campaigns != null && saved.campaigns !== 3)) document.documentElement.classList.add('s-wait');
 </script>
-<script src="../assets/site.js?v=71bdb299" defer></script>
+<script src="../assets/site.js?v=ec03cbd6" defer></script>
 <script src="../checkout/checkout.js?v=71759b00" defer></script>
-<script type="module" src="flow.js?v=7eca6a03"></script>
+<script type="module" src="flow.js?v=7c064360"></script>
 <link rel="modulepreload" href="maths.js?v=e9199e85"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
 </head>
 <body class="start">
@@ -52,7 +52,7 @@
   <div class="s-body">
     <h1 id="campaigns-h" tabindex="-1">How many campaigns are you on right now?</h1>
     <div class="o-slider">
-      <!-- Drawn at the default, 3 (maths.js?v=e9199e85 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=7eca6a03 runs, question 1 is already on screen (founder, 19 Dec). -->
+      <!-- Drawn at the default, 3 (maths.js?v=e9199e85 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=7c064360 runs, question 1 is already on screen (founder, 19 Dec). -->
       <p class="o-val" aria-hidden="true"><b id="campaigns-n">3</b> <span id="campaigns-u">campaigns</span></p>
       <div class="o-wake" id="campaigns-w"><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major at"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><input class="o-range" id="campaigns-r" type="range" min="0" max="6" step="1" value="2" aria-label="Campaigns you are on" aria-valuetext="3 campaigns"></div>
       <p class="o-ends" aria-hidden="true"><span>1</span><span>7 or more</span></p>
@@ -140,7 +140,7 @@
 <!-- Screen 11 (066, the founder's pick 2026-12-16; App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): back to front, a red
      light on the floor, the campaigns they are on (inner ring), the inbox, then the ones they have room for spiral out to the
      front (outer ring; a "+N" tile past ten). The badge counts down as the legend counts up; past 20 both say "20+" (OB-48).
-     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=7eca6a03 inbox() builds and runs it. -->
+     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=7c064360 inbox() builds and runs it. -->
 <section class="s-step s-centre o-inbox" data-step="inbox" aria-labelledby="inbox-h" hidden>
   <div class="s-body">
     <div class="o-sky" id="inbox-sky" aria-hidden="true">
@@ -165,7 +165,7 @@
 </section>
 <section class="s-step o-pw dusk" data-step="remind" aria-labelledby="remind-h" hidden>
   <div class="s-body">
-    <h1 id="remind-h" tabindex="-1"><span class="if-remind">A reminder to cancel, in your inbox</span><span class="if-no-remind">Your end date in your inbox</span></h1>
+    <h1 id="remind-h" tabindex="-1"><span class="if-remind">We’ll email you a reminder to cancel</span><span class="if-no-remind">Your end date in your inbox</span></h1>
     <p class="s-lead"><span class="if-remind">We email you the day before your free trial ends, so you can cancel in time if it’s not for you.</span><span class="if-no-remind">Your welcome email says the day your free trial ends.</span></p>
     <div class="o-lock" aria-hidden="true"><div class="o-wall"></div>
       <p class="o-clock"><span id="remind-day"></span><b>9:41</b></p>
@@ -191,7 +191,7 @@
   </fieldset>
 
   <!-- Prices match the App Store (docs/store-setup.md; checkout-api.md server rule 1). The period switch is CSS only, so prices read right without JavaScript. -->
-  <fieldset class="plans">
+  <fieldset class="plans pcards">
     <legend class="vh">Plan</legend>
     <label class="plan"><input type="radio" name="plan" value="starter">
       <b class="name">Starter</b>
@@ -214,7 +214,7 @@
   </fieldset>
   <button type="button" class="adv-link" data-adv-open>What’s an advanced edit?</button>
   <!-- The app's sheet (superwall takesai-plans PlanSheet.tsx AdvancedSheet, messages/en.ts adv, theme.css), its words and clips: the buyer stays on their plan (founder, 16 Dec). checkout.js opens it and sets the last row to the chosen plan. -->
-  <dialog class="adv-sheet" id="adv-sheet" aria-labelledby="adv-h"><button type="button" class="adv-x" data-adv-close aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="adv-scroll"><h2 id="adv-h" tabindex="-1" autofocus>What’s an advanced edit?</h2><p class="asub">A basic cut plus additional edits based on your format.</p><div class="clips"><figure><div class="vid"><video src="../assets/canvas/adv-basic.mp4?v=517534b0" poster="../assets/canvas/adv-basic.jpg?v=6ba40e06" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Basic cut</b><span>Clean and captioned</span></figcaption></figure><figure class="a"><div class="vid"><video src="../assets/formats/illustrated-yapping.mp4?v=0774e6fa" poster="../assets/formats/illustrated-yapping.webp?v=07bfdc08" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Advanced edit</b><span>In your campaign’s formats</span></figcaption></figure></div><table class="cmp"><colgroup><col><col class="c"><col class="c2"></colgroup><thead><tr><td></td><th scope="col">Basic cut</th><th scope="col" class="a">Advanced edit</th></tr></thead><tbody><tr><th scope="row">Pauses, ums and retakes out</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Word-by-word captions</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Your campaign’s formats</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">App screens and demos</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Image overlays</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr></tbody><tfoot><tr><th scope="row">Each month</th><td id="adv-basic-n">Unlimited</td><td class="a" id="adv-adv-n">100</td></tr></tfoot></table></div><div class="adv-foot"><button type="button" class="got" data-adv-close>Got it</button></div></dialog>
+  <dialog class="adv-sheet" id="adv-sheet" aria-labelledby="adv-h"><div class="adv-scroll"><h2 id="adv-h" tabindex="-1" autofocus>What’s an advanced edit?</h2><p class="asub">A basic cut plus additional edits based on your format.</p><div class="clips"><figure><div class="vid"><video src="../assets/canvas/adv-basic.mp4?v=517534b0" poster="../assets/canvas/adv-basic.jpg?v=6ba40e06" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Basic cut</b><span>Clean and captioned</span></figcaption></figure><figure class="a"><div class="vid"><video src="../assets/formats/illustrated-yapping.mp4?v=0774e6fa" poster="../assets/formats/illustrated-yapping.webp?v=07bfdc08" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Advanced edit</b><span>In your campaign’s formats</span></figcaption></figure></div><table class="cmp"><colgroup><col><col class="c"><col class="c2"></colgroup><thead><tr><td></td><th scope="col">Basic cut</th><th scope="col" class="a">Advanced edit</th></tr></thead><tbody><tr><th scope="row">Pauses, ums and retakes out</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Word-by-word captions</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Your campaign’s formats</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">App screens and demos</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Image overlays</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr></tbody><tfoot><tr><th scope="row">Each month</th><td id="adv-basic-n">Unlimited</td><td class="a" id="adv-adv-n">100</td></tr></tfoot></table></div><div class="adv-foot"><button type="button" class="got" data-adv-close>Got it</button></div></dialog>
 
   <!-- Shown by checkout.js: the trial date and the button need JavaScript. -->
   <div class="order" id="order" hidden>
