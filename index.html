@@ -20,8 +20,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=22363107">
-<link rel="stylesheet" href="assets/home.css?v=e4702d73">
+<link rel="stylesheet" href="style.css?v=ea5c9814">
+<link rel="stylesheet" href="assets/home.css?v=a36af127">
 <script src="assets/exp.js?v=593f455e"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
@@ -43,8 +43,8 @@
   Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
 })();
 </script>
-<script src="assets/site.js?v=ec03cbd6" defer></script>
-<script src="assets/home.js?v=5a080418" defer></script>
+<script src="assets/site.js?v=b27423f9" defer></script>
+<script src="assets/home.js?v=aa072cc5" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -289,7 +289,7 @@
     <nav class="nav-links" aria-label="Main">
       <a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="canvas-ugc/">Canvas UGC</a><a class="not-app" href="earn/">Earn</a><a href="support/">Support</a>
     </nav>
-    <a class="btn btn-red btn-sm nav-cta not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI</a>
+    <a class="btn btn-red btn-sm nav-cta quiet not-app" href="start/?src=home" data-track="quiz_start">Get TakesAI</a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><i></i><i></i></button>
   </div>
 </header>
@@ -522,7 +522,7 @@
           <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
           <label><input type="radio" name="period" value="yearly">Yearly <small>−20%</small></label>
         </fieldset>
-        <!-- Paywall 3's cards (start/index.html, style.css?v=22363107 .pcards), shared: change both together. -->
+        <!-- Paywall 3's cards (start/index.html, style.css?v=ea5c9814 .pcards), shared: change both together. -->
         <fieldset class="plans pcards">
           <legend class="sr">Plan</legend>
           <label class="plan"><input type="radio" name="plan" value="starter">

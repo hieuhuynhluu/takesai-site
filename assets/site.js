@@ -122,6 +122,17 @@
     document.querySelectorAll('.pcards').forEach(function (cards) {
       var form = cards.closest('form');
       if (form) form.addEventListener('change', function (e) { if (e.target.name === 'period') rollPrices(form, e.target.value === 'yearly'); });
+      // The card a visitor picks opens; under a sticky button bar (quiz paywall 3) it is scrolled up clear of the bar once
+      // open, so its last line never sits in the bar's fade (founder, 19 Dec: the chosen Ultimate card was cut off).
+      var bar = cards.closest('section') && cards.closest('section').querySelector('.pw-foot');
+      if (form && bar) form.addEventListener('change', function (e) {
+        if (e.target.name !== 'plan') return;
+        var card = e.target.closest('.plan');
+        setTimeout(function () {
+          var over = card.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top;
+          if (over > 0) scrollBy({ top: over, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }, 440); // after the card's 0.42s opening
+      });
     });
     var feats = document.querySelectorAll('.pcards .feat');
     if (!feats.length) return;

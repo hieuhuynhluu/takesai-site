@@ -16,6 +16,16 @@
   mb.addEventListener('click', function () { var open = root.classList.toggle('menu-open'); mb.setAttribute('aria-expanded', open); });
   // Esc closes the menu and hands focus back to the bars (founder, 19 Dec: on phones "Get TakesAI" lives in this menu).
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('menu-open')) { root.classList.remove('menu-open'); mb.setAttribute('aria-expanded', false); mb.focus(); } });
+  // The header's Get TakesAI turns red only while none of the page's red buttons is on screen (founder, 19 Dec).
+  (function () {
+    var cta = document.querySelector('.nav .nav-cta'), reds = document.querySelectorAll('main .btn-red');
+    if (!cta || !reds.length || !window.IntersectionObserver) return;
+    var seen = new Set(), io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      cta.classList.toggle('quiet', seen.size > 0);
+    });
+    reds.forEach(function (r) { io.observe(r); });
+  })();
   $('sheet').addEventListener('click', function (e) { if (e.target.closest('a')) { root.classList.remove('menu-open'); mb.setAttribute('aria-expanded', false); } });
 
   // Scroll reveal.

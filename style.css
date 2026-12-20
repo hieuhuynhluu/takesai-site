@@ -281,13 +281,18 @@ fieldset.plans { display: grid; gap: 10px; margin-bottom: 20px; }
 .adv-sheet h2 { margin: 0; padding: 0 4px; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
 .adv-sheet h2:focus { outline: none; } /* where the dialog puts focus as it opens */
 .asub { margin: 6px 4px 0; color: var(--text-2); font-size: 15px; line-height: 1.4; text-wrap: balance; }
+/* The phone frame's screen (assets/iphone-16-pro.webp?v=0aaa2876, 720x1472): its opening measured from the image's pixels (x 38,
+   y 36, 644x1400, corners 104px), the screen 3px bigger on every side so it tucks under the bezel, its corners the
+   opening's plus those 3px, so the curves run parallel and no sliver of the page shows at any rounding (founder, 19 Dec:
+   "Line up the screen better with the frame"). Every flat phone uses these: the ring before its 3D loads, .scr, the popup. */
+:root { --scr-x: 4.861%; --scr-y: 2.242%; --scr-w: 90.278%; --scr-h: 95.516%; --scr-r: 16.46% / 7.61%; }
 .clips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 .clips figure { display: flex; flex-direction: column; gap: 9px; margin: 0; }
 .clips .vid { position: relative; height: min(300px, 36svh); max-width: 100%; aspect-ratio: 1800 / 3680; margin: 0 auto; filter: drop-shadow(0 14px 16px rgb(0 0 0 / 0.28)); }
 /* Apple's iPhone 16 Pro frame over each clip, as on every phone of the site (founder, 16 Dec: "use actual phone frame assets") */
 .clips .vid::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: url(assets/iphone-16-pro.webp?v=0aaa2876) 0 0 / 100% 100% no-repeat; }
 .clips .a .vid { filter: drop-shadow(0 12px 18px rgb(214 42 65 / 0.42)); }
-.clips video { position: absolute; left: 5.389%; top: 2.527%; width: 89.222%; height: 94.946%; border-radius: 15.44% / 7.1%; object-fit: cover; background: #000; }
+.clips video { position: absolute; left: var(--scr-x); top: var(--scr-y); width: var(--scr-w); height: var(--scr-h); border-radius: var(--scr-r); object-fit: cover; background: #000; }
 .clips figcaption { display: grid; gap: 1px; padding: 0 2px; }
 .clips figcaption b { color: var(--text); font-size: 14px; font-weight: 640; letter-spacing: -0.01em; }
 .clips figcaption span { color: var(--text-2); font-size: 12.5px; }
@@ -346,6 +351,24 @@ fieldset.plans { display: grid; gap: 10px; margin-bottom: 20px; }
   .pcards .plan .price b, .pcards .plan .price .roll { font-size: 19px; } .pcards .plan .price i { font-size: 12px; }
   .pcards .plan .best { gap: 3px; padding: 3px 7px 3px 6px; font-size: 11px; } .pcards .plan .what { font-size: 14px; } .pcards .plan .price small { font-size: 13px; } }
 @media (max-width: 380px) { .pcards .plan .what { font-size: 13.5px; } .pcards .plan .price b, .pcards .plan .price .roll { font-size: 18px; } }
+/* "Best for you" sits on the card's top edge, centred, and the plan's line runs under the price, one row on every card
+   (founder, 19 Dec: "move the chip to the top of the card like in the drawing"; "100 advanced edits a month" wrapped
+   while Starter's fit). The price takes the top row only; on yearly its per-month line drops into the plan line's row
+   at the right, and every card's line keeps the same room clear of it (--per), so the three lines match. */
+.pcards .plan { --per: 0px; }
+.picker:has([name="period"][value="yearly"]:checked) .pcards .plan { --per: 116px; } /* the widest per-month line ("$159.99 a month") and 8px */
+.pcards .plan .name { flex-wrap: nowrap; height: 28px; }
+.pcards .plan .price { grid-area: 1 / 3; }
+.pcards .plan .price small { position: absolute; top: 100%; right: 0; white-space: nowrap; }
+.pcards .plan .what { grid-area: 2 / 2 / 3 / 4; padding-right: var(--per); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pcards .plan .best { position: absolute; z-index: 1; top: 0; left: 50%; margin: 0; transform: translate(-50%, -50%); }
+.pcards .plan:has(.best) { margin-top: 6px; } /* room above for the chip's top half */
+/* Phones, as the app's cards (theme.css .psub: 13.5px and 12.5px): the plan's line and the per-month price share a row. */
+@media (max-width: 430px) { .pcards .plan .what { font-size: 13.5px; } .pcards .plan .price small { font-size: 12.5px; }
+  .picker:has([name="period"][value="yearly"]:checked) .pcards .plan { --per: 106px; } }
+@media (max-width: 400px) { .pcards .plan { padding-right: 12px; } .pcards .plan .what { font-size: 13px; } .pcards .plan .price small { font-size: 12px; } }
+@media (max-width: 360px) { .pcards .plan .what { white-space: normal; } .pcards .plan .price small { font-size: 12px; } /* 320: two lines, still clear of the price */
+  .picker:has([name="period"][value="yearly"]:checked) .pcards .plan { --per: 100px; } }
 /* The picked plan opens its two lines (PM-29): Starter 150 basic cuts and no batching; Pro and Ultimate unlimited basic cuts and batching. */
 /* The chosen card grows to show its lines (founder, 16 Dec: "the cards should morph to show the extra words"): height,
    rule and lines ease in together, and out on the card left behind. --feat-h is the lines' real height (checkout.js),
