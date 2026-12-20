@@ -39,7 +39,7 @@
 .s-count { grid-area: 1 / 3; justify-self: end; font: 500 12px/1 var(--mono); letter-spacing: 0.04em; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- A screen ---------- */
-/* A reload on a later step: nothing shows until flow.js?v=7c064360 puts that step up (index.html marks it before first paint). */
+/* A reload on a later step: nothing shows until flow.js?v=e8758050 puts that step up (index.html marks it before first paint). */
 .s-wait .s-main, .s-wait .s-bar { visibility: hidden; }
 /* Nothing pans sideways (founder, 19 Dec: "I shouldn't be able to pan/swipe left and right"): the inbox's glow is 460 px
    wide and a step slides in from 10 px aside, and WebKit lets the page scroll to them though body clips. Clipped at the
@@ -129,7 +129,7 @@ html { overflow-x: clip; }
 .s-year .head { padding-bottom: 8px; border-bottom: 1.5px dashed var(--ink); font-weight: 700; }
 .s-year .foot { margin-top: 2px; padding-top: 8px; border-top: 1.5px dashed var(--ink); }
 .s-year .foot span:last-child { color: var(--cut); font-weight: 700; } /* the solid red marks */
-/* The year feeds down out of the head's rule like paper (flow.js?v=7c064360 clock(), the Web Animations API), so it is clipped there. */
+/* The year feeds down out of the head's rule like paper (flow.js?v=e8758050 clock(), the Web Animations API), so it is clipped there. */
 .s-year .s-feed { max-width: 280px; margin: 14px auto 12px; overflow: hidden; }
 .s-year svg { display: block; width: 100%; }
 .s-year .days { fill: rgb(21 21 21 / 0.14); }
@@ -180,12 +180,12 @@ html { overflow-x: clip; }
 .o-wake b.major { height: 30px; }
 .o-wake b.on { background: var(--text); }
 .o-wake b.at { height: 56px; background: var(--red-fill); box-shadow: 0 0 12px rgb(214 42 65 / 0.6); }
-.o-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; } /* the track's pointer code moves it (flow.js?v=7c064360 slider) */
+.o-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; } /* the track's pointer code moves it (flow.js?v=e8758050 slider) */
 .o-wake:has(.o-range:focus-visible) { outline: 2px solid var(--text); outline-offset: 4px; border-radius: 10px; }
 .o-ends { display: flex; justify-content: space-between; margin: 14px 0 0; font: 500 12px/1.3 var(--mono); letter-spacing: 0.02em; color: var(--text-3); }
 
 /* ---------- 066 screen 10: the inbox. The campaigns they are on drift round a red inbox; the ones they have room for fly out of it. ---------- */
-/* Screen 11 in depth (066, App shell mock hifi-inbox-heavy/depth.html): four planes, back to front. flow.js?v=7c064360 tilts them. */
+/* Screen 11 in depth (066, App shell mock hifi-inbox-heavy/depth.html): four planes, back to front. flow.js?v=e8758050 tilts them. */
 .o-sky { position: relative; height: 400px; margin: 0 -24px 4px; perspective: 900px; transform-style: preserve-3d; }
 .o-plane { position: absolute; inset: 0; transform-style: preserve-3d; }
 .o-plane.p-back { z-index: 3; } .o-plane.p-focal { z-index: 5; transform-style: flat; } .o-plane.p-front { z-index: 6; }

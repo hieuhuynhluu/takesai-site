@@ -49,7 +49,7 @@ const more = () => m.moreCampaigns(campaigns(), counted(), film());
 const HERE = new URLSearchParams(location.search);
 
 // ---- Steps, the hash and the history ----
-let current = null, depth = history.state?.start ?? 0, moving = 0, shownAt = 0;
+let current = null, depth = history.state?.start ?? 0, shownAt = 0;
 const sectionOf = (step) => document.querySelector(`.s-step[data-step="${step}"]`);
 /** A step can be opened once every step before it has been shown; anything else opens the furthest one reached. */
 function resolve(name) {
@@ -62,7 +62,6 @@ function go(step) {
   show(step);
 }
 function show(step, initial = false) {
-  if (moving) { clearTimeout(moving); moving = 0; } // Back pressed right after a tap: the tap's move is dropped
   if (step === current) return;
   const i = STEPS.indexOf(step), from = STEPS.indexOf(current), el = sectionOf(step), was = current && sectionOf(current);
   current = step;
@@ -94,12 +93,13 @@ $('back').addEventListener('click', () => {
   else { history.replaceState({ start: 0 }, '', '#' + STEPS[i - 1]); show(STEPS[i - 1]); } // opened straight on this step
 });
 
-// ---- Option rows: a single choice answers and moves on; a multi-select has Continue, off until one is picked ----
+// ---- Option rows: a tap picks (one, or several on a multi-select); Continue, off until one is picked, moves on (founder,
+//      19 Dec: "Keep the continue cta through the onboarding like the age and how did you hear about us questions") ----
 for (const group of document.querySelectorAll('.o-opts')) {
   const key = group.dataset.question, multi = group.hasAttribute('data-multi');
   group.addEventListener('click', (e) => {
     const b = e.target.closest('.o-opt');
-    if (!b || moving) return;
+    if (!b) return;
     const v = b.dataset.value;
     if (multi) {
       const now = state[key].includes(v) ? state[key].filter((x) => x !== v) : [...state[key], v];
@@ -109,16 +109,13 @@ for (const group of document.querySelectorAll('.o-opts')) {
     }
     save({ [key]: v });
     mark(group);
-    track('start_answered', { question: key, answer: v });
-    // The choice shows as chosen for a beat, then the next question comes.
-    moving = setTimeout(() => { moving = 0; go(STEPS[STEPS.indexOf(current) + 1]); }, reduce ? 0 : 260);
   });
 }
 function mark(group) {
   const key = group.dataset.question, v = state[key];
   for (const b of group.querySelectorAll('.o-opt')) b.setAttribute('aria-pressed', Array.isArray(v) ? v.includes(b.dataset.value) : b.dataset.value === v);
   const next = group.closest('.s-step').querySelector('[data-next]');
-  if (next && Array.isArray(v)) next.disabled = v.length === 0;
+  if (next) next.disabled = Array.isArray(v) ? v.length === 0 : !v;
 }
 
 // ---- The wake slider: a native range over ticks that light up to the answer (066, after Bencho's) ----
@@ -389,6 +386,7 @@ document.addEventListener('click', (e) => {
   if (field) { save({ [field]: sliders[field]() }); track('start_answered', { question: field, answer: Math.round(sliders[field]() * 100) / 100 }); }
   const list = { formats: 'formats', 'slow-steps': 'slow_steps' }[current];
   if (list) track('start_answered', { question: list, answer: state[list].join(','), count: state[list].length });
+  if (current === 'age' || current === 'source') track('start_answered', { question: current, answer: state[current] });
   go(STEPS[STEPS.indexOf(current) + 1]);
 });
 
