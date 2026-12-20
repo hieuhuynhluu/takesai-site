@@ -143,7 +143,9 @@ html { overflow-x: clip; }
 .s-keep strong { font-weight: 700; white-space: nowrap; }
 .s-note.s-price { margin-top: 12px; font-size: 15px; color: var(--text-2); text-wrap: balance; }
 
-.s-step h1 { font-size: clamp(1.9rem, 7.8vw, 2.5rem); font-weight: 620; letter-spacing: -0.035em; line-height: 1.08; }
+/* Every heading two lines at most, 320px to desktop (founder, 20 Dec: "this "Which steps took a while on your last video?"
+   needs to take 2 lines max"): one size for all of them, a little smaller, and the lines balanced. */
+.s-step h1 { font-size: clamp(1.5rem, 7.6vw, 2.375rem); font-weight: 620; letter-spacing: -0.035em; line-height: 1.08; text-wrap: balance; }
 
 /* ---------- 066: option rows (questions 3, 4, 8 and 9) ---------- */
 .o-opts { display: grid; gap: 10px; margin-top: 24px; }
