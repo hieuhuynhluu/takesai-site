@@ -38,7 +38,11 @@
 /* ---------- A screen ---------- */
 /* A reload on a later step: nothing shows until flow.js?v=7eca6a03 puts that step up (index.html marks it before first paint). */
 .s-wait .s-main, .s-wait .s-bar { visibility: hidden; }
-.s-main { position: relative; } /* the step leaving fades out over the one coming in */
+/* Nothing pans sideways (founder, 19 Dec: "I shouldn't be able to pan/swipe left and right"): the inbox's glow is 460 px
+   wide and a step slides in from 10 px aside, and WebKit lets the page scroll to them though body clips. Clipped at the
+   root, and a touch here only scrolls up and down or zooms; the slider and the Batch deck still take sideways drags. */
+html { overflow-x: clip; }
+.s-main { position: relative; touch-action: pan-y pinch-zoom; } /* the step leaving fades out over the one coming in */
 .s-step { display: flex; flex-direction: column; max-width: 480px; min-height: calc(100dvh - var(--s-bar-h)); margin: 0 auto; padding: 20px 20px 0; }
 .s-view { display: flex; flex-direction: column; flex: 1; }
 .s-body { flex: 1 0 auto; padding-bottom: 20px; }
