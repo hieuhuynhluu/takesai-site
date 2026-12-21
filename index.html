@@ -35,7 +35,7 @@
     // Every path is written out whole, so publishing versions it (version-assets.py) and the page's own request reuses the copy.
     var st = ['assets/canvas/ring-gsl-before.jpg?v=e03407ba', 'assets/canvas/ring-gsl-after.jpg?v=1ea837a1', 'assets/canvas/ring-iy-before.jpg?v=e208adc9',
       'assets/canvas/ring-iy-after.jpg?v=b2a8a297', 'assets/canvas/ring-hd-before.jpg?v=be6565d5', 'assets/canvas/ring-hd-after.jpg?v=5f32c3df'].map(function (u) { return [u, 'image']; });
-    [['assets/ring3d.js?v=7f2efadf'], ['assets/phone.glb?v=87ed728f', 'fetch']].concat(st).forEach(function (x) {
+    [['assets/ring3d.js?v=b3f9aac3'], ['assets/phone.glb?v=87ed728f', 'fetch']].concat(st).forEach(function (x) {
       var l = document.createElement('link'); l.rel = x[1] ? 'preload' : 'modulepreload'; l.href = x[0]; l.fetchPriority = 'low';
       if (x[1]) l.as = x[1];
       if (x[1] === 'fetch') l.crossOrigin = 'anonymous'; // as three.js's loader fetches it, so the copy is used
