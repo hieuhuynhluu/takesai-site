@@ -46,6 +46,8 @@ TakesAI is made for canvas UGC creators: creators who post many short videos abo
 - [How to remove pauses in CapCut on your phone](https://takesai.app/blog/remove-pauses-in-capcut-on-your-phone/)
 - [How to make TikTok Shop videos on your phone](https://takesai.app/blog/how-to-make-tiktok-shop-videos/)
 - [UGC platforms where brands look for creators](https://takesai.app/blog/ugc-platforms-for-creators/)
+- [What is canvas UGC?](https://takesai.app/blog/what-is-canvas-ugc/)
+- [How to edit canvas UGC videos](https://takesai.app/blog/how-to-edit-canvas-ugc-videos/)
 - [The best editing apps for UGC creators](https://takesai.app/blog/best-editing-apps-for-ugc-creators/)
 - [TakesAI vs CutAI](https://takesai.app/blog/takesai-vs-cutai/)
 - [Captions vs CapCut vs TakesAI](https://takesai.app/blog/captions-vs-capcut-vs-takesai/)
