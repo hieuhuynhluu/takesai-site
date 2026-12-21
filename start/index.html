@@ -22,17 +22,17 @@
 <link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=3a27082d">
 <link rel="stylesheet" href="../checkout/checkout.css?v=9af1e0e1">
-<link rel="stylesheet" href="start.css?v=e59f7787">
+<link rel="stylesheet" href="start.css?v=46259325">
 <script src="../assets/exp.js?v=593f455e"></script>
 <script>
-  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=e8758050 puts that step up.
-  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=e8758050 too, so it never shows 3 first.
+  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=385bb749 puts that step up.
+  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=385bb749 too, so it never shows 3 first.
   var saved; try { saved = JSON.parse(sessionStorage.getItem('takesai.start') || 'null'); } catch (e) {}
   if ((location.hash && location.hash !== '#campaigns') || (saved && saved.campaigns != null && saved.campaigns !== 3)) document.documentElement.classList.add('s-wait');
 </script>
 <script src="../assets/site.js?v=b27423f9" defer></script>
 <script src="../checkout/checkout.js?v=71759b00" defer></script>
-<script type="module" src="flow.js?v=e8758050"></script>
+<script type="module" src="flow.js?v=385bb749"></script>
 <link rel="modulepreload" href="maths.js?v=e9199e85"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
 </head>
 <body class="start">
@@ -43,7 +43,7 @@
 <header class="s-bar not-app" id="bar">
   <button class="s-back" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button>
   <a class="brand" id="brand" href="../" aria-label="TakesAI home"><img src="../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="85" height="18"></a>
-  <div class="s-rail" id="rail" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" aria-valuetext="Question 1 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="s-rail" id="rail" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1" aria-valuetext="Question 1 of 11"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 
 <main class="s-main not-app" id="flow">
@@ -52,13 +52,20 @@
   <div class="s-body">
     <h1 id="campaigns-h" tabindex="-1">How many campaigns are you on right now?</h1>
     <div class="o-slider">
-      <!-- Drawn at the default, 3 (maths.js?v=e9199e85 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=e8758050 runs, question 1 is already on screen (founder, 19 Dec). -->
+      <!-- Drawn at the default, 3 (maths.js?v=e9199e85 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=385bb749 runs, question 1 is already on screen (founder, 19 Dec). -->
       <p class="o-val" aria-hidden="true"><b id="campaigns-n">3</b> <span id="campaigns-u">campaigns</span></p>
       <div class="o-wake" id="campaigns-w"><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major at"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><input class="o-range" id="campaigns-r" type="range" min="0" max="6" step="1" value="2" aria-label="Campaigns you are on" aria-valuetext="3 campaigns"></div>
       <p class="o-ends" aria-hidden="true"><span>1</span><span>7 or more</span></p>
     </div>
   </div>
   <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Continue</button></div>
+</section>
+<section class="s-step" data-step="goal" aria-labelledby="goal-h" hidden>
+  <div class="s-body">
+    <h1 id="goal-h" tabindex="-1">What’s your goal?</h1>
+    <div class="o-opts" role="group" aria-labelledby="goal-h" data-question="main_goal"><button type="button" class="o-opt" data-value="more-campaigns" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="o-ot"><b>Join more campaigns</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="save-time" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="o-ot"><b>Save time</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="more-freedom" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></span><span class="o-ot"><b>Have more freedom</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="fire-editor" aria-pressed="false"><span class="o-tile"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/><path d="M17.5 8.5l4 4M21.5 8.5l-4 4"/></svg></span><span class="o-ot"><b>Fire my editor</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
+  </div>
+  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next disabled>Continue</button></div>
 </section>
 <section class="s-step" data-step="videos" aria-labelledby="videos-h" hidden>
   <div class="s-body">
@@ -142,7 +149,7 @@
 <!-- Screen 11 (066, the founder's pick 2026-12-16; App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): back to front, a red
      light on the floor, the campaigns they are on (inner ring), the inbox, then the ones they have room for spiral out to the
      front (outer ring; a "+N" tile past ten). The badge counts down as the legend counts up; past 20 both say "20+" (OB-48).
-     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=e8758050 inbox() builds and runs it. -->
+     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=385bb749 inbox() builds and runs it. -->
 <section class="s-step s-centre o-inbox" data-step="inbox" aria-labelledby="inbox-h" hidden>
   <div class="s-body">
     <div class="o-sky" id="inbox-sky" aria-hidden="true">

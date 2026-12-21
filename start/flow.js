@@ -5,13 +5,14 @@ import * as m from './maths.js';
 import { track, setStep } from './track.js';
 import { run as runBatch } from './batch.js';
 
-const STEPS = ['campaigns', 'videos', 'formats', 'slow-steps', 'edit-time', 'year', 'film-time', 'age', 'source', 'inbox', 'try', 'remind', 'plans'];
-const QUESTIONS = 10; // the progress bar counts the onboarding; the paywall's three steps have none
+const STEPS = ['campaigns', 'goal', 'videos', 'formats', 'slow-steps', 'edit-time', 'year', 'film-time', 'age', 'source', 'inbox', 'try', 'remind', 'plans'];
+const QUESTIONS = 11; // the progress bar counts the onboarding; the paywall's three steps have none
 const KEY = 'takesai.start';
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FORMATS = ['illustrated-yapping', 'hook-demo', 'green-screen', 'reaction', 'talking-head', 'other'];
 const SLOW = ['finding', 'placing', 'cutting', 'titles', 'captions', 'moving'];
+const GOALS = ['more-campaigns', 'save-time', 'more-freedom', 'fire-editor'];
 const AGES = ['under-18', '18-24', '25-34', '35-44', '45-plus'];
 const SOURCES = ['tiktok', 'instagram', 'network', 'group-chat', 'friend', 'app-store', 'other'];
 
@@ -25,6 +26,7 @@ function load() {
   return {
     v: 2,
     campaigns: stop(m.CAMPAIGN_STOPS, raw.campaigns),
+    main_goal: GOALS.includes(raw.main_goal) ? raw.main_goal : undefined,
     videos_per_day: stop(m.VIDEO_STOPS, raw.videos_per_day),
     formats: list(FORMATS, raw.formats),
     slow_steps: list(SLOW, raw.slow_steps),
@@ -177,6 +179,7 @@ new IntersectionObserver(([e]) => {
 
 const RENDER = {
   campaigns: () => { sliders.campaigns = slider('campaigns', m.CAMPAIGN_STOPS, 'campaigns', campaigns); },
+  goal: () => mark(sectionOf('goal').querySelector('.o-opts')),
   videos: () => { sliders.videos_per_day = slider('videos', m.VIDEO_STOPS, 'videos_per_day', perDay); },
   formats: () => mark(sectionOf('formats').querySelector('.o-opts')),
   'slow-steps': () => mark(sectionOf('slow-steps').querySelector('.o-opts')),
@@ -386,7 +389,8 @@ document.addEventListener('click', (e) => {
   if (field) { save({ [field]: sliders[field]() }); track('start_answered', { question: field, answer: Math.round(sliders[field]() * 100) / 100 }); }
   const list = { formats: 'formats', 'slow-steps': 'slow_steps' }[current];
   if (list) track('start_answered', { question: list, answer: state[list].join(','), count: state[list].length });
-  if (current === 'age' || current === 'source') track('start_answered', { question: current, answer: state[current] });
+  const one = { goal: 'main_goal', age: 'age', source: 'source' }[current];
+  if (one) track('start_answered', { question: one, answer: state[one] });
   go(STEPS[STEPS.indexOf(current) + 1]);
 });
 
