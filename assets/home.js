@@ -440,9 +440,9 @@
   render(); face(true);
   new IntersectionObserver(function (es, o) { if (!es[0].isIntersecting) return; o.disconnect(); sweep(cards[cur]); }, { threshold: 0.5 }).observe(ring);
 
-  /* ---------- Captions tile: real word times (fresh-ip-takesai as TakesAI cut it, 0 to 10.4 s; cut.words.json) ---------- */
+  /* ---------- Captions tile: real word times (the 21 Dec reshoot's plain cut, export 33, 0 to 10.4 s; STT word starts) ---------- */
   var cv = $('capvid'), cw = $('capwords'), cf = $('capframe'), csnd = $('capsnd'), capRaf = 0;
-  var LINES = [[0, 1.12, [["That", 0.04], ["little", 0.2], ["hashtag", 0.48]]], [1.12, 1.56, [["ad", 1.12], ["at", 1.32], ["the", 1.44]]], [1.56, 2.1, [["bottom", 1.56], ["of", 1.84], ["your", 1.96]]], [2.1, 2.96, [["caption", 2.1], ["might", 2.6], ["not", 2.78]]], [2.96, 3.6, [["be", 2.96], ["covering", 3.1], ["you", 3.44]]], [3.6, 4.29, [["at", 3.6], ["all.", 3.76]]], [4.29, 5.53, [["In", 4.29], ["November", 4.37], ["2023,", 4.81]]], [5.53, 6.53, [["the", 5.53], ["FTC", 5.71], ["sent", 6.29]]], [6.53, 7.23, [["warning", 6.53], ["letters", 6.79], ["to", 7.09]]], [7.23, 8.81, [["12", 7.23], ["health", 7.57], ["influencers", 7.83]]], [8.81, 9.67, [["over", 8.81], ["posts", 9.05], ["on", 9.51]]], [9.67, 10.4, [["Instagram", 9.67], ["and", 10.09], ["TikTok.", 10.23]]]];
+  var LINES = [[0, 0.9, [["That", 0.12], ["little", 0.26], ["hashtag", 0.48]]], [0.9, 1.76, [["ad", 0.9], ["at", 1.54], ["the", 1.64]]], [1.76, 2.26, [["bottom", 1.76], ["of", 2.02], ["your", 2.12]]], [2.26, 3.06, [["caption", 2.26], ["might", 2.7], ["not", 2.88]]], [3.06, 3.9, [["be", 3.06], ["covering", 3.2], ["you", 3.68]]], [3.9, 4.28, [["at", 3.9], ["all.", 4.04]]], [4.28, 5.58, [["In", 4.28], ["November", 4.36], ["2023,", 4.86]]], [5.58, 6.54, [["the", 5.58], ["FTC", 5.74], ["sent", 6.3]]], [6.54, 7.18, [["warning", 6.54], ["letters", 6.78], ["to", 7.06]]], [7.18, 8.3, [["12", 7.18], ["health", 7.5], ["influencers", 7.78]]], [8.3, 9.1, [["over", 8.3], ["posts", 8.54], ["on", 8.94]]], [9.1, 10.4, [["Instagram", 9.1], ["and", 9.52], ["TikTok.", 9.66]]]];
   var capKey = '';
   function capDraw(t, force) {
     var L = LINES.filter(function (l) { return t >= l[0] && t < l[1]; })[0] || LINES[1], k = 0;
