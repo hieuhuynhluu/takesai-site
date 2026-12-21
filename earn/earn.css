@@ -1,15 +1,1 @@
-/* Earn page (spec 007, T020; the premium look, M-86). Builds on ../style.css; scoped to body.earn so it changes no other page. */
-
-/* Hero: the offer in one glance, then the one action. */
-.earn .hero h1 { font-size: clamp(3rem, 10vw, 4.5rem); line-height: 0.98; letter-spacing: -0.04em; margin: 8px 0 16px; }
-.earn .hero .lede { max-width: 30em; margin-bottom: 28px; }
-.offer li span:last-child { color: var(--text); font-weight: 600; }
-.earn .actions { margin: 28px 0 12px; }
-@media (max-width: 599px) { .earn .actions .btn { flex: 1 1 100%; } }
-.earn .fine { font-size: 14px; color: var(--text-3); }
-
-/* Worked example: its own label, then the figures. */
-#earn .meta { margin: 24px 0 8px; }
-
-.earn .faq h3 { margin-top: 28px; }
-.earn .faq h3:first-child { margin-top: 0; }
+.earn .hero h1{font-size:clamp(3rem,10vw,4.5rem);line-height:.98;letter-spacing:-.04em;margin:8px 0 16px}.earn .hero .lede{max-width:30em;margin-bottom:28px}.offer li span:last-child{color:var(--text);font-weight:600}.earn .actions{margin:28px 0 12px}@media(max-width:599px){.earn .actions .btn{flex:1 1 100%}}.earn .fine{font-size:14px;color:var(--text-3)}#earn .meta{margin:24px 0 8px}.earn .faq h3{margin-top:28px}.earn .faq h3:first-child{margin-top:0}

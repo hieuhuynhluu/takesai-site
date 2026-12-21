@@ -20,9 +20,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3a27082d">
-<link rel="stylesheet" href="assets/home.css?v=ab64df2e">
-<script src="assets/exp.js?v=593f455e"></script>
+<link rel="stylesheet" href="style.css?v=51ae5551">
+<link rel="stylesheet" href="assets/home.css?v=1c734599">
+<script src="assets/exp.js?v=f462c1f6"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
   var d = document.documentElement, go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('ready'); }); }); };
@@ -32,8 +32,10 @@
     // The 3D phones' code and model fetched from the start, behind the page's own files (founder, 19 Dec: "Is there ANY way
     // to make it load faster"): on a phone's line they had waited for the page's load and come in at about 9 s.
     // With them the clips' first frames, which the 3D screens show until each clip plays (ring3d.src.js).
-    var c = 'assets/canvas/ring-', st = ['gsl', 'iy', 'hd'].reduce(function (a, k) { return a.concat([[c + k + '-before.jpg', 'image'], [c + k + '-after.jpg', 'image']]); }, []);
-    [['assets/ring3d.js?v=7f2efadf'], ['assets/phone.glb', 'fetch']].concat(st).forEach(function (x) {
+    // Every path is written out whole, so publishing versions it (version-assets.py) and the page's own request reuses the copy.
+    var st = ['assets/canvas/ring-gsl-before.jpg?v=e03407ba', 'assets/canvas/ring-gsl-after.jpg?v=1ea837a1', 'assets/canvas/ring-iy-before.jpg?v=e208adc9',
+      'assets/canvas/ring-iy-after.jpg?v=b2a8a297', 'assets/canvas/ring-hd-before.jpg?v=be6565d5', 'assets/canvas/ring-hd-after.jpg?v=5f32c3df'].map(function (u) { return [u, 'image']; });
+    [['assets/ring3d.js?v=7f2efadf'], ['assets/phone.glb?v=87ed728f', 'fetch']].concat(st).forEach(function (x) {
       var l = document.createElement('link'); l.rel = x[1] ? 'preload' : 'modulepreload'; l.href = x[0]; l.fetchPriority = 'low';
       if (x[1]) l.as = x[1];
       if (x[1] === 'fetch') l.crossOrigin = 'anonymous'; // as three.js's loader fetches it, so the copy is used
@@ -43,8 +45,8 @@
   Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
 })();
 </script>
-<script src="assets/site.js?v=b27423f9" defer></script>
-<script src="assets/home.js?v=843cdd6c" defer></script>
+<script src="assets/site.js?v=4f61004a" defer></script>
+<script src="assets/home.js?v=9e0eaba7" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -300,7 +302,7 @@
 
 <main>
 <section class="hero">
-  <!-- Experiment home-headline (assets/exp.js?v=593f455e, docs/marketing/web-experiments.md): one h1 shows, the control without the script.
+  <!-- Experiment home-headline (assets/exp.js?v=f462c1f6, docs/marketing/web-experiments.md): one h1 shows, the control without the script.
        Control and test from the canvas storyboard (docs/business-plan-2026-12/website-storyboard.md, section 1). -->
   <h1 data-exp="home-headline" data-variant="control"><span class="line"><span>Editing done for</span></span> <span class="line"><span>every campaign</span></span></h1>
   <h1 data-exp="home-headline" data-variant="test"><span class="line"><span>The AI editor</span></span><span class="line"><span>for canvas UGC</span></span></h1>
@@ -523,7 +525,7 @@
           <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
           <label><input type="radio" name="period" value="yearly">Yearly <small>−20%</small></label>
         </fieldset>
-        <!-- Paywall 3's cards (start/index.html, style.css?v=3a27082d .pcards), shared: change both together. -->
+        <!-- Paywall 3's cards (start/index.html, style.css?v=51ae5551 .pcards), shared: change both together. -->
         <fieldset class="plans pcards">
           <legend class="sr">Plan</legend>
           <label class="plan"><input type="radio" name="plan" value="starter">
@@ -560,7 +562,7 @@
       </div>
       <!-- The quiz paywall's explainer (start/index.html), the same words and clips: a popup at every size, closed by Got it,
            Escape or a tap outside (founder, 19 Dec). site.js opens it and sets its last row to the picked plan. -->
-      <dialog class="adv-sheet" id="adv-sheet" aria-labelledby="adv-h"><div class="adv-scroll"><h2 id="adv-h" tabindex="-1" autofocus>What’s an advanced edit?</h2><p class="asub">A basic cut plus additional edits based on your format.</p><div class="clips"><figure><div class="vid"><video src="assets/canvas/popup-basic-cut.mp4?v=834d740c" poster="assets/canvas/popup-basic-cut.jpg?v=b59e856e" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Basic cut</b><span>Clean and captioned</span></figcaption></figure><figure class="a"><div class="vid"><video src="assets/formats/illustrated-yapping.mp4?v=b235efdb" poster="assets/formats/illustrated-yapping.webp?v=d834b542" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Advanced edit</b><span>In your campaign’s formats</span></figcaption></figure></div><table class="cmp"><colgroup><col><col class="c"><col class="c2"></colgroup><thead><tr><td></td><th scope="col">Basic cut</th><th scope="col" class="a">Advanced edit</th></tr></thead><tbody><tr><th scope="row">Pauses, ums and retakes out</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Captions</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Your campaign’s formats</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">App screens and demos</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Image overlays</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr></tbody><tfoot><tr><th scope="row">Each month</th><td id="adv-basic-n">Unlimited</td><td class="a" id="adv-adv-n">100</td></tr></tfoot></table></div><div class="adv-foot"><button type="button" class="got" data-adv-close>Got it</button></div></dialog>
+      <dialog class="adv-sheet" id="adv-sheet" aria-labelledby="adv-h"><div class="adv-scroll"><h2 id="adv-h" tabindex="-1" autofocus>What’s an advanced edit?</h2><p class="asub">A basic cut plus additional edits based on your format.</p><div class="clips"><figure><div class="vid"><video src="assets/canvas/popup-basic-cut.mp4?v=834d740c" data-poster="assets/canvas/popup-basic-cut.jpg?v=b59e856e" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Basic cut</b><span>Clean and captioned</span></figcaption></figure><figure class="a"><div class="vid"><video src="assets/formats/illustrated-yapping.mp4?v=b235efdb" data-poster="assets/formats/illustrated-yapping.webp?v=d834b542" muted loop playsinline preload="none" aria-hidden="true"></video></div><figcaption><b>Advanced edit</b><span>In your campaign’s formats</span></figcaption></figure></div><table class="cmp"><colgroup><col><col class="c"><col class="c2"></colgroup><thead><tr><td></td><th scope="col">Basic cut</th><th scope="col" class="a">Advanced edit</th></tr></thead><tbody><tr><th scope="row">Pauses, ums and retakes out</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Captions</th><td><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Your campaign’s formats</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">App screens and demos</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr><tr><th scope="row">Image overlays</th><td><span class="no" aria-label="Not included">—</span></td><td class="a"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr></tbody><tfoot><tr><th scope="row">Each month</th><td id="adv-basic-n">Unlimited</td><td class="a" id="adv-adv-n">100</td></tr></tfoot></table></div><div class="adv-foot"><button type="button" class="got" data-adv-close>Got it</button></div></dialog>
     </form>
   </div>
 </section>
@@ -616,7 +618,7 @@
 </footer>
 <script>
   // Our ads and creators' links land here (?src=meta or tiktok, ?ref=…; M-120), so every way into the quiz carries them on
-  // and start/track.js?v=fdd129c4 still counts the network; with neither, the quiz counts the home page (src=home).
+  // and start/track.js?v=bddcdf26 still counts the network; with neither, the quiz counts the home page (src=home).
   // QUIZ_ON turns true when the quiz at start/ is open to everyone (docs/STATUS.md, "Web onboarding (018)", going live, step 5;
   // the founder's go). Then "Start 3-day free trial" opens the quiz first, with the plan and period chosen, and the quiz hands
   // both to the checkout. While it is false, or with JavaScript off, the form opens the checkout as before.

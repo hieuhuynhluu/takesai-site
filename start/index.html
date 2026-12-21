@@ -20,20 +20,20 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=3a27082d">
-<link rel="stylesheet" href="../checkout/checkout.css?v=9af1e0e1">
-<link rel="stylesheet" href="start.css?v=46259325">
-<script src="../assets/exp.js?v=593f455e"></script>
+<link rel="stylesheet" href="../style.css?v=51ae5551">
+<link rel="stylesheet" href="../checkout/checkout.css?v=ca5cdd78">
+<link rel="stylesheet" href="start.css?v=88efee99">
+<script src="../assets/exp.js?v=f462c1f6"></script>
 <script>
-  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=385bb749 puts that step up.
-  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=385bb749 too, so it never shows 3 first.
+  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=b52fb89b puts that step up.
+  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=b52fb89b too, so it never shows 3 first.
   var saved; try { saved = JSON.parse(sessionStorage.getItem('takesai.start') || 'null'); } catch (e) {}
   if ((location.hash && location.hash !== '#campaigns') || (saved && saved.campaigns != null && saved.campaigns !== 3)) document.documentElement.classList.add('s-wait');
 </script>
-<script src="../assets/site.js?v=b27423f9" defer></script>
-<script src="../checkout/checkout.js?v=71759b00" defer></script>
-<script type="module" src="flow.js?v=385bb749"></script>
-<link rel="modulepreload" href="maths.js?v=e9199e85"><link rel="modulepreload" href="track.js?v=fdd129c4"><link rel="modulepreload" href="config.js?v=796738ab">
+<script src="../assets/site.js?v=4f61004a" defer></script>
+<script src="../checkout/checkout.js?v=2aeb238c" defer></script>
+<script type="module" src="flow.js?v=b52fb89b"></script>
+<link rel="modulepreload" href="maths.js?v=c8195584"><link rel="modulepreload" href="track.js?v=bddcdf26"><link rel="modulepreload" href="config.js?v=9fc54d25">
 </head>
 <body class="start">
 
@@ -52,7 +52,7 @@
   <div class="s-body">
     <h1 id="campaigns-h" tabindex="-1">How many campaigns are you on right now?</h1>
     <div class="o-slider">
-      <!-- Drawn at the default, 3 (maths.js?v=e9199e85 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=385bb749 runs, question 1 is already on screen (founder, 19 Dec). -->
+      <!-- Drawn at the default, 3 (maths.js?v=c8195584 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=b52fb89b runs, question 1 is already on screen (founder, 19 Dec). -->
       <p class="o-val" aria-hidden="true"><b id="campaigns-n">3</b> <span id="campaigns-u">campaigns</span></p>
       <div class="o-wake" id="campaigns-w"><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major at"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><input class="o-range" id="campaigns-r" type="range" min="0" max="6" step="1" value="2" aria-label="Campaigns you are on" aria-valuetext="3 campaigns"></div>
       <p class="o-ends" aria-hidden="true"><span>1</span><span>7 or more</span></p>
@@ -149,7 +149,7 @@
 <!-- Screen 11 (066, the founder's pick 2026-12-16; App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): back to front, a red
      light on the floor, the campaigns they are on (inner ring), the inbox, then the ones they have room for spiral out to the
      front (outer ring; a "+N" tile past ten). The badge counts down as the legend counts up; past 20 both say "20+" (OB-48).
-     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=385bb749 inbox() builds and runs it. -->
+     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=b52fb89b inbox() builds and runs it. -->
 <section class="s-step s-centre o-inbox" data-step="inbox" aria-labelledby="inbox-h" hidden>
   <div class="s-body">
     <div class="o-sky" id="inbox-sky" aria-hidden="true">
@@ -167,7 +167,7 @@
 <section class="s-step s-centre o-pw dusk" data-step="try" aria-labelledby="try-h" hidden>
   <div class="s-body">
     <h1 id="try-h" tabindex="-1">Try TakesAI free</h1>
-    <!-- Batch (founder, 2026-12-17), as the home page's: 12 of the founder's takes cut into their videos at once (batch.js?v=ffbb6ffd). -->
+    <!-- Batch (founder, 2026-12-17), as the home page's: 12 of the founder's takes cut into their videos at once (batch.js?v=51213995). -->
     <div class="o-bat"><div class="bdeck" id="bdeck" role="img" aria-label="12 raw takes edited into 12 finished videos at once"><ol class="bd-cards"><li class="bc" style="--d:-6"><span class="bc-s"><img class="r" src="../assets/canvas/b-01-r.webp?v=4ba27851" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-01-e.webp?v=eede7be7" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-5"><span class="bc-s"><img class="r" src="../assets/canvas/b-02-r.webp?v=4936fcc4" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-02-e.webp?v=366c8f9f" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-4"><span class="bc-s"><img class="r" src="../assets/canvas/b-03-r.webp?v=968eac63" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-03-e.webp?v=1b7b1ef3" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-3"><span class="bc-s"><img class="r" src="../assets/canvas/b-04-r.webp?v=00bb08fd" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-04-e.webp?v=a147c79f" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-2"><span class="bc-s"><img class="r" src="../assets/canvas/b-05-r.webp?v=663e85db" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-05-e.webp?v=217b5830" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:-1"><span class="bc-s"><img class="r" src="../assets/canvas/b-06-r.webp?v=3f4f0f6a" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-06-e.webp?v=8132e902" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:0"><span class="bc-s"><img class="r" src="../assets/canvas/b-07-r.webp?v=b82b4645" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-07-e.webp?v=e5dc438a" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:1"><span class="bc-s"><img class="r" src="../assets/canvas/b-08-r.webp?v=f23b5278" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-08-e.webp?v=648b706e" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:2"><span class="bc-s"><img class="r" src="../assets/canvas/b-09-r.webp?v=2d5e7f2d" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-09-e.webp?v=81818a88" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:3"><span class="bc-s"><img class="r" src="../assets/canvas/b-10-r.webp?v=c5181db6" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-10-e.webp?v=4d4da8e1" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:4"><span class="bc-s"><img class="r" src="../assets/canvas/b-11-r.webp?v=f8445e1b" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-11-e.webp?v=5de3d4ad" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li><li class="bc" style="--d:5"><span class="bc-s"><img class="r" src="../assets/canvas/b-12-r.webp?v=73353e22" alt="" width="280" height="498" loading="lazy" decoding="async"><img class="e" src="../assets/canvas/b-12-e.webp?v=51fc2580" alt="" width="280" height="498" loading="lazy" decoding="async"><i class="cut"></i></span></li></ol><p class="bd-k" aria-hidden="true"><b>12</b> <span class="raw">raw takes</span><span class="done">edited</span></p></div></div>
   </div>
   <div class="s-foot"><button type="button" class="btn btn-red btn-lg o-sheen" data-next>Continue</button></div>
