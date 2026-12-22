@@ -25,14 +25,14 @@
 <link rel="stylesheet" href="start.css?v=88efee99">
 <script src="../assets/exp.js?v=f462c1f6"></script>
 <script>
-  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=b52fb89b puts that step up.
-  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=b52fb89b too, so it never shows 3 first.
+  // First paint: question 1 is in the page before any script loads. A reload on a later step shows nothing until flow.js?v=cf40bc7b puts that step up.
+  // Question 1 is drawn at its default (3): with a different saved answer, it waits for flow.js?v=cf40bc7b too, so it never shows 3 first.
   var saved; try { saved = JSON.parse(sessionStorage.getItem('takesai.start') || 'null'); } catch (e) {}
   if ((location.hash && location.hash !== '#campaigns') || (saved && saved.campaigns != null && saved.campaigns !== 3)) document.documentElement.classList.add('s-wait');
 </script>
 <script src="../assets/site.js?v=4f61004a" defer></script>
 <script src="../checkout/checkout.js?v=59cb02ff" defer></script>
-<script type="module" src="flow.js?v=b52fb89b"></script>
+<script type="module" src="flow.js?v=cf40bc7b"></script>
 <link rel="modulepreload" href="maths.js?v=c8195584"><link rel="modulepreload" href="track.js?v=bddcdf26"><link rel="modulepreload" href="config.js?v=9fc54d25">
 </head>
 <body class="start">
@@ -43,7 +43,7 @@
 <header class="s-bar not-app" id="bar">
   <button class="s-back" id="back" type="button" aria-label="Back" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg></button>
   <a class="brand" id="brand" href="../" aria-label="TakesAI home"><img src="../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="85" height="18"></a>
-  <div class="s-rail" id="rail" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1" aria-valuetext="Question 1 of 11"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="s-rail" id="rail" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" aria-valuetext="Question 1 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 
 <main class="s-main not-app" id="flow">
@@ -52,7 +52,7 @@
   <div class="s-body">
     <h1 id="campaigns-h" tabindex="-1">How many campaigns are you on right now?</h1>
     <div class="o-slider">
-      <!-- Drawn at the default, 3 (maths.js?v=c8195584 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=b52fb89b runs, question 1 is already on screen (founder, 19 Dec). -->
+      <!-- Drawn at the default, 3 (maths.js?v=c8195584 DEFAULT_CAMPAIGNS), so the first paint is the answer: before flow.js?v=cf40bc7b runs, question 1 is already on screen (founder, 19 Dec). -->
       <p class="o-val" aria-hidden="true"><b id="campaigns-n">3</b> <span id="campaigns-u">campaigns</span></p>
       <div class="o-wake" id="campaigns-w"><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major on"></b><b class="on"></b><b class="on"></b><b class="on"></b><b class="major at"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><b></b><b></b><b></b><b class="major"></b><input class="o-range" id="campaigns-r" type="range" min="0" max="6" step="1" value="2" aria-label="Campaigns you are on" aria-valuetext="3 campaigns"></div>
       <p class="o-ends" aria-hidden="true"><span>1</span><span>7 or more</span></p>
@@ -131,14 +131,6 @@
   </div>
   <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next>Next</button></div>
 </section>
-<section class="s-step" data-step="age" aria-labelledby="age-h" hidden>
-  <div class="s-body">
-    <h1 id="age-h" tabindex="-1">How old are you?</h1>
-    <p class="s-lead">A few quick ones, so TakesAI fits you.</p>
-    <div class="o-opts plain" role="group" aria-labelledby="age-h" data-question="age"><button type="button" class="o-opt" data-value="under-18" aria-pressed="false"><span class="o-ot"><b>Under 18</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="18-24" aria-pressed="false"><span class="o-ot"><b>18 to 24</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="25-34" aria-pressed="false"><span class="o-ot"><b>25 to 34</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="35-44" aria-pressed="false"><span class="o-ot"><b>35 to 44</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><button type="button" class="o-opt" data-value="45-plus" aria-pressed="false"><span class="o-ot"><b>45 or over</b></span><span class="o-chk"><svg class="i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button></div>
-  </div>
-  <div class="s-foot"><button type="button" class="btn btn-red btn-lg" data-next disabled>Continue</button></div>
-</section>
 <section class="s-step" data-step="source" aria-labelledby="source-h" hidden>
   <div class="s-body">
     <h1 id="source-h" tabindex="-1">How did you hear about TakesAI?</h1>
@@ -149,7 +141,7 @@
 <!-- Screen 11 (066, the founder's pick 2026-12-16; App shell mock hifi-inbox-heavy/depth.html, app Inbox.tsx): back to front, a red
      light on the floor, the campaigns they are on (inner ring), the inbox, then the ones they have room for spiral out to the
      front (outer ring; a "+N" tile past ten). The badge counts down as the legend counts up; past 20 both say "20+" (OB-48).
-     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=b52fb89b inbox() builds and runs it. -->
+     The tiles are the app's campaign icons (M-155, an exception to M-4). flow.js?v=cf40bc7b inbox() builds and runs it. -->
 <section class="s-step s-centre o-inbox" data-step="inbox" aria-labelledby="inbox-h" hidden>
   <div class="s-body">
     <div class="o-sky" id="inbox-sky" aria-hidden="true">
