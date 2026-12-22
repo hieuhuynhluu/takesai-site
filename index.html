@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=51ae5551">
-<link rel="stylesheet" href="assets/home.css?v=1c734599">
+<link rel="stylesheet" href="assets/home.css?v=b2cae57a">
 <script src="assets/exp.js?v=f462c1f6"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
@@ -29,24 +29,27 @@
   d.classList.add('js');
   if (window.WebGLRenderingContext) { // the ring's flat phones wait for the 3D ones (home.js)
     d.classList.add('w3');
-    // The 3D phones' code and model fetched from the start, behind the page's own files (founder, 19 Dec: "Is there ANY way
-    // to make it load faster"): on a phone's line they had waited for the page's load and come in at about 9 s.
-    // With them the clips' first frames, which the 3D screens show until each clip plays (ring3d.src.js).
-    // Every path is written out whole, so publishing versions it (version-assets.py) and the page's own request reuses the copy.
-    var st = ['assets/canvas/ring-gsl-before.jpg?v=e03407ba', 'assets/canvas/ring-gsl-after.jpg?v=1ea837a1', 'assets/canvas/ring-iy-before.jpg?v=e208adc9',
-      'assets/canvas/ring-iy-after.jpg?v=b2a8a297', 'assets/canvas/ring-hd-before.jpg?v=be6565d5', 'assets/canvas/ring-hd-after.jpg?v=5f32c3df'].map(function (u) { return [u, 'image']; });
-    [['assets/ring3d.js?v=b3f9aac3'], ['assets/phone.glb?v=1a912499', 'fetch']].concat(st).forEach(function (x) {
-      var l = document.createElement('link'); l.rel = x[1] ? 'preload' : 'modulepreload'; l.href = x[0]; l.fetchPriority = 'low';
-      if (x[1]) l.as = x[1];
-      if (x[1] === 'fetch') l.crossOrigin = 'anonymous'; // as three.js's loader fetches it, so the copy is used
-      document.head.appendChild(l);
-    });
+    // The real 3D phones: their code, their model and the clips' first frames, which the 3D screens show until each clip
+    // plays (ring3d.src.js), fetched behind the ring's opening pictures (.ring-still below, high priority) and the page's
+    // own files. Every path is written out whole, so publishing versions it (version-assets.py).
+    var add = function (u, as) {
+      var l = document.createElement('link'); l.rel = as ? 'preload' : 'modulepreload'; l.href = u; l.fetchPriority = 'low';
+      if (as) l.as = as;
+      if (as === 'fetch') l.crossOrigin = 'anonymous'; // as three.js's loader fetches it, so the copy is used
+      document.head.appendChild(l); return l.href;
+    };
+    window.ring3dFiles = function () { // [code, model]
+      var f = [add('assets/ring3d.js?v=d3830f39'), add('assets/phone.glb?v=1a912499', 'fetch')];
+      ['assets/canvas/ring-gsl-before.jpg?v=e03407ba', 'assets/canvas/ring-iy-before.jpg?v=e208adc9', 'assets/canvas/ring-hd-before.jpg?v=be6565d5',
+        'assets/canvas/ring-gsl-after.jpg?v=1ea837a1', 'assets/canvas/ring-iy-after.jpg?v=b2a8a297', 'assets/canvas/ring-hd-after.jpg?v=5f32c3df'].forEach(function (u) { add(u, 'image'); });
+      return f;
+    }();
   }
   Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
 })();
 </script>
 <script src="assets/site.js?v=4f61004a" defer></script>
-<script src="assets/home.js?v=9e0eaba7" defer></script>
+<script src="assets/home.js?v=c56e3cf9" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -323,6 +326,12 @@
   <h2 id="demo-h" class="sr">Campaign videos edited by TakesAI</h2>
   <div class="ring" id="ring" role="group" aria-roledescription="carousel" aria-label="Campaign videos">
     <i class="ring-glow" aria-hidden="true"></i>
+    <!-- The 3D phones as they start (tools/ring3d/stills.mjs), up with the headline; the real ones take over in place (founder, 21 Dec: "way too slow now"). -->
+    <div class="ring-still" aria-hidden="true"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/canvas/ring-still-sides-cut.webp?v=6466c237"><img src="assets/canvas/ring-still-sides.webp?v=590d5207" alt="" width="1027" height="942" fetchpriority="high"></picture><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/canvas/ring-still-front-cut.webp?v=0b95e995"><img src="assets/canvas/ring-still-front.webp?v=c415f152" alt="" width="1027" height="942" fetchpriority="high"></picture></div>
+    <script>
+    if (window.ring3dFiles) window.ringOpen = Promise.all([].map.call(document.querySelectorAll('.ring-still img'), function (i) { return i.decode(); }))
+      .then(function () { document.getElementById('ring').classList.add('d3', 'wait', 'in'); return true; }, function () {}); // no pictures: the ring waits for the 3D phones
+    </script>
     <figure class="rc" data-s="0" data-name="Green screen list"><div class="dev"><div class="bezel"><span class="scr wipe">
       <video src="assets/canvas/ring-gsl-before.mp4?v=58c7d4d9" data-flat-poster="assets/canvas/ring-gsl-before.jpg?v=e03407ba" muted playsinline loop preload="none" aria-label="Before: the take"></video>
       <video class="after" src="assets/canvas/ring-gsl-after.mp4?v=8021eca0" data-flat-poster="assets/canvas/ring-gsl-after.jpg?v=1ea837a1" muted playsinline loop preload="none" aria-label="After: the finished video"></video>
