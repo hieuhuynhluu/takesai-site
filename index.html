@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=51ae5551">
-<link rel="stylesheet" href="assets/home.css?v=b2cae57a">
+<link rel="stylesheet" href="assets/home.css?v=e25919e0">
 <script src="assets/exp.js?v=f462c1f6"></script>
 <script>
 (function () { // The hero's entrance (home.css .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
@@ -29,27 +29,21 @@
   d.classList.add('js');
   if (window.WebGLRenderingContext) { // the ring's flat phones wait for the 3D ones (home.js)
     d.classList.add('w3');
-    // The real 3D phones: their code, their model and the clips' first frames, which the 3D screens show until each clip
-    // plays (ring3d.src.js), fetched behind the ring's opening pictures (.ring-still below, high priority) and the page's
-    // own files. Every path is written out whole, so publishing versions it (version-assets.py).
+    // The real 3D phones: their code and their model, fetched once the front phone's clip is playing (home.js), so they
+    // never hold it back. Every path is written out whole, so publishing versions it (version-assets.py).
     var add = function (u, as) {
-      var l = document.createElement('link'); l.rel = as ? 'preload' : 'modulepreload'; l.href = u; l.fetchPriority = 'low';
+      var l = document.createElement('link'); l.rel = as ? 'preload' : 'modulepreload'; l.className = 'r3d'; l.href = u; l.fetchPriority = 'high'; // over the clips still coming in
       if (as) l.as = as;
       if (as === 'fetch') l.crossOrigin = 'anonymous'; // as three.js's loader fetches it, so the copy is used
       document.head.appendChild(l); return l.href;
     };
-    window.ring3dFiles = function () { // [code, model]
-      var f = [add('assets/ring3d.js?v=d3830f39'), add('assets/phone.glb?v=1a912499', 'fetch')];
-      ['assets/canvas/ring-gsl-before.jpg?v=e03407ba', 'assets/canvas/ring-iy-before.jpg?v=e208adc9', 'assets/canvas/ring-hd-before.jpg?v=be6565d5',
-        'assets/canvas/ring-gsl-after.jpg?v=1ea837a1', 'assets/canvas/ring-iy-after.jpg?v=b2a8a297', 'assets/canvas/ring-hd-after.jpg?v=5f32c3df'].forEach(function (u) { add(u, 'image'); });
-      return f;
-    }();
+    window.ring3dFiles = function () { return [add('assets/ring3d.js?v=1312da5a'), add('assets/phone.glb?v=1a912499', 'fetch')]; }; // [code, model]
   }
   Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
 })();
 </script>
 <script src="assets/site.js?v=4f61004a" defer></script>
-<script src="assets/home.js?v=c56e3cf9" defer></script>
+<script src="assets/home.js?v=d0dfa6f6" defer></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -326,15 +320,14 @@
   <h2 id="demo-h" class="sr">Campaign videos edited by TakesAI</h2>
   <div class="ring" id="ring" role="group" aria-roledescription="carousel" aria-label="Campaign videos">
     <i class="ring-glow" aria-hidden="true"></i>
-    <!-- The 3D phones as they start (tools/ring3d/stills.mjs), up with the headline; the real ones take over in place (founder, 21 Dec: "way too slow now"). -->
+    <!-- The 3D phones as they start (tools/ring3d/stills.mjs), up with the headline, their clips playing in them; the real ones take over in place (founder, 21 Dec: "way too slow now"). -->
     <div class="ring-still" aria-hidden="true"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/canvas/ring-still-sides-cut.webp?v=6466c237"><img src="assets/canvas/ring-still-sides.webp?v=590d5207" alt="" width="1027" height="942" fetchpriority="high"></picture><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/canvas/ring-still-front-cut.webp?v=0b95e995"><img src="assets/canvas/ring-still-front.webp?v=c415f152" alt="" width="1027" height="942" fetchpriority="high"></picture></div>
-    <script>
-    if (window.ring3dFiles) window.ringOpen = Promise.all([].map.call(document.querySelectorAll('.ring-still img'), function (i) { return i.decode(); }))
-      .then(function () { document.getElementById('ring').classList.add('d3', 'wait', 'in'); return true; }, function () {}); // no pictures: the ring waits for the 3D phones
-    </script>
+    <!-- Over the side phones' playing clips: their frames, then the front phone again. -->
+    <div class="ring-still over" aria-hidden="true"><picture><img src="assets/canvas/ring-frame-sides.webp?v=6626339a" alt="" width="1027" height="942" fetchpriority="high"></picture><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/canvas/ring-still-front-cut.webp?v=0b95e995"><img src="assets/canvas/ring-still-front.webp?v=c415f152" alt="" width="1027" height="942" fetchpriority="high"></picture></div>
     <figure class="rc" data-s="0" data-name="Green screen list"><div class="dev"><div class="bezel"><span class="scr wipe">
       <video src="assets/canvas/ring-gsl-before.mp4?v=58c7d4d9" data-flat-poster="assets/canvas/ring-gsl-before.jpg?v=e03407ba" muted playsinline loop preload="none" aria-label="Before: the take"></video>
       <video class="after" src="assets/canvas/ring-gsl-after.mp4?v=8021eca0" data-flat-poster="assets/canvas/ring-gsl-after.jpg?v=1ea837a1" muted playsinline loop preload="none" aria-label="After: the finished video"></video>
+      <img class="ring-fr" src="assets/canvas/ring-frame-front.webp?v=8c45af4e" alt="" width="1027" height="942" fetchpriority="high">
       <span class="chip l" aria-hidden="true">Raw take</span><span class="chip r" aria-hidden="true">The cut</span>
       <span class="seam" aria-hidden="true"><i></i></span>
       <input class="seam-in" type="range" min="0" max="100" step="1" value="50" aria-label="Compare the raw take and the cut: slide right to see more of the raw take" aria-valuetext="Half and half">
@@ -357,6 +350,25 @@
       <button class="snd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
     </span><i class="isl"></i></div></div></figure>
   </div>
+  <script>
+  if (window.ring3dFiles) (function () {
+    var r = document.getElementById('ring'), all = function (q) { return [].slice.call(r.querySelectorAll(q)); }, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var play = function (v) { v.play().catch(function () {}); }, lead = r.querySelector('video');
+    // The clips play as the phones fade in (founder, 21 Dec: "that looked better"), not once home.js or the 3D is ready: the
+    // front phone's take is fetched with the pictures, the sides' right behind it, unless the line is slow (it took over 400 ms
+    // more than the pictures): then they wait, with the cuts, for the 3D's files (home.js).
+    // ringLead: the 3D's files may be fetched. The front clip runs, or can't (Low Power Mode, no pictures), or took 2.5 s.
+    var done; window.ringLead = new Promise(function (ok) { done = ok; if (still) ok(); lead.addEventListener('playing', ok, { once: true }); setTimeout(ok, 2500); });
+    if (!still) lead.preload = 'auto';
+    // The seam and its labels where home.js starts them, or they show mid-screen when it comes in late.
+    all('.rc').forEach(function (c, i) { var w = c.querySelector('.wipe'); c.style.setProperty('--f', i ? 0 : 1); w.style.setProperty('--w', still ? 0 : 100); w.dataset.near = still ? 'l' : 'r'; });
+    window.ringOpen = Promise.all(all('.ring-still img, .ring-fr').map(function (i) { return i.decode(); })).then(function () {
+      r.classList.add('d3', 'wait', 'in'); if (still) return true;
+      var t = performance.now(); lead.play().catch(done);
+      ringLead.then(function () { if (performance.now() - t < 400) { window.ringFast = true; all('video:not(.after)').forEach(play); } }); return true;
+    }, function () { done(); }); // no pictures: the ring waits for the 3D phones
+  })();
+  </script>
   <div class="ring-cap">
     <p class="fname" id="ring-name" aria-live="polite">Green screen list</p>
     <div class="pager" id="pager" role="group" aria-label="Choose a video"></div>
