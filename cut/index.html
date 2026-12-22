@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The basic-cut page (founder, 2026-12-22; docs/marketing/context.md M-202): the home page as it was live on 13 Dec
+     (bcf710e6), for creators who only want a basic cut. Reached only from creators' links: noindex, and no page, menu,
+     footer or sitemap links here. Its quiz is start/?src=cut (two questions, then the plans). -->
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/icon.svg?v=23982ff6" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=c4cd86fe">
+<title>TakesAI: cuts ums, pauses and retakes from talking videos</title>
+<meta name="description" content="Upload your raw takes and get a clean cut back. TakesAI cuts the retakes, ums and dead air, and shows you everything it took out.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TakesAI">
+<meta property="og:title" content="TakesAI: your takes, cut for you">
+<meta property="og:description" content="TakesAI cuts the retakes, ums and dead air from your talking videos and shows you everything it took out.">
+<meta property="og:url" content="https://takesai.app/cut/">
+<meta property="og:image" content="https://takesai.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F1EFE9">
+<link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css?v=51ae5551">
+<link rel="stylesheet" href="cut.css?v=b8cf623c">
+<script>
+(function () { // The hero's entrance (cut.css?v=b8cf623c .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
+  var d = document.documentElement, go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('ready'); }); }); };
+  d.classList.add('js');
+  Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
+})();
+</script>
+<script src="../assets/site.js?v=4f61004a" defer></script>
+<script src="cut.js?v=2f814aa5" defer></script>
+</head>
+<body class="home">
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="./" aria-label="TakesAI"><img src="../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="94" height="20"></a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#demo">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="../support/">Support</a>
+    </nav>
+    <a class="btn btn-red btn-sm not-app" href="../start/?src=cut" data-track="quiz_start">Get TakesAI</a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu"><i></i><i></i></button>
+  </div>
+</header>
+<div class="sheet" id="sheet">
+  <a href="#demo">Product</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="../support/">Support</a>
+  <a class="btn btn-red not-app" href="../start/?src=cut" data-track="quiz_start">Get TakesAI</a>
+</div>
+
+<main>
+<section class="hero">
+  <h1><span class="line"><span class="dim">Your takes,</span></span><span class="line"><span>cut for you</span></span></h1>
+  <p class="sub">Upload your raw takes and TakesAI cuts out the retakes, ums and dead air for you.</p>
+  <div class="ctas">
+    <a class="btn btn-red btn-lg not-app" href="../start/?src=cut" data-track="quiz_start"><span class="if-trial">Start free trial</span><span class="if-no-trial">Get TakesAI</span></a>
+  </div>
+  <p class="meta"><i></i><span><span class="if-trial not-app">Free trial · </span>On iPhone, and on Android in beta</span></p>
+</section>
+
+<!-- The signature: a real take and its real cut (cut/demo/, built by tools/make-demo.py from the founder's 13 Dec take
+     IMG_0754, the engine's natural cut of it and its word times). -->
+<section class="console-wrap" id="demo" aria-labelledby="demo-h">
+  <h2 id="demo-h" class="sr">A real take, cut by TakesAI</h2>
+  <div class="console" id="console">
+    <div class="c-top">
+      <span class="status" id="status" data-s="raw" role="status" aria-live="polite"><i></i><span id="status-t">Raw take</span></span>
+      <span class="count"><small id="count-l">Raw take</small><b id="count">0:00</b></span>
+      <button class="icon-btn" id="pause" type="button" aria-label="Pause"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg></button>
+      <button class="icon-btn" id="replay" type="button" aria-label="Cut it again"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2.5 2.5v3h3"/></svg></button>
+    </div>
+    <div class="c-body before" id="cbody">
+      <div class="player-col">
+        <figure class="player">
+          <video id="vraw" class="on" src="demo/raw.mp4?v=2c61ea10" poster="demo/poster.jpg?v=19df484a" muted playsinline preload="none" aria-label="Before: the raw take"></video>
+          <video id="vcut" src="demo/cut.mp4?v=2bea830d" muted playsinline loop preload="none" aria-label="After: the cut, with captions"></video>
+          <span class="tc" id="tc">0:00</span>
+          <p class="cap" id="cap" aria-hidden="true"></p>
+          <button class="snd" id="vsnd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
+        </figure>
+        <fieldset class="seg mode" id="mode">
+          <legend class="sr">Show the take before or after the cut</legend>
+          <label><input type="radio" name="mode" value="before" checked>Before <b id="m-before">0:00</b></label>
+          <label><input type="radio" name="mode" value="after">After <b id="m-after">0:00</b></label>
+        </fieldset>
+      </div>
+      <div class="work">
+        <div class="timeline">
+          <div class="ruler" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="track" id="track" aria-hidden="true"><div class="playhead" id="ph"></div></div>
+        </div>
+        <div class="work-b">
+          <div class="r-wrap">
+            <ol class="receipt" id="receipt" aria-label="Receipt for this cut"></ol>
+          </div>
+          <div class="work-aside">
+            <div class="legend" aria-hidden="true"><span><i></i>Kept</span><span class="x"><i></i>Cut</span></div>
+            <p class="c-note">This is a real take and the cut it got, so turn the sound up.</p>
+            <p class="r-hint" id="hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 10.5 2.5 7 6 3.5"/><path d="M2.5 7h7a4 4 0 0 1 4 4v1.5"/></svg>Tap a line to bring that part back.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="cutline" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></div>
+<section class="facts" aria-label="Why it's safe to leave alone">
+  <ul>
+    <li data-r><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>A video that fails never counts</li>
+    <li data-r style="--d:.06s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 5 5v6"/></svg>Bring back any take you want</li>
+    <li data-r style="--d:.12s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Videos up to 30 minutes</li>
+  </ul>
+</section>
+
+<section class="sec" id="how" aria-labelledby="how-h">
+  <div class="sec-head" data-r><h2 id="how-h">Here’s how it works</h2></div>
+  <ol class="cards3">
+    <li class="card3 spot" data-r><span class="n">1</span><h3>Film or upload your takes</h3><p>Say a line again whenever you flub it, or bring in a video you already shot.</p><img src="demo/step-record.webp?v=2d11e994" alt="The TakesAI camera, ready to record" width="420" height="790" loading="lazy"></li>
+    <li class="card3 spot" data-r style="--d:.08s"><span class="n">2</span><h3>Go do something else while it cuts</h3><p>We’ll send you a notification when it’s done.</p><img src="../assets/step-send.webp?v=70c664d2" alt="An iPhone lock screen showing TakesAI cutting a video" width="420" height="790" loading="lazy"></li>
+    <li class="card3 spot" data-r style="--d:.16s"><span class="n">3</span><h3>See every cut we made</h3><p>Every cut is listed on a receipt, and tapping one brings that take back.</p><img src="demo/step-receipt.webp?v=6194a4db" alt="A finished cut with its receipt, listing every removed part" width="420" height="790" loading="lazy"></li>
+  </ol>
+</section>
+
+<section class="sec" id="features" aria-labelledby="feat-h">
+  <div class="sec-head" data-r><h2 id="feat-h">All the stuff you’d do by hand</h2></div>
+  <div class="bento">
+    <article class="tile spot t-auto" data-r>
+      <h3>Cuts the bad takes</h3><p>It finds the retakes, ums and dead air and keeps your best take.</p>
+      <div class="viz" aria-hidden="true">
+        <div class="mini">
+          <s style="--g:1"></s><b style="--g:4;--h:60%"></b><s style="--g:2"></s><b style="--g:5;--h:78%"></b><s style="--g:1"></s><b style="--g:3;--h:55%"></b><s style="--g:3"></s><b style="--g:6;--h:72%"></b><s style="--g:1"></s><b style="--g:4;--h:64%"></b>
+        </div>
+        <div class="mini-k"><span>English or Spanish</span><span>Best take kept</span></div>
+      </div>
+    </article>
+    <article class="tile spot t-caps" data-r style="--d:.06s">
+      <h3>Captions</h3><p>Every cut gets captions in whatever style you pick in the editor.</p>
+      <div class="viz">
+        <div class="cap-frame" id="capframe" data-style="highlight">
+          <video id="capvid" src="demo/caps.mp4?v=bea133d5" poster="demo/caps.jpg?v=54bb94c4" muted loop playsinline preload="none" aria-label="A take playing with captions. Tap to pause."></video>
+          <p class="words" id="capwords" aria-hidden="true"></p>
+          <button class="snd" id="capsnd" type="button" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6.5l3 3M13.5 6.5l-3 3"/></svg><svg class="on" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5 4 6H2v4h2l3 2.5zM10.5 6a3 3 0 0 1 0 4M12.5 4a5.6 5.6 0 0 1 0 8"/></svg></button>
+        </div>
+        <div class="styles" role="radiogroup" aria-label="Caption style">
+          <button type="button" role="radio" aria-checked="true" data-style="highlight">Highlight</button><button type="button" role="radio" aria-checked="false" data-style="yellow">Yellow word</button><button type="button" role="radio" aria-checked="false" data-style="box">Box</button><button type="button" role="radio" aria-checked="false" data-style="receipt">Receipt</button>
+        </div>
+      </div>
+    </article>
+    <article class="tile spot t-batch" data-r>
+      <h3>Cut 20 videos at once</h3><p>Send a whole week of videos in one go on Pro and Ultimate.</p>
+      <div class="viz" aria-hidden="true"><div class="grid20" id="grid20"></div><p class="g-k">20 videos in, 20 cuts out</p></div>
+    </article>
+    <article class="tile spot t-edit" data-r style="--d:.06s">
+      <h3>A real editor when you want one</h3><p>Trim, split and move clips around, or add text, overlays, sound and a voiceover.</p>
+      <div class="viz"><div class="ed-ui"><img loading="lazy" decoding="async" src="demo/editor-ui.webp?v=177e2cd6" alt="The TakesAI editor: the timeline with caption blocks, Add audio and Add text, and the Cut, Split, Duplicate, Delete, Captions, Overlay and Volume tools" width="720" height="545"></div></div>
+    </article>
+    <article class="tile spot t-share" data-r>
+      <h3>Post it anywhere</h3><p>Save it to Photos, or share it to TikTok or Instagram.</p>
+      <div class="viz" aria-hidden="true">
+        <div class="toast"><span class="ok"><svg viewBox="0 0 16 16"><path d="m3.5 8.5 3 3 6-7"/></svg></span><span><b>Saved to Photos</b><small>Cut 1 · 0:59</small></span></div>
+        <div class="dests"><span><svg viewBox="0 0 24 24"><path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="m3 16 5-5c.93-.89 2.07-.89 3 0l5 5"/><path d="m14 14 1-1c.93-.89 2.07-.89 3 0l3 3"/></svg>Photos</span><span><svg viewBox="0 0 24 24"><path d="M21 7.92v4.03A9.95 9.95 0 0 1 16 10v4.5a6.5 6.5 0 1 1-8-6.330v4.33a2.5 2.5 0 1 0 4 2V3h4.08A6 6 0 0 0 21 7.92z"/></svg>TikTok</span><span><svg viewBox="0 0 24 24"><path d="M4 8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M9 12a3 3 0 1 0 6 0 3 3 0 0 0-6 0"/><path d="M16.5 7.5v.01"/></svg>Instagram</span></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="sec" id="cost" aria-labelledby="cost-h">
+  <div class="sec-head" data-r><h2 id="cost-h">Editors aren’t cheap</h2></div>
+  <div class="cost" data-r>
+    <div class="bar-row"><span class="who">Hire an editor</span><div class="bar"><i style="--w:100%"></i></div><span class="amt">$400+ a month</span></div>
+    <div class="bar-row me"><span class="who">TakesAI</span><div class="bar"><i style="--w:7.5%"></i></div><span class="amt">From $29.99 a month</span></div>
+    <p class="cost-note">Editors usually charge $8–15 a video (bars to scale).</p>
+  </div>
+</section>
+
+<!-- Plans: the form opens the quiz (start/?src=cut, two questions, then the plans) with the plan and period chosen.
+     Prices are the 1.1.0 plans as site/start/ prints them. Buying links carry not-app. -->
+<section class="sec" id="pricing" aria-labelledby="price-h">
+  <div class="price-card" data-r>
+    <h2 id="price-h"><span class="if-trial"><span class="nw">Start with a</span> <span class="nw">free trial</span></span><span class="if-no-trial">Plans</span></h2>
+    <p class="lead if-trial">It’s 3 days free, or longer with a creator’s link or code.</p>
+    <form class="picker" id="picker" action="../start/" method="get">
+      <input type="hidden" name="src" value="cut">
+      <div class="pick">
+        <p class="q" id="q">How many videos do you post a day?</p>
+        <div class="chips" role="group" aria-labelledby="q">
+          <button type="button" data-plan="starter" aria-pressed="true">Up to 5</button>
+          <button type="button" data-plan="pro" aria-pressed="false">More than 5</button>
+        </div>
+        <fieldset class="period">
+          <legend class="sr">Billing period</legend>
+          <span class="thumb" aria-hidden="true"></span>
+          <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
+          <label><input type="radio" name="period" value="yearly">Yearly <span class="save"><span aria-hidden="true">−20%</span><span class="sr">, 20% less</span></span></label>
+        </fieldset>
+        <fieldset class="plans">
+          <legend class="sr">Plan</legend>
+          <label class="plan"><input type="radio" name="plan" value="starter" checked><span><span class="nm">Starter</span><span class="ed">150 basic cuts a month</span></span><span class="pr" data-m="29.99" data-y="287.99"><span class="v">$29.99</span><small>a month</small></span></label>
+          <label class="plan"><input type="radio" name="plan" value="pro"><span><span class="nm">Pro</span><span class="ed">Unlimited basic cuts</span></span><span class="pr" data-m="89.99" data-y="863.99"><span class="v">$89.99</span><small>a month</small></span></label>
+          <label class="plan"><input type="radio" name="plan" value="ultimate"><span><span class="nm">Ultimate</span><span class="ed">Unlimited basic cuts</span></span><span class="pr" data-m="199.99" data-y="1919.99"><span class="v">$199.99</span><small>a month</small></span></label>
+        </fieldset>
+      </div>
+      <div class="buy">
+        <h3 class="incl-h">What you get with <span id="incl-name">Starter</span></h3>
+        <ul class="incl" id="incl"><li>150 basic cuts a month</li><li>30 advanced edits a month</li><li>Captions</li><li>Camera, editor and exports</li><li class="no">Batch: up to 20 videos at once</li></ul>
+        <div class="if-trial not-app">
+          <div class="r-wrap due-wrap"><ul class="receipt due-r" aria-label="What you pay">
+            <li><span>Due today</span><span>$0.00</span></li>
+            <li class="total"><span id="due-when">After the trial</span><span id="due-p">$29.99/mo</span></li>
+          </ul></div>
+          <p class="due-note">Plus any tax. Cancel before then and pay nothing.</p>
+          <button class="btn btn-red btn-lg" type="submit">Start your free trial</button>
+          <p class="code">Got a creator's code? It goes in at checkout.</p>
+        </div>
+        <p class="if-no-trial">Subscribe in the app. Cancel anytime in your Apple ID settings.</p>
+        <p class="only-app">Subscribe in the app.</p>
+        <p class="fine">One free trial per person. <a href="../terms/">Terms</a></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- The next step for a creator who outgrows the basic cut: campaign formats, on the home page. -->
+<section class="sec" id="formats" aria-labelledby="formats-h">
+  <div class="faq-wrap">
+    <div data-r><h2 id="formats-h" class="big">Editing for campaigns too</h2></div>
+    <div data-r style="--d:.06s"><p>Making canvas UGC? An advanced edit makes the video in your campaign’s format: illustrated yapping, hook + demo or green screen list, with the app, overlays and captions in place. <a href="../?src=cut">See campaign formats</a></p></div>
+  </div>
+</section>
+
+<section class="sec" id="more" aria-label="Android and the affiliate program">
+  <div class="duo">
+    <div id="android" data-r><h3>On Android?</h3><p>It’s in a Google Play test right now. <a href="../android/">Join from the Android page.</a></p></div>
+    <div class="if-trial not-app" data-r style="--d:.06s"><h3>Earn with TakesAI</h3><p>Get 30% of what the people you refer pay in their first year. <a href="../earn/">See the program</a></p></div>
+  </div>
+</section>
+
+<section class="sec" id="guides" aria-labelledby="guides-h">
+  <div class="faq-wrap">
+    <div data-r><h2 id="guides-h" class="big">Guides</h2><p>How creators cut their takes, and how TakesAI compares. <a href="../blog/">See them all</a></p></div>
+    <ul class="lines" data-r style="--d:.06s">
+      <li><a href="../blog/remove-ums-pauses-retakes-on-your-phone/">Remove ums, pauses and retakes on your phone</a></li>
+      <li><a href="../blog/how-to-cut-a-video-on-iphone/">How to cut a video on your iPhone</a></li>
+      <li><a href="../blog/can-claude-edit-videos/">Can Claude edit your videos?</a></li>
+      <li><a href="../blog/cut-talking-videos-with-capcut-transcript/">Cut a talking video with CapCut’s transcript</a></li>
+      <li><a href="../blog/best-editing-apps-for-ugc-creators/">The best editing apps for UGC creators</a></li>
+      <li><a href="../blog/takesai-vs-cutai/">TakesAI vs CutAI</a></li>
+      <li><a href="../android/">TakesAI for Android</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="faq-h">
+  <div class="faq-wrap">
+    <div data-r><h2 id="faq-h" class="big">Questions?</h2><p>Still stuck? <a href="mailto:support@takesai.app">support@takesai.app</a></p></div>
+    <div class="faq" data-r style="--d:.06s">
+      <details><summary>What does TakesAI cut?</summary><p>It cuts the retakes, ums and dead air, keeps your best take and adds captions.</p></details>
+      <details><summary>Can I undo a cut?</summary><p>Yes, tap any line on the receipt and that take comes back, so it’s worth a quick look before you post.</p></details>
+      <details><summary>Where does my video go?</summary><p>To make a cut, the app sends its sound and a list of frame times to our servers. AI providers turn the sound into words, and another reads the transcript to decide what to cut. Details in the <a href="../privacy/">Privacy Policy</a>.</p></details>
+      <details><summary>Do I have to film in the app?</summary><p>No, upload your raw takes and get a clean cut back.</p></details>
+      <details><summary>How much is TakesAI?</summary><p>Starter is $29.99 a month for 150 basic cuts. Pro is $89.99 and Ultimate $199.99, both with unlimited basic cuts and batching, and with 100 and 240 advanced edits a month. Yearly plans cost 20% less.</p></details>
+      <details class="if-trial"><summary>Is there a free trial?</summary><p>Yes, it’s 3 days free, or longer with a creator’s link or code. One free trial per person.</p></details>
+      <details><summary>Does it work in Spanish?</summary><p>Yes, it cuts and captions takes in English, in Spanish, or both in one take.</p></details>
+      <details><summary>What’s a basic cut?</summary><p>A basic cut takes out the pauses, ums and bad takes and adds captions. A video that fails never counts.</p></details>
+      <details><summary>How long can a video be?</summary><p>Up to 30 minutes.</p></details>
+      <details><summary>Is there an Android app?</summary><p>Yes, in a Google Play test. The <a href="../android/">Android page</a> has the steps to join.</p></details>
+      <details><summary>How do I cancel?</summary><p><a href="../support/">Support</a> has the steps for App Store and web plans.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="final-h">
+  <h2 id="final-h" data-r>Go make <span>your next video</span></h2>
+  <a class="btn btn-red btn-lg not-app" href="../start/?src=cut" data-track="quiz_start" data-r style="--d:.1s">Get TakesAI</a>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="foot">
+    <div><a class="brand" href="./"><img src="../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="94" height="20"></a><p>Cuts your talking videos so you don’t have to.</p></div>
+    <div><p class="fh">Product</p><ul><li><a href="#how">How it works</a></li><li><a href="#pricing">Pricing</a></li><li class="not-app"><a href="../start/?src=cut" data-track="quiz_start">Get TakesAI</a></li></ul></div>
+    <div><p class="fh">Help</p><ul><li><a href="../support/">Support</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../privacy-choices/">Your privacy choices</a></li></ul></div>
+  </div>
+  <div class="foot-b"><span>TakesAI by Hieu Luu</span><span>Built because editing was the most draining part of making content.</span></div>
+</footer>
+<script>
+  // A creator's link lands here (?ref=…, Tolt): every way into the quiz carries it on, with src=cut so the quiz runs its
+  // two-question mode and counts this page.
+  (function () {
+    var ref = new URLSearchParams(location.search).get('ref'), form = document.getElementById('picker');
+    if (!ref) return;
+    document.querySelectorAll('a[href="../start/?src=cut"]').forEach(function (a) { a.href = '../start/?src=cut&ref=' + encodeURIComponent(ref); });
+    var i = document.createElement('input'); i.type = 'hidden'; i.name = 'ref'; i.value = ref; form.appendChild(i);
+  })();
+</script>
+</body>
+</html>
