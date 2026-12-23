@@ -22,17 +22,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../style.css?v=69ad0b71">
-<link rel="stylesheet" href="cut.css?v=b8cf623c">
+<link rel="stylesheet" href="../style.css?v=e524eb7a">
+<link rel="stylesheet" href="cut.css?v=fc10b1a6">
 <script>
-(function () { // The hero's entrance (cut.css?v=b8cf623c .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
+(function () { // The hero's entrance (cut.css?v=fc10b1a6 .ready): once Geist is in or after 600 ms, and never before the first frame has painted.
   var d = document.documentElement, go = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('ready'); }); }); };
   d.classList.add('js');
   Promise.race([document.fonts ? document.fonts.load('1em Geist') : 0, new Promise(function (r) { setTimeout(r, 600); })]).then(go, go);
 })();
 </script>
-<script src="../assets/site.js?v=4f61004a" defer></script>
-<script src="cut.js?v=2f814aa5" defer></script>
+<script src="../assets/site.js?v=6a2abdc6" defer></script>
+<script src="cut.js?v=432d28fb" defer></script>
 </head>
 <body class="home">
 <header class="nav" id="nav">
@@ -196,11 +196,11 @@
           <label><input type="radio" name="period" value="monthly" checked>Monthly</label>
           <label><input type="radio" name="period" value="yearly">Yearly <span class="save"><span aria-hidden="true">−19%</span><span class="sr">, 19% less</span></span></label>
         </fieldset>
-        <fieldset class="plans">
+        <fieldset class="plans rolls">
           <legend class="sr">Plan</legend>
-          <label class="plan"><input type="radio" name="plan" value="starter" checked><span><span class="nm">Starter</span><span class="ed">150 basic cuts a month</span></span><span class="pr" data-m="29.99" data-y="289.99"><span class="v">$29.99</span><small>a month</small></span></label>
-          <label class="plan"><input type="radio" name="plan" value="pro"><span><span class="nm">Pro</span><span class="ed">Unlimited basic cuts</span></span><span class="pr" data-m="89.99" data-y="849.99"><span class="v">$89.99</span><small>a month</small></span></label>
-          <label class="plan"><input type="radio" name="plan" value="ultimate"><span><span class="nm">Ultimate</span><span class="ed">Unlimited basic cuts</span></span><span class="pr" data-m="199.99" data-y="1919.99"><span class="v">$199.99</span><small>a month</small></span></label>
+          <label class="plan"><input type="radio" name="plan" value="starter" checked><span><span class="nm">Starter</span><span class="ed">150 basic cuts a month</span></span><span class="pr price"><span class="m"><b>$29.99</b><i>a month</i></span><span class="y"><b>$289.99</b><i>a year</i></span></span></label>
+          <label class="plan"><input type="radio" name="plan" value="pro"><span><span class="nm">Pro</span><span class="ed">Unlimited basic cuts</span></span><span class="pr price"><span class="m"><b>$89.99</b><i>a month</i></span><span class="y"><b>$849.99</b><i>a year</i></span></span></label>
+          <label class="plan"><input type="radio" name="plan" value="ultimate"><span><span class="nm">Ultimate</span><span class="ed">Unlimited basic cuts</span></span><span class="pr price"><span class="m"><b>$199.99</b><i>a month</i></span><span class="y"><b>$1,919.99</b><i>a year</i></span></span></label>
         </fieldset>
       </div>
       <div class="buy">
