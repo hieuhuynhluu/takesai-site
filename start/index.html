@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#F1EFE9">
 <link rel="preload" href="../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../style.css?v=b4f18e1d">
-<link rel="stylesheet" href="../checkout/checkout.css?v=f30878ea">
+<link rel="stylesheet" href="../checkout/checkout.css?v=ed2a3974">
 <link rel="stylesheet" href="start.css?v=88efee99">
 <script src="../assets/exp.js?v=f462c1f6"></script>
 <script>
@@ -31,7 +31,7 @@
   if ((location.hash && location.hash !== '#campaigns') || (saved && saved.campaigns != null && saved.campaigns !== 3)) document.documentElement.classList.add('s-wait');
 </script>
 <script src="../assets/site.js?v=2e064cdc" defer></script>
-<script src="../checkout/checkout.js?v=59cb02ff" defer></script>
+<script src="../checkout/checkout.js?v=8b0064d5" defer></script>
 <script type="module" src="flow.js?v=c641be8d"></script>
 <link rel="modulepreload" href="maths.js?v=c8195584"><link rel="modulepreload" href="track.js?v=83cf1da5"><link rel="modulepreload" href="config.js?v=9fc54d25">
 </head>
@@ -255,18 +255,19 @@
   <!-- The button floats at the bottom of the screen, always in view, with the renewal box over it, as in the app (founder, 19 Dec: "make the CTA floating and sticky at the bottom so it's always visible"). It stays inside the form so the box still gates the button. -->
   <div class="pw-foot">
     <div class="msg" id="msg" role="alert"></div>
+    <p class="fine-note" id="where">TakesAI is only available in the US, Canada and Australia.</p>
     <label class="consent" id="consent" hidden><input type="checkbox" name="renews" required> I understand my plan renews automatically until I cancel.</label>
     <button class="btn btn-cut" id="start" type="submit" data-track="checkout_start" disabled hidden>Start free trial</button>
     <div class="soon" id="soon" hidden>
       <p>Web checkout opens soon.</p>
-      <a class="btn btn-cut" href="../beta/" data-track="download">Get the TakesAI beta</a>
+      <a class="btn btn-cut" href="../beta/" data-track="download">Get TakesAI</a>
     </div>
   </div>
 
   <noscript>
     <div class="soon">
       <p>Checkout needs JavaScript. Turn it on and reload this page, or get the app instead.</p>
-      <a class="btn btn-cut" href="../beta/" data-track="download">Get the TakesAI beta</a>
+      <a class="btn btn-cut" href="../beta/" data-track="download">Get TakesAI</a>
     </div>
   </noscript>
 </form>
@@ -302,7 +303,7 @@
 <footer class="site-footer">
   <div class="foot">
     <div><a class="brand" href="../"><img src="../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="94" height="20"></a><p>Made for canvas UGC creators.</p></div>
-    <div><p class="fh">Product</p><ul><li><a href="../#how">How it works</a></li><li><a href="../#pricing">Pricing</a></li><li><a href="../blog/">Blog</a></li><li><a href="../beta/">Get the beta</a></li></ul></div>
+    <div><p class="fh">Product</p><ul><li><a href="../#how">How it works</a></li><li><a href="../#pricing">Pricing</a></li><li><a href="../blog/">Blog</a></li><li><a href="../beta/">Get the app</a></li></ul></div>
     <div class="if-trial not-app"><p class="fh">Earn</p><ul><li><a href="../earn/">Affiliates</a></li><li><a href="../earn/terms/">Affiliate terms</a></li></ul></div>
     <div><p class="fh">Help</p><ul><li><a href="../support/">Support</a></li><li><a href="../privacy/">Privacy</a></li><li><a href="../terms/">Terms</a></li><li><a href="../privacy-choices/">Your privacy choices</a></li></ul></div>
   </div>

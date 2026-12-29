@@ -16,12 +16,18 @@
 <link rel="preload" href="../../assets/fonts/Geist-Variable.woff2?v=3626eba5" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#F1EFE9">
 <link rel="stylesheet" href="../../style.css?v=b4f18e1d">
-<link rel="stylesheet" href="../checkout.css?v=f30878ea">
-<!-- From the app's paywall (?from=app, spec 131): the website's steps never show, not even for a moment. -->
-<script>if (new URLSearchParams(location.search).get("from") === "app") document.documentElement.classList.add("done-app");</script>
+<link rel="stylesheet" href="../checkout.css?v=ed2a3974">
+<!-- From the app's paywall (?from=app, spec 131): the website's steps never show, not even for a moment.
+     Step 1 fits the device: the App Store button (also without JavaScript), the Android test, or a code to scan. An iPad says it's a Mac, with touch. -->
+<script>{
+  const on = document.documentElement.classList, ua = navigator.userAgent;
+  if (new URLSearchParams(location.search).get("from") === "app") on.add("done-app");
+  if (/Android/.test(ua)) on.add("on-android");
+  else if (!/iPhone|iPad|iPod/.test(ua) && !(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) on.add("on-computer");
+}</script>
 <script src="../../assets/exp.js?v=f462c1f6"></script>
 <!-- checkout.js first: it removes ?session_id from the URL before site.js loads the pixels (contract section 3). -->
-<script src="../checkout.js?v=59cb02ff" defer></script>
+<script src="../checkout.js?v=8b0064d5" defer></script>
 <script src="../../assets/site.js?v=2e064cdc" defer></script>
 </head>
 <body class="checkout">
@@ -50,8 +56,21 @@
 <ol class="steps">
   <li>
     <h3>Download TakesAI</h3>
-    <p>It's in beta: TestFlight on iPhone, a Google Play test on Android.</p>
-    <a class="btn btn-cut" id="download" href="../../beta/" data-track="download">Get the beta app</a>
+    <div class="get-iphone">
+      <p>For iPhone with iOS 16.4 or later.</p>
+      <a class="btn btn-cut" id="download" href="https://apps.apple.com/app/id6833252992" data-track="download">Download on the App Store</a>
+      <p>On Android? <a href="../../beta/#android">Join the Android test</a>.</p>
+    </div>
+    <div class="get-android">
+      <p>TakesAI for Android is in a Google Play test. Three steps get you in.</p>
+      <a class="btn btn-cut" id="download-android" href="../../beta/#android" data-track="download">Join the Android test</a>
+    </div>
+    <div class="get-computer">
+      <p>Scan this with your iPhone's camera to open the App Store. You need iOS 16.4 or later.</p>
+      <img class="qr" src="../../assets/app-store-qr.svg?v=f4ce71d3" width="168" height="168" alt="QR code: TakesAI on the App Store">
+      <p>On Android, open <a href="../../beta/#android">takesai.app/beta</a> on your phone.</p>
+    </div>
+    <p>TakesAI is available in the US, Canada and Australia. Somewhere else? Email <a href="mailto:support@takesai.app">support@takesai.app</a>.</p>
   </li>
   <li>
     <h3>Sign in</h3>
@@ -61,7 +80,7 @@
     <h3>Link your plan</h3>
     <p id="redeem-wait" role="status">Confirming your purchase. This takes a few seconds.</p>
     <div id="redeem-ready" hidden>
-      <p><a class="btn btn-cut" id="open">Open TakesAI</a></p>
+      <p><a class="btn btn-quiet" id="open">Open TakesAI</a></p>
       <p>Or enter this code in TakesAI: <strong>Have a web purchase?</strong>, on the plans screen or in Settings.</p>
       <p class="redeem-code" id="redeem-code"></p>
       <p>Plan still doesn't show? Email this code to <a href="mailto:support@takesai.app">support@takesai.app</a>, and we'll attach your plan.</p>
@@ -80,7 +99,7 @@
 <footer class="site-footer">
   <div class="foot">
     <div><a class="brand" href="../../"><img src="../../assets/logo.svg?v=b167a1c4" alt="TakesAI" width="94" height="20"></a><p>Made for canvas UGC creators.</p></div>
-    <div><p class="fh">Product</p><ul><li><a href="../../#how">How it works</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../beta/">Get the beta</a></li></ul></div>
+    <div><p class="fh">Product</p><ul><li><a href="../../#how">How it works</a></li><li><a href="../../#pricing">Pricing</a></li><li><a href="../../blog/">Blog</a></li><li><a href="../../beta/">Get the app</a></li></ul></div>
     <div class="if-trial not-app"><p class="fh">Earn</p><ul><li><a href="../../earn/">Affiliates</a></li><li><a href="../../earn/terms/">Affiliate terms</a></li></ul></div>
     <div><p class="fh">Help</p><ul><li><a href="../../support/">Support</a></li><li><a href="../../privacy/">Privacy</a></li><li><a href="../../terms/">Terms</a></li><li><a href="../../privacy-choices/">Your privacy choices</a></li></ul></div>
   </div>

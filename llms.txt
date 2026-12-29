@@ -20,7 +20,7 @@ TakesAI is made for canvas UGC creators: creators who post many short videos abo
 
 ## Facts
 
-- Platforms: iPhone, and Android in a Google Play test (beta). Version 1.0.0 is in App Store review; until it is released, iPhone users join the beta through TestFlight (https://takesai.app/beta/).
+- Platforms: iPhone (iOS 16.4 or later), on the App Store in the US, Canada and Australia: https://apps.apple.com/app/id6833252992. Android is in a Google Play test (steps: https://takesai.app/beta/#android).
 - Video: English or Spanish speech, up to 30 minutes.
 - Plans: Starter $29.99 a month (30 advanced edits and 150 basic cuts), Pro $89.99 a month (100 advanced edits, unlimited basic cuts, batching), Ultimate $199.99 a month (240 advanced edits, unlimited basic cuts, batching). Yearly plans cost 19% to 21% less: $289.99, $849.99 and $1,919.99 a year. A top-up adds 20 advanced edits for $19.99.
 - Free trial: 3 days, or longer with a creator's code, then the plan's price unless you cancel. One free trial per person.
